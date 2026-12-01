@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { supabase } from '../supabase';
 import { 
   Share2, 
   Copy, 
@@ -41,43 +42,89 @@ export default function ShareCodeModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    try {
-      // If offline/desktop app → always generate online-friendly share link
-      const baseOrigin = isDesktopApp
-        ? PRODUCTION_BASE
-        : (window.location.origin + window.location.pathname);
+    let cancelled = false;
 
-      const url = new URL(baseOrigin);
-      if (isLiveMode && liveRoomId) {
-        url.searchParams.set('live', liveRoomId);
-      }
-      url.searchParams.set('lang', language);
-      url.searchParams.set('name', fileName);
+    const buildShareLink = async () => {
+      try {
+        const baseOrigin = isDesktopApp
+          ? PRODUCTION_BASE
+          : (window.location.origin + window.location.pathname);
 
-      // Include code seed (safe base64 utf-8) if reasonably sized for URLs
-      const encodedCode = btoa(encodeURIComponent(code || ''));
-      if (!isLiveMode || encodedCode.length < 3600) {
-        url.searchParams.set('code', encodedCode);
+        const url = new URL(baseOrigin);
+        if (isLiveMode && liveRoomId) {
+          url.searchParams.set('live', liveRoomId);
+        }
+        url.searchParams.set('lang', language);
+        url.searchParams.set('name', fileName);
+
+        // URL-safe Base64 encoding (prevents + / = corruption in WhatsApp/browsers)
+        const encodedCode = btoa(encodeURIComponent(code || ''))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+
+        // If code is large (>1500 chars), create a clean short share ID in Supabase so link never breaks/truncates
+        if (!isLiveMode && encodedCode.length > 1500 && supabase) {
+          const shortId = 'snip_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+          try {
+            localStorage.setItem(`ewk_share_${shortId}`, JSON.stringify({ code, language, fileName }));
+            const { error } = await supabase.from('leads').insert([{
+              id: shortId,
+              name: fileName || 'Shared Code',
+              email: 'share@elitewebkingdom.in',
+              phone: '0000000000',
+              company: 'Elite IDE Share',
+              category: 'Shared Code Snippet',
+              budget: language,
+              timeline: 'Active',
+              message: JSON.stringify({ code, language, fileName }),
+              status: 'Shared'
+            }]);
+            if (!error && !cancelled) {
+              url.searchParams.set('share', shortId);
+              setShareUrl(url.toString());
+              return;
+            }
+          } catch (e) {}
+        }
+
+        if (!isLiveMode || encodedCode.length < 3600) {
+          url.searchParams.set('code', encodedCode);
+        }
+        if (!cancelled) setShareUrl(url.toString());
+      } catch (err) {
+        const fallbackUrl = new URL(
+          isDesktopApp ? PRODUCTION_BASE : (window.location.origin + window.location.pathname)
+        );
+        if (isLiveMode && liveRoomId) {
+          fallbackUrl.searchParams.set('live', liveRoomId);
+        }
+        fallbackUrl.searchParams.set('lang', language);
+        fallbackUrl.searchParams.set('name', fileName);
+        if (!cancelled) setShareUrl(fallbackUrl.toString());
       }
-      setShareUrl(url.toString());
-    } catch (err) {
-      const fallbackUrl = new URL(
-        isDesktopApp ? PRODUCTION_BASE : (window.location.origin + window.location.pathname)
-      );
-      if (isLiveMode && liveRoomId) {
-        fallbackUrl.searchParams.set('live', liveRoomId);
-      }
-      fallbackUrl.searchParams.set('lang', language);
-      fallbackUrl.searchParams.set('name', fileName);
-      setShareUrl(fallbackUrl.toString());
-    }
+    };
+
+    buildShareLink();
+    return () => { cancelled = true; };
   }, [isOpen, code, language, fileName, isLiveMode, liveRoomId]);
 
   if (!isOpen) return null;
 
-  const handleCopyLink = () => {
+  const handleCopyLink = async () => {
     if (!shareUrl) return;
-    navigator.clipboard.writeText(shareUrl);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

@@ -689,31 +689,32 @@ export default function App() {
     });
   }, []);
 
-  // Decode and load shared code from URL permalink if present
+  // Decode and load shared code from URL permalink (?share=..., ?code=..., ?live=...)
   useEffect(() => {
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const sharedCodeEnc = urlParams.get('code');
-      const sharedLang = urlParams.get('lang');
-      const sharedName = urlParams.get('name');
-      const liveParam = urlParams.get('live');
+    const loadSharedFromUrl = async () => {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const shareId = urlParams.get('share');
+        const sharedCodeEnc = urlParams.get('code');
+        const sharedLang = urlParams.get('lang');
+        const sharedName = urlParams.get('name');
+        const liveParam = urlParams.get('live');
 
-      if (sharedCodeEnc) {
-        let decodedCode = '';
-        try {
-          decodedCode = decodeURIComponent(atob(sharedCodeEnc));
-        } catch (e) {
-          decodedCode = atob(sharedCodeEnc);
-        }
-
-        if (decodedCode) {
-          const lang = sharedLang || detectLanguage(decodedCode).language || 'python';
+        const loadDecodedPayload = (decodedCode, langHint, nameHint) => {
+          if (!decodedCode) return;
+          const lang = langHint || detectLanguage(decodedCode).language || 'python';
           const extMap = { python: 'py', cpp: 'cpp', c: 'c', java: 'java', jdbc: 'java', javascript: 'js', rust: 'rs', go: 'go', sql: 'sql', html: 'html' };
           const ext = extMap[lang] || 'txt';
-          const fileName = sharedName || `shared_${Math.random().toString(36).substring(4, 8)}.${ext}`;
+          const fileName = nameHint || `shared_${Math.random().toString(36).substring(4, 8)}.${ext}`;
           const newFileId = 'file-shared-' + Date.now();
 
           setFiles(prev => {
+            // Deduplicate if exact same file name & code already exists
+            const existing = prev.find(f => f.name === fileName && f.code === decodedCode);
+            if (existing) {
+              setActiveFileId(existing.id);
+              return prev;
+            }
             const newFile = {
               id: newFileId,
               name: fileName,
@@ -727,9 +728,9 @@ export default function App() {
               }
               return !(prev.length === 1 && !f.isModified && f.name === fileName);
             });
+            setActiveFileId(newFileId);
             return [newFile, ...filtered];
           });
-          setActiveFileId(newFileId);
           setManualLanguage(lang);
 
           setTerminalEntries([
@@ -740,36 +741,76 @@ export default function App() {
                 : `✨ [Shared Code Loaded]: Loaded "${fileName}" (${lang.toUpperCase()}) from shared permalink.\nClick Run Code to execute!\n`
             }
           ]);
+        };
+
+        if (shareId) {
+          // 1. Check local cache first
+          try {
+            const cached = localStorage.getItem(`ewk_share_${shareId}`);
+            if (cached) {
+              const parsed = JSON.parse(cached);
+              if (parsed?.code) {
+                loadDecodedPayload(parsed.code, parsed.language || sharedLang, parsed.fileName || sharedName);
+                return;
+              }
+            }
+          } catch (e) {}
+          // 2. Fetch from Supabase
+          if (supabase) {
+            try {
+              const { data } = await supabase.from('leads').select('message').eq('id', shareId).limit(1);
+              if (data && data[0]?.message) {
+                const parsed = JSON.parse(data[0].message);
+                if (parsed?.code) {
+                  loadDecodedPayload(parsed.code, parsed.language || sharedLang, parsed.fileName || sharedName);
+                  return;
+                }
+              }
+            } catch (e) {}
+          }
         }
-      } else if (liveParam) {
-        const lang = sharedLang || 'python';
-        const fileName = sharedName || 'main.py';
-        const newFileId = 'file-live-' + Date.now();
-        setFiles(prev => [
-          { id: newFileId, name: fileName, code: STARTER_TEMPLATES[lang] || '', language: lang, isModified: false },
-          ...prev.filter((f) => Boolean(f.isModified) && f.name !== fileName)
-        ]);
-        setActiveFileId(newFileId);
-        setManualLanguage(lang);
-        setTerminalEntries([
-          { type: 'system', text: `🌐 [Live Workspace Joined]: Connecting to room "${liveParam}" and syncing latest buffer...\n` }
-        ]);
-      } else if (sharedLang && STARTER_TEMPLATES[sharedLang]) {
-        const lang = sharedLang;
-        const langInfo = getLanguageById(lang);
-        const ext = (langInfo?.extension || 'txt').replace(/^\./, '');
-        const fileName = sharedName || `${lang === 'java' ? 'Main' : 'main'}.${ext}`;
-        const newFileId = 'file-lang-' + Date.now();
-        setFiles(prev => [
-          { id: newFileId, name: fileName, code: STARTER_TEMPLATES[lang], language: lang, isModified: false },
-          ...prev.filter((f) => Boolean(f.isModified) && f.name !== fileName)
-        ]);
-        setActiveFileId(newFileId);
-        setManualLanguage(lang);
+
+        if (sharedCodeEnc) {
+          let decodedCode = '';
+          const normB64 = sharedCodeEnc.replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+          const padded = normB64 + '='.repeat((4 - (normB64.length % 4)) % 4);
+          try {
+            decodedCode = decodeURIComponent(atob(padded));
+          } catch (e) {
+            decodedCode = atob(padded);
+          }
+          loadDecodedPayload(decodedCode, sharedLang, sharedName);
+        } else if (liveParam) {
+          const lang = sharedLang || 'python';
+          const fileName = sharedName || 'main.py';
+          const newFileId = 'file-live-' + Date.now();
+          setFiles(prev => [
+            { id: newFileId, name: fileName, code: STARTER_TEMPLATES[lang] || '', language: lang, isModified: false },
+            ...prev.filter((f) => Boolean(f.isModified) && f.name !== fileName)
+          ]);
+          setActiveFileId(newFileId);
+          setManualLanguage(lang);
+          setTerminalEntries([
+            { type: 'system', text: `🌐 [Live Workspace Joined]: Connecting to room "${liveParam}" and syncing latest buffer...\n` }
+          ]);
+        } else if (sharedLang && STARTER_TEMPLATES[sharedLang]) {
+          const lang = sharedLang;
+          const langInfo = getLanguageById(lang);
+          const ext = (langInfo?.extension || 'txt').replace(/^\./, '');
+          const fileName = sharedName || `${lang === 'java' ? 'Main' : 'main'}.${ext}`;
+          const newFileId = 'file-lang-' + Date.now();
+          setFiles(prev => [
+            { id: newFileId, name: fileName, code: STARTER_TEMPLATES[lang], language: lang, isModified: false },
+            ...prev.filter((f) => Boolean(f.isModified) && f.name !== fileName)
+          ]);
+          setActiveFileId(newFileId);
+          setManualLanguage(lang);
+        }
+      } catch (err) {
+        console.warn('Shared link parser error:', err);
       }
-    } catch (err) {
-      console.warn('Shared link parser error:', err);
-    }
+    };
+    loadSharedFromUrl();
   }, []);
 
 
