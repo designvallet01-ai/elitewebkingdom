@@ -1021,3 +1021,58 @@ input:focus-visible {
   outline: 1px solid #0078d4 !important;
   outline-offset: 2px !important;
 }
+
+/* ============================================================================
+   ELITE IDE - UNIFIED PRO DESIGN SYSTEM (ALL MODULES & MODALS)
+   ============================================================================ */
+.modal-overlay,
+.ewk-modal-overlay,
+[class*="modal-backdrop"],
+[class*="Modal_overlay"] {
+  background: rgba(2, 6, 23, 0.82) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+}
+
+.modal-content,
+.ewk-modal-content,
+.modal-card,
+[class*="Modal_card"] {
+  background: #0b1120 !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+  color: #e2e8f0 !important;
+  font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+/* Unified Scrollbars across all modules */
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+/* Prevent Terminal / Console Header Button Clipping */
+.console-header,
+.terminal-header-bar {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.console-header button,
+.terminal-header-bar button {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}

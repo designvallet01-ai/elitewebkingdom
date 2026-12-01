@@ -1567,25 +1567,42 @@ export default function App() {
           data = evaluateMatlabLocally(codeToRun, customStdin);
         } else {
           const WANDBOX_MAP = {
-            python: 'cpython-3.12.16',
-            py: 'cpython-3.12.16',
-            cpp: 'gcc-13.2.0',
-            c: 'gcc-13.2.0-c',
+            python: 'cpython-head',
+            py: 'cpython-head',
+            cpp: 'gcc-head',
+            c: 'gcc-head-c',
             java: 'openjdk-jdk-22+36',
             javascript: 'nodejs-20.17.0',
             js: 'nodejs-20.17.0',
             typescript: 'typescript-5.6.2',
             ts: 'typescript-5.6.2',
+            csharp: 'mono-6.12.0.199',
+            cs: 'mono-6.12.0.199',
             rust: 'rust-1.100.0',
             go: 'go-1.27.4',
             php: 'php-8.3.12',
             ruby: 'ruby-4.0.2',
             bash: 'bash',
+            sh: 'bash',
             swift: 'swift-6.0.1',
             lua: 'lua-5.4.7',
-            r: 'r-4.4.1'
+            r: 'r-4.4.1',
+            scala: 'scala-3.5.1',
+            haskell: 'ghc-9.10.1',
+            perl: 'perl-5.44.0',
+            elixir: 'elixir-1.17.3',
+            erlang: 'erlang-27.1',
+            pascal: 'fpc-3.2.2',
+            groovy: 'groovy-4.0.23',
+            julia: 'julia-1.10.5',
+            nim: 'nim-2.4.2',
+            ocaml: 'ocaml-5.2.0',
+            zig: 'zig-head',
+            d: 'dmd-2.109.1',
+            crystal: 'crystal-1.13.3',
+            sql: 'sqlite-3.46.1'
           };
-          const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
+          const wbCompiler = WANDBOX_MAP[lang] || 'cpython-head';
           const wbStartTime = performance.now();
           try {
             let src = codeToRun;
