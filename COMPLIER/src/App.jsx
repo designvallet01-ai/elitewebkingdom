@@ -1854,6 +1854,22 @@ export default function App() {
       return;
     }
 
+    // For menu-driven / looped programs (while(1), etc.) that need stdin,
+    // if user hasn't entered stdin yet, don't run with empty stdin (which causes EOF errors like "Invalid login credentials!")
+    const needsInput = /\b(scanf|cin\s*>>|getline|gets|fgets|getchar|input\s*\(|Scanner|BufferedReader|readline)\b/.test(currentCode);
+    if (hasLoop && needsInput && (!currentStdin || !currentStdin.trim())) {
+      setRightPaneView('console');
+      setLastStats(null);
+      setTerminalEntries([
+        { type: 'cmd', text: getShellExecutionCommand(activeLanguage, activeFile?.name) },
+        {
+          type: 'system',
+          text: '⌨️ Interactive / Menu-driven program detected!\nClick the "Stdin" button above (or type your inputs below, one per line — e.g. Username, Password, Menu Choice) and click "Run Code" to execute.\n'
+        }
+      ]);
+      return;
+    }
+
     // Otherwise run directly with currentStdin (or empty stdin)
     setAwaitingPrompt(null);
     runHttpFallback(currentCode, activeLanguage, currentStdin || '');
