@@ -1613,7 +1613,7 @@ export default function App() {
                   '#include <stdlib.h>',
                   '__attribute__((constructor)) static void __ewk_unbuf_init(void) { setvbuf(stdout, NULL, _IONBF, 0); }',
                   'static int __ewk_sr = 0;',
-                  '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("\\n__EWK_WAIT_INPUT__\\n"), fflush(stdout), exit(0), 0) : __ewk_sr)'
+                  '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), 0) : __ewk_sr)'
                 ].join('\n');
                 src = `${cWrapper}\n${src}`;
               } else if (lang === 'python' || lang === 'py') {
@@ -1627,7 +1627,7 @@ export default function App() {
                   '    try:',
                   '        return _orig_input("")',
                   '    except EOFError:',
-                  '        _s.stdout.write("\\n__EWK_WAIT_INPUT__\\n")',
+                  '        _s.stdout.write("__EWK_WAIT_INPUT__")',
                   '        _s.stdout.flush()',
                   '        _s.exit(0)',
                   '_b.input = _ewk_input'
@@ -1641,14 +1641,26 @@ export default function App() {
                 src = `class Main {\n    public static void main(String[] args) {\n${src}\n    }\n}`;
               }
             }
-            const directRes = await fetch('https://wandbox.org/api/compile.json', {
+            let directRes = await fetch('https://wandbox.org/api/compile.json', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ compiler: wbCompiler, code: src, stdin: customStdin || '' })
             });
+            let wbData = directRes.ok ? await directRes.json() : null;
+            // Retry once automatically on transient Wandbox OCI/container errors
+            const transientErr = !directRes.ok || (wbData && /Resource temporarily unavailable|OCI runtime error|catatonit/i.test(wbData.program_error || wbData.compiler_error || ''));
+            if (transientErr) {
+              await new Promise(r => setTimeout(r, 600));
+              const fallbackCompiler = lang === 'c' ? 'gcc-13.2.0-c' : (lang === 'cpp' ? 'gcc-13.2.0' : wbCompiler);
+              directRes = await fetch('https://wandbox.org/api/compile.json', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ compiler: fallbackCompiler, code: src, stdin: customStdin || '' })
+              });
+              wbData = directRes.ok ? await directRes.json() : null;
+            }
             const realWbDuration = Math.max(1, Math.round(performance.now() - wbStartTime));
-            if (directRes.ok) {
-              const wbData = await directRes.json();
+            if (directRes.ok && wbData) {
               const statusCode = parseInt(wbData.status || '0', 10);
               const isSuccess = statusCode === 0;
               data = {
