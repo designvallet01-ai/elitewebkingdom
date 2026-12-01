@@ -1567,8 +1567,8 @@ export default function App() {
           data = evaluateMatlabLocally(codeToRun, customStdin);
         } else {
           const WANDBOX_MAP = {
-            python: 'cpython-head',
-            py: 'cpython-head',
+            python: 'cpython-3.12.16',
+            py: 'cpython-3.12.16',
             cpp: 'gcc-head',
             c: 'gcc-head-c',
             java: 'openjdk-jdk-22+36',
