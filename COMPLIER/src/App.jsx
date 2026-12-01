@@ -1354,12 +1354,12 @@ export default function App() {
   const getShellExecutionCommand = useCallback((lang, fileName) => {
     const matched = getLanguageById(lang);
     if (matched && matched.shellCmd) {
-      if (fileName) {
+      const ext = matched.extension || '';
+      if (fileName && ext && fileName.toLowerCase().endsWith(`.${ext.toLowerCase()}`)) {
         return matched.shellCmd.replace(/main\.[a-z0-9]+/g, fileName).replace(/Main\.[a-z0-9]+/g, fileName);
       }
       return matched.shellCmd;
     }
-    const cleanLang = (lang || 'python').toLowerCase();
     const name = fileName || 'main.txt';
     return `./run.sh ${name}`;
   }, []);
@@ -1855,23 +1855,19 @@ export default function App() {
     }
 
     // For menu-driven / looped programs (while(1), etc.) that need stdin,
-    // start a real-time interactive terminal session (one-by-one input)
+    // prompt user cleanly to enter multi-line Stdin inputs (since static cloud execution is batch-mode)
     const needsInput = /\b(scanf|cin\s*>>|getline|gets|fgets|getchar|input\s*\(|Scanner|BufferedReader|readline)\b/.test(currentCode);
     if (hasLoop && needsInput && (!currentStdin || !currentStdin.trim())) {
       setRightPaneView('console');
       setLastStats(null);
+      setAwaitingPrompt(null);
       setTerminalEntries([
         { type: 'cmd', text: getShellExecutionCommand(activeLanguage, activeFile?.name) },
-        { type: 'system', text: '⚡ Interactive Terminal Ready — Enter your first input below and press Enter:\n' }
+        {
+          type: 'system',
+          text: '⌨️ Menu-Driven / Loop Program Detected!\nBecause static cloud execution runs in batch mode (no live PTY server connected), enter all your inputs in the "Stdin" box above (one per line, ending with your exit option like 5) and click "Run Code".\n'
+        }
       ]);
-      setAwaitingPrompt({
-        prompts: ['> '],
-        currentIndex: 0,
-        collected: [],
-        codeToRun: currentCode,
-        language: activeLanguage,
-        interactiveSession: true
-      });
       return;
     }
 
