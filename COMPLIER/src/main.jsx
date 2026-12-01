@@ -5,6 +5,7 @@ import './styles/sTierFeatures.css'
 import './styles/glossyTheme.css'
 import './styles/vscPremiumUpgrade.css'
 import App from './App.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 // Comprehensive silencing for Monaco Editor's internal autocomplete & cancellation noise
 const isCancelErr = (err) => {
@@ -74,7 +75,9 @@ if ('serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
 

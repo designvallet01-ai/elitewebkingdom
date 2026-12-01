@@ -1518,7 +1518,14 @@ export default function App() {
 
       let data;
       const cloudStartTime = performance.now();
+      const isStaticHosting = typeof window !== 'undefined' && (
+        window.location.hostname.includes('elitewebkingdom.in') ||
+        window.location.hostname.includes('github.io')
+      );
       try {
+        if (isStaticHosting) {
+          throw new Error('Static hosting: using direct cloud compiler');
+        }
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 12000); // 12s safe timeout for cloud compilation
 
