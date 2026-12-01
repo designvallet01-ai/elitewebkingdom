@@ -134,7 +134,7 @@ export const extractPromptsFromCode = (code, lang) => {
 
   // 2. C & C++
   if (lang === 'c' || lang === 'cpp') {
-    const tokenRegex = /(?:scanf\s*\(\s*(['"])([\s\S]*?)\1)|(?:(?:std::)?cin\s*>>\s*([a-zA-Z0-9_]+(?:\s*>>\s*[a-zA-Z0-9_]+)*))|(?:(?:std::)?getline\s*\(\s*(?:std::)?cin\s*,\s*[a-zA-Z0-9_]+\s*\))|(?:(?:gets|fgets|getchar)\s*\()/g;
+    const tokenRegex = /(?:\bscanf\s*\(\s*(['"])([\s\S]*?)\1)|(?:(?:std::)?cin\s*>>\s*([a-zA-Z0-9_]+(?:\s*>>\s*[a-zA-Z0-9_]+)*))|(?:(?:std::)?getline\s*\(\s*(?:std::)?cin\s*,\s*[a-zA-Z0-9_]+\s*\))|(?:\b(?:gets|fgets|getchar)\s*\()/g;
     let match;
     let lastIndex = 0;
 
@@ -1818,8 +1818,10 @@ export default function App() {
     }
 
     // Check if code has input statements (e.g. input("Enter your name: "))
-    const prompts = extractPromptsFromCode(currentCode, activeLanguage);
-    if (prompts.length > 0) {
+    // For menu-driven / looped programs (while(1), etc.), don't trap in static prompt guessing
+    const hasLoop = /\b(while|for|do)\s*\(/.test(currentCode);
+    const prompts = hasLoop ? [] : extractPromptsFromCode(currentCode, activeLanguage);
+    if (prompts.length > 0 && prompts.length <= 8) {
       setRightPaneView('console');
       setLastStats(null);
       setTerminalEntries([
@@ -1835,9 +1837,9 @@ export default function App() {
       return;
     }
 
-    // Otherwise run directly with empty stdin
+    // Otherwise run directly with currentStdin (or empty stdin)
     setAwaitingPrompt(null);
-    runHttpFallback(currentCode, activeLanguage, '');
+    runHttpFallback(currentCode, activeLanguage, currentStdin || '');
   }, [isRunning, activeFile.code, activeLanguage, isMobile, runHttpFallback]);
 
   // Handle submitting input from inline terminal input prompt
