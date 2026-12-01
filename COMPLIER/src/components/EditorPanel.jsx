@@ -1,5 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
-import Editor from '@monaco-editor/react';
+import Editor, { loader } from '@monaco-editor/react';
+import * as monaco from 'monaco-editor';
+
+loader.config({ monaco });
 import {
   FileCode2,
   Copy,

@@ -1557,6 +1557,37 @@ export default function App() {
         }
       }
 
+      let preparedCode = codeToRun;
+      if (inlineContext?.interactiveSession) {
+        if (lang === 'c' || lang === 'cpp') {
+          const cWrapper = [
+            '#include <stdio.h>',
+            '#include <stdlib.h>',
+            '__attribute__((constructor)) static void __ewk_unbuf_init(void) { setvbuf(stdout, NULL, _IONBF, 0); }',
+            'static int __ewk_sr = 0;',
+            '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), 0) : __ewk_sr)'
+          ].join('\n');
+          preparedCode = `${cWrapper}\n${preparedCode}`;
+        } else if (lang === 'python' || lang === 'py') {
+          const pyWrapper = [
+            'import builtins as _b, sys as _s',
+            '_orig_input = _b.input',
+            'def _ewk_input(prompt=""):',
+            '    if prompt:',
+            '        _s.stdout.write(str(prompt))',
+            '        _s.stdout.flush()',
+            '    try:',
+            '        return _orig_input("")',
+            '    except EOFError:',
+            '        _s.stdout.write("__EWK_WAIT_INPUT__")',
+            '        _s.stdout.flush()',
+            '        _s.exit(0)',
+            '_b.input = _ewk_input'
+          ].join('\n');
+          preparedCode = `${pyWrapper}\n${preparedCode}`;
+        }
+      }
+
       let data;
       const cloudStartTime = performance.now();
       const isStaticHosting = typeof window !== 'undefined' && (
@@ -1573,7 +1604,7 @@ export default function App() {
         const response = await fetch('/api/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language: lang, code: codeToRun, stdin: customStdin || '' }),
+          body: JSON.stringify({ language: lang, code: preparedCode, stdin: customStdin || '' }),
           signal: controller.signal
         });
         clearTimeout(timeoutId);
@@ -1646,36 +1677,7 @@ export default function App() {
           const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
           const wbStartTime = performance.now();
           try {
-            let src = codeToRun;
-            if (inlineContext?.interactiveSession) {
-              if (lang === 'c' || lang === 'cpp') {
-                const cWrapper = [
-                  '#include <stdio.h>',
-                  '#include <stdlib.h>',
-                  '__attribute__((constructor)) static void __ewk_unbuf_init(void) { setvbuf(stdout, NULL, _IONBF, 0); }',
-                  'static int __ewk_sr = 0;',
-                  '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), 0) : __ewk_sr)'
-                ].join('\n');
-                src = `${cWrapper}\n${src}`;
-              } else if (lang === 'python' || lang === 'py') {
-                const pyWrapper = [
-                  'import builtins as _b, sys as _s',
-                  '_orig_input = _b.input',
-                  'def _ewk_input(prompt=""):',
-                  '    if prompt:',
-                  '        _s.stdout.write(str(prompt))',
-                  '        _s.stdout.flush()',
-                  '    try:',
-                  '        return _orig_input("")',
-                  '    except EOFError:',
-                  '        _s.stdout.write("__EWK_WAIT_INPUT__")',
-                  '        _s.stdout.flush()',
-                  '        _s.exit(0)',
-                  '_b.input = _ewk_input'
-                ].join('\n');
-                src = `${pyWrapper}\n${src}`;
-              }
-            }
+            let src = preparedCode;
             if (lang.startsWith('java')) {
               src = src.replace(/\bpublic\s+class\s+([A-Za-z0-9_]+)/g, 'class $1');
               if (!src.includes('class ')) {
