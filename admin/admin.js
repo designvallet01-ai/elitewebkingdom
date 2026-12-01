@@ -5862,9 +5862,9 @@ window.loadIdeLaunchStatus = async function() {
     const urlInput = document.getElementById('ide-download-url');
 
     let parsedUrls = {
-      macIntel: 'https://drive.google.com/file/d/1ZLVGw0BonA8awn9wBv51yikuC3OLKY4i/view?usp=sharing',
-      macSilicon: 'https://drive.google.com/file/d/11JNSwhKCe3hxipJblfM6G0ssv2lOKMbS/view?usp=sharing',
-      windows: 'https://drive.google.com/uc?export=download&id=1xUh3wuww1BXcPZq0CAuoS4eLTdToYnu5'
+      macIntel: 'https://drive.google.com/file/d/1z1zIo0UwhojIxe-JIJdJwBmwRDWBRB6O/view?usp=sharing',
+      macSilicon: 'https://drive.google.com/file/d/1saxrdCVm8ESS2Trzn1sLzF8sspHJsFCn/view?usp=sharing',
+      windows: 'https://drive.google.com/file/d/1_z4u8RDLIuR2RXw-fZkGcE1WnrVb_iIp/view?usp=sharing'
     };
 
     const rawConfig = (item.error_message && item.error_message.trim().startsWith('{'))
@@ -5945,9 +5945,9 @@ window.executeIdeLaunchToggle = async function() {
   const passcode = (document.getElementById('ide-launch-passcode')?.value || '').trim();
   const feedback = document.getElementById('ide-launch-feedback');
 
-  const macIntel = (document.getElementById('ide-download-mac-intel')?.value || '').trim() || 'https://drive.google.com/file/d/1ZLVGw0BonA8awn9wBv51yikuC3OLKY4i/view?usp=sharing';
-  const macSilicon = (document.getElementById('ide-download-mac-silicon')?.value || '').trim() || 'https://drive.google.com/file/d/11JNSwhKCe3hxipJblfM6G0ssv2lOKMbS/view?usp=sharing';
-  const windows = (document.getElementById('ide-download-windows')?.value || '').trim() || 'https://drive.google.com/uc?export=download&id=1xUh3wuww1BXcPZq0CAuoS4eLTdToYnu5';
+  const macIntel = (document.getElementById('ide-download-mac-intel')?.value || '').trim() || 'https://drive.google.com/file/d/1z1zIo0UwhojIxe-JIJdJwBmwRDWBRB6O/view?usp=sharing';
+  const macSilicon = (document.getElementById('ide-download-mac-silicon')?.value || '').trim() || 'https://drive.google.com/file/d/1saxrdCVm8ESS2Trzn1sLzF8sspHJsFCn/view?usp=sharing';
+  const windows = (document.getElementById('ide-download-windows')?.value || '').trim() || 'https://drive.google.com/file/d/1_z4u8RDLIuR2RXw-fZkGcE1WnrVb_iIp/view?usp=sharing';
 
   if (passcode !== IDE_MASTER_PASSCODE) {
     if (feedback) {
