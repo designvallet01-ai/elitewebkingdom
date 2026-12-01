@@ -1855,18 +1855,23 @@ export default function App() {
     }
 
     // For menu-driven / looped programs (while(1), etc.) that need stdin,
-    // if user hasn't entered stdin yet, don't run with empty stdin (which causes EOF errors like "Invalid login credentials!")
+    // start a real-time interactive terminal session (one-by-one input)
     const needsInput = /\b(scanf|cin\s*>>|getline|gets|fgets|getchar|input\s*\(|Scanner|BufferedReader|readline)\b/.test(currentCode);
     if (hasLoop && needsInput && (!currentStdin || !currentStdin.trim())) {
       setRightPaneView('console');
       setLastStats(null);
       setTerminalEntries([
         { type: 'cmd', text: getShellExecutionCommand(activeLanguage, activeFile?.name) },
-        {
-          type: 'system',
-          text: '⌨️ Interactive / Menu-driven program detected!\nClick the "Stdin" button above (or type your inputs below, one per line — e.g. Username, Password, Menu Choice) and click "Run Code" to execute.\n'
-        }
+        { type: 'system', text: '⚡ Interactive Terminal Ready — Enter your first input below and press Enter:\n' }
       ]);
+      setAwaitingPrompt({
+        prompts: ['> '],
+        currentIndex: 0,
+        collected: [],
+        codeToRun: currentCode,
+        language: activeLanguage,
+        interactiveSession: true
+      });
       return;
     }
 
@@ -1878,7 +1883,7 @@ export default function App() {
   // Handle submitting input from inline terminal input prompt
   const handleInlinePromptSubmit = useCallback((userInput) => {
     if (!awaitingPrompt) return;
-    const { prompts, currentIndex, collected, codeToRun, language } = awaitingPrompt;
+    const { prompts, currentIndex, collected, codeToRun, language, interactiveSession } = awaitingPrompt;
     const promptText = prompts[currentIndex] || '';
 
     // Echo input into terminal stream
@@ -1888,6 +1893,17 @@ export default function App() {
     ]);
 
     const newCollected = [...collected, userInput];
+
+    if (interactiveSession) {
+      const fullStdin = newCollected.join('\n') + '\n';
+      setAwaitingPrompt(prev => prev ? { ...prev, collected: newCollected } : null);
+      runHttpFallback(codeToRun, language, fullStdin, {
+        interactiveSession: true,
+        collectedInputs: newCollected
+      });
+      return;
+    }
+
     if (currentIndex + 1 < prompts.length) {
       setAwaitingPrompt(prev => ({
         ...prev,
