@@ -1371,7 +1371,7 @@ export default function App() {
     setLastStats(null);
     const runStartTime = performance.now();
     const shellCmd = getShellExecutionCommand(lang, activeFile?.name);
-    if (!inlineContext) {
+    if (!inlineContext || (inlineContext.interactiveSession && inlineContext.collectedInputs?.length === 0)) {
       setTerminalEntries([
         { type: 'cmd', text: shellCmd }
       ]);
@@ -1602,10 +1602,39 @@ export default function App() {
             crystal: 'crystal-1.13.3',
             sql: 'sqlite-3.46.1'
           };
-          const wbCompiler = WANDBOX_MAP[lang] || 'cpython-head';
+          const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
           const wbStartTime = performance.now();
           try {
             let src = codeToRun;
+            if (inlineContext?.interactiveSession) {
+              if (lang === 'c' || lang === 'cpp') {
+                const cWrapper = [
+                  '#include <stdio.h>',
+                  '#include <stdlib.h>',
+                  '__attribute__((constructor)) static void __ewk_unbuf_init(void) { setvbuf(stdout, NULL, _IONBF, 0); }',
+                  'static int __ewk_sr = 0;',
+                  '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("\\n__EWK_WAIT_INPUT__\\n"), fflush(stdout), exit(0), 0) : __ewk_sr)'
+                ].join('\n');
+                src = `${cWrapper}\n${src}`;
+              } else if (lang === 'python' || lang === 'py') {
+                const pyWrapper = [
+                  'import builtins as _b, sys as _s',
+                  '_orig_input = _b.input',
+                  'def _ewk_input(prompt=""):',
+                  '    if prompt:',
+                  '        _s.stdout.write(str(prompt))',
+                  '        _s.stdout.flush()',
+                  '    try:',
+                  '        return _orig_input("")',
+                  '    except EOFError:',
+                  '        _s.stdout.write("\\n__EWK_WAIT_INPUT__\\n")',
+                  '        _s.stdout.flush()',
+                  '        _s.exit(0)',
+                  '_b.input = _ewk_input'
+                ].join('\n');
+                src = `${pyWrapper}\n${src}`;
+              }
+            }
             if (lang.startsWith('java')) {
               src = src.replace(/\bpublic\s+class\s+([A-Za-z0-9_]+)/g, 'class $1');
               if (!src.includes('class ')) {
@@ -1660,6 +1689,54 @@ export default function App() {
           collegeData: collegeStudentInfo
         });
       } catch (e) {}
+
+      // Handle Step-by-Step Interactive Replay Session (__EWK_WAIT_INPUT__)
+      if (inlineContext?.interactiveSession) {
+        const rawOut = (data.stdout || '').replace(/\r\n/g, '\n');
+        const isWaiting = rawOut.includes('__EWK_WAIT_INPUT__');
+        const cleanOut = isWaiting ? rawOut.split('__EWK_WAIT_INPUT__')[0] : rawOut;
+        const prevLen = inlineContext.prevRawOutLen || 0;
+        const delta = cleanOut.slice(prevLen);
+
+        if (isWaiting) {
+          const lastNl = delta.lastIndexOf('\n');
+          const beforePrompt = lastNl >= 0 ? delta.slice(0, lastNl + 1) : '';
+          const promptLabel = lastNl >= 0 ? delta.slice(lastNl + 1) : delta;
+
+          setTerminalEntries(prev => [
+            ...prev,
+            ...(beforePrompt ? [{ type: 'stdout', text: beforePrompt }] : [])
+          ]);
+          setAwaitingPrompt({
+            prompts: [promptLabel || '> '],
+            currentIndex: 0,
+            collected: inlineContext.collectedInputs || [],
+            codeToRun,
+            language: lang,
+            interactiveSession: true,
+            prevRawOutLen: cleanOut.length
+          });
+          setIsRunning(false);
+          return;
+        }
+
+        // Program completed naturally (no more input needed)
+        setAwaitingPrompt(null);
+        setTerminalEntries(prev => [
+          ...prev,
+          ...(delta ? [{ type: 'stdout', text: delta }] : []),
+          ...(data.stderr ? [{ type: 'stderr', text: data.stderr }] : []),
+          {
+            type: 'process-exit',
+            exitCode: data.code || 0,
+            time: (data && data.executionTime) ? data.executionTime : Math.max(1, Math.round(performance.now() - runStartTime)),
+            runner: data.runner || 'Elite Cloud Interactive Engine'
+          }
+        ]);
+        setLastStats(data);
+        setIsRunning(false);
+        return;
+      }
 
       const entries = [
         { type: 'cmd', text: shellCmd }
@@ -1834,8 +1911,20 @@ export default function App() {
       return;
     }
 
-    // Check if code has input statements (e.g. input("Enter your name: "))
-    // For menu-driven / looped programs (while(1), etc.), don't trap in static prompt guessing
+    // Interactive step-by-step terminal execution for C, C++, Python (including loops & login menus)
+    const needsInput = /\b(scanf|cin\s*>>|getline|gets|fgets|getchar|input\s*\(|Scanner|BufferedReader|readline)\b/.test(currentCode);
+    const supportsInteractiveReplay = ['c', 'cpp', 'python', 'py'].includes(activeLanguage);
+    if (needsInput && supportsInteractiveReplay && (!currentStdin || !currentStdin.trim())) {
+      setAwaitingPrompt(null);
+      runHttpFallback(currentCode, activeLanguage, '', {
+        interactiveSession: true,
+        collectedInputs: [],
+        prevRawOutLen: 0
+      });
+      return;
+    }
+
+    // Check if code has simple linear input statements (for Java, etc.)
     const hasLoop = /\b(while|for|do)\s*\(/.test(currentCode);
     const prompts = hasLoop ? [] : extractPromptsFromCode(currentCode, activeLanguage);
     if (prompts.length > 0 && prompts.length <= 8) {
@@ -1854,9 +1943,7 @@ export default function App() {
       return;
     }
 
-    // For menu-driven / looped programs (while(1), etc.) that need stdin,
-    // prompt user cleanly to enter multi-line Stdin inputs (since static cloud execution is batch-mode)
-    const needsInput = /\b(scanf|cin\s*>>|getline|gets|fgets|getchar|input\s*\(|Scanner|BufferedReader|readline)\b/.test(currentCode);
+    // For menu-driven / looped programs in other languages that need stdin
     if (hasLoop && needsInput && (!currentStdin || !currentStdin.trim())) {
       setRightPaneView('console');
       setLastStats(null);
@@ -1892,10 +1979,12 @@ export default function App() {
 
     if (interactiveSession) {
       const fullStdin = newCollected.join('\n') + '\n';
-      setAwaitingPrompt(prev => prev ? { ...prev, collected: newCollected } : null);
+      const prevRawOutLen = awaitingPrompt.prevRawOutLen || 0;
+      setAwaitingPrompt(null);
       runHttpFallback(codeToRun, language, fullStdin, {
         interactiveSession: true,
-        collectedInputs: newCollected
+        collectedInputs: newCollected,
+        prevRawOutLen
       });
       return;
     }
