@@ -1565,7 +1565,11 @@ export default function App() {
             '#include <stdlib.h>',
             '__attribute__((constructor)) static void __ewk_unbuf_init(void) { setvbuf(stdout, NULL, _IONBF, 0); }',
             'static int __ewk_sr = 0;',
-            '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), 0) : __ewk_sr)'
+            'static char* __ewk_fr = NULL;',
+            'static int __ewk_gc = 0;',
+            '#define scanf(...) ((__ewk_sr = scanf(__VA_ARGS__)) == EOF ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), 0) : __ewk_sr)',
+            '#define fgets(buf, sz, st) (((st) == stdin) ? ((__ewk_fr = fgets((buf), (sz), (st))) == NULL ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), (char*)NULL) : __ewk_fr) : fgets((buf), (sz), (st)))',
+            '#define getchar() ((__ewk_gc = getchar()) == EOF ? (printf("__EWK_WAIT_INPUT__"), fflush(stdout), exit(0), 0) : __ewk_gc)'
           ].join('\n');
           preparedCode = `${cWrapper}\n${preparedCode}`;
         } else if (lang === 'python' || lang === 'py') {
