@@ -683,11 +683,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================================
 let eliteIdeLaunchState = {
   isLive: false,
-  downloadUrl: 'https://drive.google.com/file/d/1p2ACtiZMYTbRlpYNfpeYOTw4a1DoZVgc/view?usp=sharing',
+  downloadUrl: 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing',
   downloads: {
-    macIntel: 'https://drive.google.com/file/d/1iAyI_lnSf_2TbkdrgclVF7UCoTECReHO/view',
-    macSilicon: 'https://drive.google.com/file/d/1mKIZjJEOUNXFakiHe5_BIjxrtQMovdum/view?usp=sharing',
-    windows: 'https://drive.google.com/file/d/1p2ACtiZMYTbRlpYNfpeYOTw4a1DoZVgc/view?usp=sharing'
+    macIntel: 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing',
+    macSilicon: 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing',
+    windows: 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing'
   }
 };
 
@@ -834,9 +834,9 @@ function applyEliteIdeUIState() {
 
   const dls = eliteIdeLaunchState.downloads || {};
   const links = {
-    macSilicon: dls.macSilicon || 'https://drive.google.com/file/d/1mKIZjJEOUNXFakiHe5_BIjxrtQMovdum/view?usp=sharing',
-    macIntel: dls.macIntel || 'https://drive.google.com/file/d/1iAyI_lnSf_2TbkdrgclVF7UCoTECReHO/view',
-    windows: dls.windows || 'https://drive.google.com/file/d/1p2ACtiZMYTbRlpYNfpeYOTw4a1DoZVgc/view?usp=sharing'
+    macSilicon: dls.macSilicon || 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing',
+    macIntel: dls.macIntel || 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing',
+    windows: dls.windows || 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing'
   };
 
   const cardSilicon = document.getElementById('card-dl-link-mac-silicon');
@@ -1040,11 +1040,11 @@ window.triggerIdeDownload = function(target) {
 
   let url = '';
   if (target === 'macIntel') {
-    url = eliteIdeLaunchState.downloads.macIntel || 'https://drive.google.com/file/d/1iAyI_lnSf_2TbkdrgclVF7UCoTECReHO/view';
+    url = eliteIdeLaunchState.downloads.macIntel || 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing';
   } else if (target === 'macSilicon') {
-    url = eliteIdeLaunchState.downloads.macSilicon || 'https://drive.google.com/file/d/1mKIZjJEOUNXFakiHe5_BIjxrtQMovdum/view?usp=sharing';
+    url = eliteIdeLaunchState.downloads.macSilicon || 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing';
   } else if (target === 'windows') {
-    url = eliteIdeLaunchState.downloads.windows || 'https://drive.google.com/file/d/1p2ACtiZMYTbRlpYNfpeYOTw4a1DoZVgc/view?usp=sharing';
+    url = eliteIdeLaunchState.downloads.windows || 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing';
   } else {
     url = eliteIdeLaunchState.downloadUrl || eliteIdeLaunchState.downloads.macSilicon;
   }

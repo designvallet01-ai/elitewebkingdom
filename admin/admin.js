@@ -5862,9 +5862,9 @@ window.loadIdeLaunchStatus = async function() {
     const urlInput = document.getElementById('ide-download-url');
 
     let parsedUrls = {
-      macIntel: 'https://drive.google.com/file/d/1iAyI_lnSf_2TbkdrgclVF7UCoTECReHO/view',
-      macSilicon: 'https://drive.google.com/file/d/1mKIZjJEOUNXFakiHe5_BIjxrtQMovdum/view?usp=sharing',
-      windows: 'https://drive.google.com/file/d/1p2ACtiZMYTbRlpYNfpeYOTw4a1DoZVgc/view?usp=sharing'
+      macIntel: 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing',
+      macSilicon: 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing',
+      windows: 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing'
     };
 
     const rawConfig = (item.error_message && item.error_message.trim().startsWith('{'))
@@ -5945,9 +5945,9 @@ window.executeIdeLaunchToggle = async function() {
   const passcode = (document.getElementById('ide-launch-passcode')?.value || '').trim();
   const feedback = document.getElementById('ide-launch-feedback');
 
-  const macIntel = (document.getElementById('ide-download-mac-intel')?.value || '').trim() || 'https://drive.google.com/file/d/1iAyI_lnSf_2TbkdrgclVF7UCoTECReHO/view';
-  const macSilicon = (document.getElementById('ide-download-mac-silicon')?.value || '').trim() || 'https://drive.google.com/file/d/1mKIZjJEOUNXFakiHe5_BIjxrtQMovdum/view?usp=sharing';
-  const windows = (document.getElementById('ide-download-windows')?.value || '').trim() || 'https://drive.google.com/file/d/1p2ACtiZMYTbRlpYNfpeYOTw4a1DoZVgc/view?usp=sharing';
+  const macIntel = (document.getElementById('ide-download-mac-intel')?.value || '').trim() || 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing';
+  const macSilicon = (document.getElementById('ide-download-mac-silicon')?.value || '').trim() || 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing';
+  const windows = (document.getElementById('ide-download-windows')?.value || '').trim() || 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing';
 
   if (passcode !== IDE_MASTER_PASSCODE) {
     if (feedback) {
