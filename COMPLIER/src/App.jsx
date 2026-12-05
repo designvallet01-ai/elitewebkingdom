@@ -344,14 +344,8 @@ export default function App() {
     return typeof document !== 'undefined' ? !!document.fullscreenElement : false;
   });
   
-  // Stdin & Inline Terminal Interactive Input State
-  const [currentStdin, setCurrentStdin] = useState(() => {
-    try {
-      return localStorage.getItem('elite_ide_last_stdin_v1') || '';
-    } catch (e) {
-      return '';
-    }
-  });
+  // Stdin & Inline Terminal Interactive Input State (start empty so interactive terminal mode works out of the box)
+  const [currentStdin, setCurrentStdin] = useState('');
   const [awaitingPrompt, setAwaitingPrompt] = useState(null);
 
   const editorInstanceRef = useRef(null);
@@ -2110,8 +2104,6 @@ export default function App() {
     } else {
       setAwaitingPrompt(null);
       const fullStdin = newCollected.join('\n') + '\n';
-      setCurrentStdin(fullStdin);
-      try { localStorage.setItem('elite_ide_last_stdin_v1', fullStdin); } catch (e) {}
 
       runHttpFallback(codeToRun, language, fullStdin, {
         answeredPrompts: prompts,
