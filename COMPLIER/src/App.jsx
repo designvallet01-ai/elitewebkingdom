@@ -1405,6 +1405,135 @@ export default function App() {
     return `./run.sh ${name}`;
   }, []);
 
+  // Shared cloud execution helper: Godbolt primary (C/C++/Python/Java/Rust), Wandbox fallback with retry
+  const executeCloudDirect = async (lang, preparedCode, customStdin = '') => {
+    const GODBOLT_MAP = {
+      c: 'cg141',
+      cpp: 'g141',
+      python: 'python312',
+      py: 'python312',
+      java: 'java2100',
+      rust: 'r1810'
+    };
+    const WANDBOX_MAP = {
+      python: 'cpython-3.12.16',
+      py: 'cpython-3.12.16',
+      cpp: 'gcc-13.2.0',
+      c: 'gcc-13.2.0-c',
+      java: 'openjdk-jdk-22+36',
+      javascript: 'nodejs-20.17.0',
+      js: 'nodejs-20.17.0',
+      typescript: 'typescript-5.6.2',
+      ts: 'typescript-5.6.2',
+      csharp: 'mono-6.12.0.199',
+      cs: 'mono-6.12.0.199',
+      rust: 'rust-1.100.0',
+      go: 'go-1.27.4',
+      php: 'php-8.3.12',
+      ruby: 'ruby-4.0.2',
+      bash: 'bash',
+      sh: 'bash',
+      swift: 'swift-6.0.1',
+      lua: 'lua-5.4.7',
+      r: 'r-4.4.1',
+      scala: 'scala-3.5.1',
+      haskell: 'ghc-9.10.1',
+      perl: 'perl-5.44.0',
+      elixir: 'elixir-1.17.3',
+      erlang: 'erlang-27.1',
+      pascal: 'fpc-3.2.2',
+      groovy: 'groovy-4.0.23',
+      julia: 'julia-1.10.5',
+      nim: 'nim-2.4.2',
+      ocaml: 'ocaml-5.2.0',
+      zig: 'zig-head',
+      d: 'dmd-2.109.1',
+      crystal: 'crystal-1.13.3',
+      sql: 'sqlite-3.46.1'
+    };
+
+    const gbCompiler = GODBOLT_MAP[lang];
+    const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
+    const startTime = performance.now();
+
+    let src = preparedCode;
+    if (lang.startsWith('java')) {
+      src = src.replace(/\bpublic\s+class\s+([A-Za-z0-9_]+)/g, 'class $1');
+      if (!src.includes('class ')) {
+        src = `class Main {\n    public static void main(String[] args) {\n${src}\n    }\n}`;
+      }
+    }
+
+    if (gbCompiler) {
+      try {
+        const gbRes = await fetch(`https://godbolt.org/api/compiler/${gbCompiler}/compile`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            source: src,
+            options: {
+              executeParameters: { stdin: customStdin || '' },
+              compilerOptions: { executorRequest: true }
+            }
+          })
+        });
+        if (gbRes.ok) {
+          const gbData = await gbRes.json();
+          const gbDuration = Math.max(1, Math.round(performance.now() - startTime));
+          const buildErrLines = (gbData.buildResult?.stderr || []).map(l => l.text).join('\n');
+          const runErrLines = (gbData.stderr || []).map(l => l.text).join('\n');
+          const outLines = (gbData.stdout || []).map(l => l.text).join('\n');
+          const combinedErr = [buildErrLines, runErrLines].filter(Boolean).join('\n');
+          const exitCode = gbData.buildResult && gbData.buildResult.code !== 0
+            ? gbData.buildResult.code
+            : (typeof gbData.code === 'number' ? gbData.code : 0);
+
+          return {
+            stdout: outLines ? outLines + '\n' : '',
+            stderr: combinedErr,
+            code: exitCode,
+            executionTime: gbData.execTime || gbDuration,
+            status: exitCode === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+            runner: `Elite Cloud Engine (${gbCompiler})`
+          };
+        }
+      } catch (gbErr) {
+        console.warn('Godbolt fallback to Wandbox:', gbErr.message);
+      }
+    }
+
+    let directRes = await fetch('https://wandbox.org/api/compile.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ compiler: wbCompiler, code: src, stdin: customStdin || '' })
+    });
+    let wbData = directRes.ok ? await directRes.json() : null;
+    const transientErr = !directRes.ok || (wbData && /Resource temporarily unavailable|OCI runtime error|catatonit/i.test(wbData.program_error || wbData.compiler_error || ''));
+    if (transientErr) {
+      await new Promise(r => setTimeout(r, 600));
+      const fallbackCompiler = lang === 'c' ? 'gcc-13.2.0-c' : (lang === 'cpp' ? 'gcc-13.2.0' : wbCompiler);
+      directRes = await fetch('https://wandbox.org/api/compile.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ compiler: fallbackCompiler, code: src, stdin: customStdin || '' })
+      });
+      wbData = directRes.ok ? await directRes.json() : null;
+    }
+    const realWbDuration = Math.max(1, Math.round(performance.now() - startTime));
+    if (directRes.ok && wbData) {
+      const statusCode = parseInt(wbData.status || '0', 10);
+      return {
+        stdout: wbData.program_output || wbData.program_message || '',
+        stderr: wbData.compiler_error || wbData.compiler_message || wbData.program_error || '',
+        code: statusCode,
+        executionTime: realWbDuration,
+        status: statusCode === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+        runner: `Elite Direct Engine (${wbCompiler})`
+      };
+    }
+    throw new Error(`Cloud execution status ${directRes.status}`);
+  };
+
   // Robust Cloud & Local Code Runner with Stdin Support
   const runHttpFallback = useCallback(async (codeToRun, lang, customStdin = '', inlineContext = null) => {
     setIsRunning(true);
@@ -1642,136 +1771,9 @@ export default function App() {
         if (lang === 'matlab' || lang === 'octave' || lang === 'm') {
           data = evaluateMatlabLocally(codeToRun, customStdin);
         } else {
-          const GODBOLT_MAP = {
-            c: 'cg141',
-            cpp: 'g141',
-            python: 'python312',
-            py: 'python312',
-            java: 'java2100',
-            rust: 'r1810'
-          };
-          const WANDBOX_MAP = {
-            python: 'cpython-3.12.16',
-            py: 'cpython-3.12.16',
-            cpp: 'gcc-13.2.0',
-            c: 'gcc-13.2.0-c',
-            java: 'openjdk-jdk-22+36',
-            javascript: 'nodejs-20.17.0',
-            js: 'nodejs-20.17.0',
-            typescript: 'typescript-5.6.2',
-            ts: 'typescript-5.6.2',
-            csharp: 'mono-6.12.0.199',
-            cs: 'mono-6.12.0.199',
-            rust: 'rust-1.100.0',
-            go: 'go-1.27.4',
-            php: 'php-8.3.12',
-            ruby: 'ruby-4.0.2',
-            bash: 'bash',
-            sh: 'bash',
-            swift: 'swift-6.0.1',
-            lua: 'lua-5.4.7',
-            r: 'r-4.4.1',
-            scala: 'scala-3.5.1',
-            haskell: 'ghc-9.10.1',
-            perl: 'perl-5.44.0',
-            elixir: 'elixir-1.17.3',
-            erlang: 'erlang-27.1',
-            pascal: 'fpc-3.2.2',
-            groovy: 'groovy-4.0.23',
-            julia: 'julia-1.10.5',
-            nim: 'nim-2.4.2',
-            ocaml: 'ocaml-5.2.0',
-            zig: 'zig-head',
-            d: 'dmd-2.109.1',
-            crystal: 'crystal-1.13.3',
-            sql: 'sqlite-3.46.1'
-          };
-          const gbCompiler = GODBOLT_MAP[lang];
-          const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
           const wbStartTime = performance.now();
           try {
-            let src = preparedCode;
-            if (lang.startsWith('java')) {
-              src = src.replace(/\bpublic\s+class\s+([A-Za-z0-9_]+)/g, 'class $1');
-              if (!src.includes('class ')) {
-                src = `class Main {\n    public static void main(String[] args) {\n${src}\n    }\n}`;
-              }
-            }
-
-            // 1. Try ultra-fast Godbolt Engine first for C, C++, Python, Java, Rust (~30-80ms, no crun errors)
-            if (gbCompiler) {
-              try {
-                const gbRes = await fetch(`https://godbolt.org/api/compiler/${gbCompiler}/compile`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                  body: JSON.stringify({
-                    source: src,
-                    options: {
-                      executeParameters: { stdin: customStdin || '' },
-                      compilerOptions: { executorRequest: true }
-                    }
-                  })
-                });
-                if (gbRes.ok) {
-                  const gbData = await gbRes.json();
-                  const gbDuration = Math.max(1, Math.round(performance.now() - wbStartTime));
-                  const buildErrLines = (gbData.buildResult?.stderr || []).map(l => l.text).join('\n');
-                  const runErrLines = (gbData.stderr || []).map(l => l.text).join('\n');
-                  const outLines = (gbData.stdout || []).map(l => l.text).join('\n');
-                  const combinedErr = [buildErrLines, runErrLines].filter(Boolean).join('\n');
-                  const exitCode = gbData.buildResult && gbData.buildResult.code !== 0
-                    ? gbData.buildResult.code
-                    : (typeof gbData.code === 'number' ? gbData.code : 0);
-
-                  data = {
-                    stdout: outLines ? outLines + '\n' : '',
-                    stderr: combinedErr,
-                    code: exitCode,
-                    executionTime: gbData.execTime || gbDuration,
-                    status: exitCode === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
-                    runner: `Elite Cloud Engine (${gbCompiler})`
-                  };
-                }
-              } catch (gbErr) {
-                console.warn('Godbolt fallback to Wandbox:', gbErr.message);
-              }
-            }
-
-            if (!data) {
-            let directRes = await fetch('https://wandbox.org/api/compile.json', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ compiler: wbCompiler, code: src, stdin: customStdin || '' })
-            });
-            let wbData = directRes.ok ? await directRes.json() : null;
-            // Retry once automatically on transient Wandbox OCI/container errors
-            const transientErr = !directRes.ok || (wbData && /Resource temporarily unavailable|OCI runtime error|catatonit/i.test(wbData.program_error || wbData.compiler_error || ''));
-            if (transientErr) {
-              await new Promise(r => setTimeout(r, 600));
-              const fallbackCompiler = lang === 'c' ? 'gcc-13.2.0-c' : (lang === 'cpp' ? 'gcc-13.2.0' : wbCompiler);
-              directRes = await fetch('https://wandbox.org/api/compile.json', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ compiler: fallbackCompiler, code: src, stdin: customStdin || '' })
-              });
-              wbData = directRes.ok ? await directRes.json() : null;
-            }
-            const realWbDuration = Math.max(1, Math.round(performance.now() - wbStartTime));
-            if (directRes.ok && wbData) {
-              const statusCode = parseInt(wbData.status || '0', 10);
-              const isSuccess = statusCode === 0;
-              data = {
-                stdout: wbData.program_output || wbData.program_message || '',
-                stderr: wbData.compiler_error || wbData.compiler_message || wbData.program_error || '',
-                code: statusCode,
-                executionTime: realWbDuration,
-                status: isSuccess ? 'SUCCESS' : 'RUNTIME_ERROR',
-                runner: `Elite Direct Engine (${wbCompiler})`
-              };
-            } else {
-              throw new Error(`Wandbox status ${directRes.status}`);
-            }
-            }
+            data = await executeCloudDirect(lang, preparedCode, customStdin);
           } catch (wbErr) {
             const failDuration = Math.max(1, Math.round(performance.now() - wbStartTime));
             data = {
@@ -2163,53 +2165,10 @@ export default function App() {
         }
       }
 
-      // High-speed direct Wandbox fallback
-      const WANDBOX_MAP = {
-        python: 'cpython-3.12.16',
-        py: 'cpython-3.12.16',
-        cpp: 'gcc-13.2.0',
-        c: 'gcc-13.2.0-c',
-        java: 'openjdk-jdk-22+36',
-        javascript: 'nodejs-20.17.0',
-        js: 'nodejs-20.17.0',
-        typescript: 'typescript-5.6.2',
-        ts: 'typescript-5.6.2',
-        rust: 'rust-1.100.0',
-        go: 'go-1.27.4',
-        php: 'php-8.3.12',
-        ruby: 'ruby-4.0.2',
-        bash: 'bash',
-        swift: 'swift-6.0.1',
-        lua: 'lua-5.4.7',
-        r: 'r-4.4.1'
-      };
-      const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
+      // High-speed direct cloud fallback (Godbolt primary + Wandbox retry)
       const tcStartTime = performance.now();
       try {
-        let src = codeToRun;
-        if (lang.startsWith('java')) {
-          src = src.replace(/\bpublic\s+class\s+([A-Za-z0-9_]+)/g, 'class $1');
-          if (!src.includes('class ')) {
-            src = `class Main {\n    public static void main(String[] args) {\n${src}\n    }\n}`;
-          }
-        }
-        const directRes = await fetch('https://wandbox.org/api/compile.json', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ compiler: wbCompiler, code: src, stdin: stdinInput || '' })
-        });
-        const realTcDuration = Math.max(1, Math.round(performance.now() - tcStartTime));
-        if (directRes.ok) {
-          const wbData = await directRes.json();
-          const statusCode = parseInt(wbData.status || '0', 10);
-          return {
-            stdout: wbData.program_output || wbData.program_message || '',
-            stderr: wbData.compiler_error || wbData.compiler_message || wbData.program_error || '',
-            code: statusCode,
-            executionTime: realTcDuration,
-            status: statusCode === 0 ? 'SUCCESS' : 'RUNTIME_ERROR'
-          };
-        }
+        return await executeCloudDirect(lang, codeToRun, stdinInput || '');
       } catch (directErr) {
         console.warn('Direct test case runner notice:', directErr);
       }
