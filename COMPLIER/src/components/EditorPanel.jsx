@@ -44,6 +44,12 @@ export default function EditorPanel({
 }) {
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
+  const mobileTextareaRef = useRef(null);
+  const mobileGutterRef = useRef(null);
+  const codeRef = useRef(code);
+  codeRef.current = code;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const remoteDecorationsRef = useRef([]);
   const dsaMenuRef = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -53,6 +59,119 @@ export default function EditorPanel({
   const recognitionRef = useRef(null);
 
   const totalLines = (code || '').split('\n').length;
+
+  const updateMobileCursorPos = (ta) => {
+    if (!ta) return;
+    const pos = ta.selectionStart || 0;
+    const before = (ta.value || '').slice(0, pos);
+    const lines = before.split('\n');
+    const line = lines.length;
+    const col = lines[lines.length - 1].length + 1;
+    setCursorPos({ line, col });
+    if (onCursorChange) onCursorChange(line, col);
+  };
+
+  useEffect(() => {
+    if (!isMobile) return;
+    const getPosFromOffset = (val, offset) => {
+      const before = val.slice(0, offset);
+      const parts = before.split('\n');
+      return { lineNumber: parts.length, column: parts[parts.length - 1].length + 1 };
+    };
+    const getOffsetFromPos = (val, lineNumber, column) => {
+      const lines = val.split('\n');
+      let offset = 0;
+      for (let i = 0; i < Math.min(lineNumber - 1, lines.length); i++) {
+        offset += lines[i].length + 1;
+      }
+      const targetLine = lines[Math.min(lineNumber - 1, lines.length - 1)] || '';
+      return offset + Math.min(Math.max(0, column - 1), targetLine.length);
+    };
+
+    const mobileAdapter = {
+      getSelection: () => {
+        const ta = mobileTextareaRef.current;
+        const val = ta ? ta.value : (codeRef.current || '');
+        const s = ta ? (ta.selectionStart || 0) : 0;
+        const e = ta ? (ta.selectionEnd || 0) : 0;
+        const startPos = getPosFromOffset(val, s);
+        const endPos = getPosFromOffset(val, e);
+        return {
+          startLineNumber: startPos.lineNumber,
+          startColumn: startPos.column,
+          endLineNumber: endPos.lineNumber,
+          endColumn: endPos.column
+        };
+      },
+      getPosition: () => {
+        const ta = mobileTextareaRef.current;
+        const val = ta ? ta.value : (codeRef.current || '');
+        return getPosFromOffset(val, ta ? (ta.selectionStart || 0) : 0);
+      },
+      setPosition: (pos) => {
+        const ta = mobileTextareaRef.current;
+        if (!ta || !pos) return;
+        const offset = getOffsetFromPos(ta.value, pos.lineNumber, pos.column);
+        requestAnimationFrame(() => {
+          ta.setSelectionRange(offset, offset);
+          updateMobileCursorPos(ta);
+        });
+      },
+      executeEdits: (_source, edits) => {
+        const ta = mobileTextareaRef.current;
+        if (!ta || !edits || !edits.length) return;
+        const text = edits[0].text ?? '';
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        const nextVal = ta.value.slice(0, start) + text + ta.value.slice(end);
+        const nextCaret = start + text.length;
+        if (onChangeRef.current) onChangeRef.current(nextVal);
+        requestAnimationFrame(() => {
+          if (mobileTextareaRef.current) {
+            mobileTextareaRef.current.focus();
+            mobileTextareaRef.current.setSelectionRange(nextCaret, nextCaret);
+            updateMobileCursorPos(mobileTextareaRef.current);
+          }
+        });
+      },
+      trigger: (_source, action) => {
+        const ta = mobileTextareaRef.current;
+        if (!ta) return;
+        ta.focus();
+        if (action === 'undo' || action === 'redo') {
+          try { document.execCommand(action); } catch { }
+        }
+      },
+      getAction: (id) => {
+        if (id === 'editor.action.formatDocument') {
+          return {
+            run: () => {
+              const cleaned = (codeRef.current || '')
+                .split('\n')
+                .map((l) => l.replace(/\s+$/g, ''))
+                .join('\n');
+              if (onChangeRef.current) onChangeRef.current(cleaned);
+            }
+          };
+        }
+        return null;
+      },
+      focus: () => {
+        mobileTextareaRef.current?.focus();
+      },
+      layout: () => {
+        if (mobileGutterRef.current && mobileTextareaRef.current) {
+          mobileGutterRef.current.scrollTop = mobileTextareaRef.current.scrollTop;
+        }
+      }
+    };
+
+    editorRef.current = mobileAdapter;
+    if (onMountEditor) onMountEditor(mobileAdapter, null);
+    return () => {
+      if (editorRef.current === mobileAdapter) editorRef.current = null;
+    };
+  }, [isMobile]);
 
   // Close DSA Arsenal dropdown on outside click
   useEffect(() => {
@@ -674,11 +793,15 @@ export default function EditorPanel({
       {/* Editor Container: Native touch-friendly textarea on mobile for 100% native iOS/Android long-press Copy/Paste/Select All; full Monaco on desktop */}
       <div className="monaco-wrapper" style={isMobile ? { display: 'flex', background: '#070b14', position: 'relative', overflow: 'hidden' } : undefined}>
         {isMobile ? (
-          <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'auto', WebkitOverflowScrolling: 'touch' }}>
+          <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden' }}>
             <div
+              ref={mobileGutterRef}
               aria-hidden="true"
               style={{
+                height: '100%',
+                overflow: 'hidden',
                 padding: '10px 8px 36px 10px',
+                boxSizing: 'border-box',
                 textAlign: 'right',
                 fontFamily: "'JetBrains Mono', monospace",
                 fontSize: '13px',
@@ -687,17 +810,29 @@ export default function EditorPanel({
                 userSelect: 'none',
                 borderRight: '1px solid rgba(148, 163, 184, 0.12)',
                 background: 'rgba(15, 23, 42, 0.4)',
-                minWidth: '34px',
+                minWidth: '38px',
                 flexShrink: 0
               }}
             >
               {(code || '').split('\n').map((_, idx) => (
-                <div key={idx}>{idx + 1}</div>
+                <div key={idx} style={{ height: '20px', lineHeight: '20px' }}>{idx + 1}</div>
               ))}
             </div>
             <textarea
+              ref={mobileTextareaRef}
               value={code}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(e) => {
+                onChange(e.target.value);
+                updateMobileCursorPos(e.target);
+              }}
+              onScroll={(e) => {
+                if (mobileGutterRef.current) {
+                  mobileGutterRef.current.scrollTop = e.target.scrollTop;
+                }
+              }}
+              onSelect={(e) => updateMobileCursorPos(e.target)}
+              onKeyUp={(e) => updateMobileCursorPos(e.target)}
+              onClick={(e) => updateMobileCursorPos(e.target)}
               spellCheck={false}
               autoCapitalize="none"
               autoCorrect="off"
@@ -706,19 +841,21 @@ export default function EditorPanel({
               style={{
                 flex: 1,
                 width: '100%',
-                minHeight: '100%',
+                height: '100%',
                 padding: '10px 12px 36px 10px',
+                boxSizing: 'border-box',
                 background: 'transparent',
                 color: '#e2e8f0',
                 border: 'none',
                 outline: 'none',
                 resize: 'none',
                 fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '14px',
+                fontSize: '13px',
                 lineHeight: '20px',
                 whiteSpace: 'pre',
                 overflowWrap: 'normal',
-                overflowX: 'auto',
+                overflow: 'auto',
+                WebkitOverflowScrolling: 'touch',
                 WebkitUserSelect: 'text',
                 userSelect: 'text',
                 WebkitTouchCallout: 'default'
