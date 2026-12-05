@@ -671,8 +671,61 @@ export default function EditorPanel({
         </div>
       </div>
 
-      {/* Monaco Editor Container */}
-      <div className="monaco-wrapper">
+      {/* Editor Container: Native touch-friendly textarea on mobile for 100% native iOS/Android long-press Copy/Paste/Select All; full Monaco on desktop */}
+      <div className="monaco-wrapper" style={isMobile ? { display: 'flex', background: '#070b14', position: 'relative', overflow: 'hidden' } : undefined}>
+        {isMobile ? (
+          <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <div
+              aria-hidden="true"
+              style={{
+                padding: '10px 8px 36px 10px',
+                textAlign: 'right',
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '13px',
+                lineHeight: '20px',
+                color: '#475569',
+                userSelect: 'none',
+                borderRight: '1px solid rgba(148, 163, 184, 0.12)',
+                background: 'rgba(15, 23, 42, 0.4)',
+                minWidth: '34px',
+                flexShrink: 0
+              }}
+            >
+              {(code || '').split('\n').map((_, idx) => (
+                <div key={idx}>{idx + 1}</div>
+              ))}
+            </div>
+            <textarea
+              value={code}
+              onChange={(e) => onChange(e.target.value)}
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              placeholder="// Tap or long-press here to paste your code..."
+              style={{
+                flex: 1,
+                width: '100%',
+                minHeight: '100%',
+                padding: '10px 12px 36px 10px',
+                background: 'transparent',
+                color: '#e2e8f0',
+                border: 'none',
+                outline: 'none',
+                resize: 'none',
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: '14px',
+                lineHeight: '20px',
+                whiteSpace: 'pre',
+                overflowWrap: 'normal',
+                overflowX: 'auto',
+                WebkitUserSelect: 'text',
+                userSelect: 'text',
+                WebkitTouchCallout: 'default'
+              }}
+            />
+          </div>
+        ) : (
         <Editor
           height="100%"
           language={getMonacoLang(language)}
@@ -752,6 +805,7 @@ export default function EditorPanel({
             </div>
           }
         />
+        )}
       </div>
     </div>
   );
