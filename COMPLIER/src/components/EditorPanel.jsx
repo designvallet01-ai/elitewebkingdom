@@ -19,6 +19,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { getLanguageById } from '../services/languagesRegistry';
+import { highlightCodeToHtml } from '../utils/syntaxHighlight';
 
 export default function EditorPanel({
   files = [],
@@ -46,6 +47,7 @@ export default function EditorPanel({
   const monacoRef = useRef(null);
   const mobileTextareaRef = useRef(null);
   const mobileGutterRef = useRef(null);
+  const mobilePreRef = useRef(null);
   const codeRef = useRef(code);
   codeRef.current = code;
   const onChangeRef = useRef(onChange);
@@ -162,6 +164,10 @@ export default function EditorPanel({
       layout: () => {
         if (mobileGutterRef.current && mobileTextareaRef.current) {
           mobileGutterRef.current.scrollTop = mobileTextareaRef.current.scrollTop;
+        }
+        if (mobilePreRef.current && mobileTextareaRef.current) {
+          mobilePreRef.current.scrollTop = mobileTextareaRef.current.scrollTop;
+          mobilePreRef.current.scrollLeft = mobileTextareaRef.current.scrollLeft;
         }
       }
     };
@@ -790,9 +796,29 @@ export default function EditorPanel({
         </div>
       </div>
 
-      {/* Editor Container: Native touch-friendly textarea on mobile for 100% native iOS/Android long-press Copy/Paste/Select All; full Monaco on desktop */}
+      {/* Editor Container: Native touch-friendly textarea overlaid on syntax-highlighted <pre> on mobile for VS Code colors + 100% native iOS/Android long-press Copy/Paste/Select All; full Monaco on desktop */}
       <div className="monaco-wrapper" style={isMobile ? { display: 'flex', background: '#070b14', position: 'relative', overflow: 'hidden' } : undefined}>
-        {isMobile ? (
+        {isMobile ? (() => {
+          const mobileFontSize = Math.max(11, Math.min(26, fontSize || 14));
+          const mobileLineHeight = Math.round(mobileFontSize * 1.5);
+          const sharedFontStyle = {
+            fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+            fontSize: `${mobileFontSize}px`,
+            lineHeight: `${mobileLineHeight}px`,
+            fontVariantLigatures: 'none',
+            letterSpacing: '0px',
+            wordSpacing: '0px',
+            tabSize: 4,
+            MozTabSize: 4
+          };
+          const syncMobileScroll = (ta) => {
+            if (mobileGutterRef.current) mobileGutterRef.current.scrollTop = ta.scrollTop;
+            if (mobilePreRef.current) {
+              mobilePreRef.current.scrollTop = ta.scrollTop;
+              mobilePreRef.current.scrollLeft = ta.scrollLeft;
+            }
+          };
+          return (
           <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden' }}>
             <div
               ref={mobileGutterRef}
@@ -803,66 +829,118 @@ export default function EditorPanel({
                 padding: '10px 8px 36px 10px',
                 boxSizing: 'border-box',
                 textAlign: 'right',
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '13px',
-                lineHeight: '20px',
+                ...sharedFontStyle,
                 color: '#475569',
                 userSelect: 'none',
                 borderRight: '1px solid rgba(148, 163, 184, 0.12)',
-                background: 'rgba(15, 23, 42, 0.4)',
-                minWidth: '38px',
+                background: 'rgba(15, 23, 42, 0.45)',
+                minWidth: '40px',
                 flexShrink: 0
               }}
             >
               {(code || '').split('\n').map((_, idx) => (
-                <div key={idx} style={{ height: '20px', lineHeight: '20px' }}>{idx + 1}</div>
+                <div
+                  key={idx}
+                  style={{
+                    height: `${mobileLineHeight}px`,
+                    lineHeight: `${mobileLineHeight}px`,
+                    color: cursorPos.line === idx + 1 ? '#38bdf8' : '#475569'
+                  }}
+                >
+                  {idx + 1}
+                </div>
               ))}
             </div>
-            <textarea
-              ref={mobileTextareaRef}
-              value={code}
-              onChange={(e) => {
-                onChange(e.target.value);
-                updateMobileCursorPos(e.target);
-              }}
-              onScroll={(e) => {
-                if (mobileGutterRef.current) {
-                  mobileGutterRef.current.scrollTop = e.target.scrollTop;
-                }
-              }}
-              onSelect={(e) => updateMobileCursorPos(e.target)}
-              onKeyUp={(e) => updateMobileCursorPos(e.target)}
-              onClick={(e) => updateMobileCursorPos(e.target)}
-              spellCheck={false}
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoComplete="off"
-              placeholder="// Tap or long-press here to paste your code..."
-              style={{
-                flex: 1,
-                width: '100%',
-                height: '100%',
-                padding: '10px 12px 36px 10px',
-                boxSizing: 'border-box',
-                background: 'transparent',
-                color: '#e2e8f0',
-                border: 'none',
-                outline: 'none',
-                resize: 'none',
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: '13px',
-                lineHeight: '20px',
-                whiteSpace: 'pre',
-                overflowWrap: 'normal',
-                overflow: 'auto',
-                WebkitOverflowScrolling: 'touch',
-                WebkitUserSelect: 'text',
-                userSelect: 'text',
-                WebkitTouchCallout: 'default'
-              }}
-            />
+            <div style={{ position: 'relative', flex: 1, height: '100%', overflow: 'hidden' }}>
+              <pre
+                ref={mobilePreRef}
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  margin: 0,
+                  padding: '10px 12px 36px 10px',
+                  boxSizing: 'border-box',
+                  ...sharedFontStyle,
+                  color: '#e2e8f0',
+                  whiteSpace: 'pre',
+                  overflowWrap: 'normal',
+                  overflow: 'hidden',
+                  pointerEvents: 'none',
+                  zIndex: 1
+                }}
+                dangerouslySetInnerHTML={{ __html: highlightCodeToHtml(code, language) }}
+              />
+              <textarea
+                ref={mobileTextareaRef}
+                value={code}
+                onChange={(e) => {
+                  onChange(e.target.value);
+                  updateMobileCursorPos(e.target);
+                }}
+                onScroll={(e) => syncMobileScroll(e.target)}
+                onSelect={(e) => updateMobileCursorPos(e.target)}
+                onKeyUp={(e) => updateMobileCursorPos(e.target)}
+                onClick={(e) => updateMobileCursorPos(e.target)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const ta = e.target;
+                    const start = ta.selectionStart ?? 0;
+                    const end = ta.selectionEnd ?? 0;
+                    const before = ta.value.slice(0, start);
+                    const currentLine = before.split('\n').pop() || '';
+                    const baseIndent = (currentLine.match(/^[\t ]*/) || [''])[0];
+                    const extraIndent = /[{:(]\s*$/.test(currentLine) ? '    ' : '';
+                    if (baseIndent || extraIndent) {
+                      e.preventDefault();
+                      const insert = `\n${baseIndent}${extraIndent}`;
+                      const nextVal = ta.value.slice(0, start) + insert + ta.value.slice(end);
+                      const nextCaret = start + insert.length;
+                      onChange(nextVal);
+                      requestAnimationFrame(() => {
+                        if (mobileTextareaRef.current) {
+                          mobileTextareaRef.current.setSelectionRange(nextCaret, nextCaret);
+                          updateMobileCursorPos(mobileTextareaRef.current);
+                          syncMobileScroll(mobileTextareaRef.current);
+                        }
+                      });
+                    }
+                  }
+                }}
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="off"
+                placeholder="// Tap or long-press here to paste your code..."
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  padding: '10px 12px 36px 10px',
+                  boxSizing: 'border-box',
+                  background: 'transparent',
+                  color: 'transparent',
+                  WebkitTextFillColor: 'transparent',
+                  caretColor: '#38bdf8',
+                  border: 'none',
+                  outline: 'none',
+                  resize: 'none',
+                  ...sharedFontStyle,
+                  whiteSpace: 'pre',
+                  overflowWrap: 'normal',
+                  overflow: 'auto',
+                  WebkitOverflowScrolling: 'touch',
+                  WebkitUserSelect: 'text',
+                  userSelect: 'text',
+                  WebkitTouchCallout: 'default',
+                  zIndex: 2
+                }}
+              />
+            </div>
           </div>
-        ) : (
+          );
+        })() : (
         <Editor
           height="100%"
           language={getMonacoLang(language)}
