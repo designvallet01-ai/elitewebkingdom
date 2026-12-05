@@ -117,8 +117,17 @@ function createWindow() {
     }
   });
 
-  // Modern borderless/clean presentation
-  Menu.setApplicationMenu(null);
+  // Enable standard Edit shortcuts (Cmd+C, Cmd+V, Cmd+X, Cmd+A, Cmd+Z) on macOS; keep clean hidden menu on Windows/Linux
+  if (process.platform === 'darwin') {
+    const template = [
+      { role: 'appMenu' },
+      { role: 'editMenu' },
+      { role: 'windowMenu' }
+    ];
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  } else {
+    Menu.setApplicationMenu(null);
+  }
 
   const isDev = !app.isPackaged && process.env.NODE_ENV === 'development';
   const appUrl = isDev ? 'http://localhost:5173/compiler/' : `http://localhost:${BACKEND_PORT}/compiler/`;

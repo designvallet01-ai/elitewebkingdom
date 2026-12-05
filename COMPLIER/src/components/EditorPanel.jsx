@@ -340,6 +340,29 @@ export default function EditorPanel({
     setTimeout(() => setCopied(false), 1500);
   };
 
+  const handlePasteCode = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) return;
+      const editor = editorRef.current;
+      if (editor) {
+        const selection = editor.getSelection();
+        if (selection) {
+          editor.executeEdits('paste-btn', [{
+            range: selection,
+            text,
+            forceMoveMarkers: true
+          }]);
+          editor.focus();
+          return;
+        }
+      }
+      if (onChange) onChange(text);
+    } catch (e) {
+      console.warn('Clipboard paste fallback:', e);
+    }
+  };
+
   // Map language IDs to Monaco editor languages (115+ languages supported)
   const getMonacoLang = (lang) => {
     const matched = getLanguageById(lang);
@@ -587,6 +610,16 @@ export default function EditorPanel({
               </div>
             )}
           </div>
+
+          <button
+            className="tab-action-btn"
+            onClick={handlePasteCode}
+            title="Paste from Clipboard (Cmd+V / Ctrl+V)"
+            id="editor-paste-btn"
+          >
+            <Copy size={14} />
+            <span className="action-btn-text">Paste</span>
+          </button>
 
           <button
             className="tab-action-btn"
