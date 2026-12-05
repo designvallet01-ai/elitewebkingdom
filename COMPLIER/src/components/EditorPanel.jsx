@@ -19,7 +19,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { getLanguageById } from '../services/languagesRegistry';
-import { highlightCodeToHtml } from '../utils/syntaxHighlight';
+import MobileCodeMirrorEditor from './MobileCodeMirrorEditor';
 
 export default function EditorPanel({
   files = [],
@@ -45,13 +45,6 @@ export default function EditorPanel({
 }) {
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
-  const mobileTextareaRef = useRef(null);
-  const mobileGutterRef = useRef(null);
-  const mobilePreRef = useRef(null);
-  const codeRef = useRef(code);
-  codeRef.current = code;
-  const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
   const remoteDecorationsRef = useRef([]);
   const dsaMenuRef = useRef(null);
   const [copied, setCopied] = useState(false);
@@ -61,123 +54,6 @@ export default function EditorPanel({
   const recognitionRef = useRef(null);
 
   const totalLines = (code || '').split('\n').length;
-
-  const updateMobileCursorPos = (ta) => {
-    if (!ta) return;
-    const pos = ta.selectionStart || 0;
-    const before = (ta.value || '').slice(0, pos);
-    const lines = before.split('\n');
-    const line = lines.length;
-    const col = lines[lines.length - 1].length + 1;
-    setCursorPos({ line, col });
-    if (onCursorChange) onCursorChange(line, col);
-  };
-
-  useEffect(() => {
-    if (!isMobile) return;
-    const getPosFromOffset = (val, offset) => {
-      const before = val.slice(0, offset);
-      const parts = before.split('\n');
-      return { lineNumber: parts.length, column: parts[parts.length - 1].length + 1 };
-    };
-    const getOffsetFromPos = (val, lineNumber, column) => {
-      const lines = val.split('\n');
-      let offset = 0;
-      for (let i = 0; i < Math.min(lineNumber - 1, lines.length); i++) {
-        offset += lines[i].length + 1;
-      }
-      const targetLine = lines[Math.min(lineNumber - 1, lines.length - 1)] || '';
-      return offset + Math.min(Math.max(0, column - 1), targetLine.length);
-    };
-
-    const mobileAdapter = {
-      getSelection: () => {
-        const ta = mobileTextareaRef.current;
-        const val = ta ? ta.value : (codeRef.current || '');
-        const s = ta ? (ta.selectionStart || 0) : 0;
-        const e = ta ? (ta.selectionEnd || 0) : 0;
-        const startPos = getPosFromOffset(val, s);
-        const endPos = getPosFromOffset(val, e);
-        return {
-          startLineNumber: startPos.lineNumber,
-          startColumn: startPos.column,
-          endLineNumber: endPos.lineNumber,
-          endColumn: endPos.column
-        };
-      },
-      getPosition: () => {
-        const ta = mobileTextareaRef.current;
-        const val = ta ? ta.value : (codeRef.current || '');
-        return getPosFromOffset(val, ta ? (ta.selectionStart || 0) : 0);
-      },
-      setPosition: (pos) => {
-        const ta = mobileTextareaRef.current;
-        if (!ta || !pos) return;
-        const offset = getOffsetFromPos(ta.value, pos.lineNumber, pos.column);
-        requestAnimationFrame(() => {
-          ta.setSelectionRange(offset, offset);
-          updateMobileCursorPos(ta);
-        });
-      },
-      executeEdits: (_source, edits) => {
-        const ta = mobileTextareaRef.current;
-        if (!ta || !edits || !edits.length) return;
-        const text = edits[0].text ?? '';
-        const start = ta.selectionStart ?? ta.value.length;
-        const end = ta.selectionEnd ?? ta.value.length;
-        const nextVal = ta.value.slice(0, start) + text + ta.value.slice(end);
-        const nextCaret = start + text.length;
-        if (onChangeRef.current) onChangeRef.current(nextVal);
-        requestAnimationFrame(() => {
-          if (mobileTextareaRef.current) {
-            mobileTextareaRef.current.focus();
-            mobileTextareaRef.current.setSelectionRange(nextCaret, nextCaret);
-            updateMobileCursorPos(mobileTextareaRef.current);
-          }
-        });
-      },
-      trigger: (_source, action) => {
-        const ta = mobileTextareaRef.current;
-        if (!ta) return;
-        ta.focus();
-        if (action === 'undo' || action === 'redo') {
-          try { document.execCommand(action); } catch { }
-        }
-      },
-      getAction: (id) => {
-        if (id === 'editor.action.formatDocument') {
-          return {
-            run: () => {
-              const cleaned = (codeRef.current || '')
-                .split('\n')
-                .map((l) => l.replace(/\s+$/g, ''))
-                .join('\n');
-              if (onChangeRef.current) onChangeRef.current(cleaned);
-            }
-          };
-        }
-        return null;
-      },
-      focus: () => {
-        mobileTextareaRef.current?.focus();
-      },
-      layout: () => {
-        if (mobileGutterRef.current && mobileTextareaRef.current) {
-          mobileGutterRef.current.scrollTop = mobileTextareaRef.current.scrollTop;
-        }
-        if (mobilePreRef.current && mobileTextareaRef.current) {
-          mobilePreRef.current.scrollTop = mobileTextareaRef.current.scrollTop;
-          mobilePreRef.current.scrollLeft = mobileTextareaRef.current.scrollLeft;
-        }
-      }
-    };
-
-    editorRef.current = mobileAdapter;
-    if (onMountEditor) onMountEditor(mobileAdapter, null);
-    return () => {
-      if (editorRef.current === mobileAdapter) editorRef.current = null;
-    };
-  }, [isMobile]);
 
   // Close DSA Arsenal dropdown on outside click
   useEffect(() => {
@@ -796,151 +672,24 @@ export default function EditorPanel({
         </div>
       </div>
 
-      {/* Editor Container: Native touch-friendly textarea overlaid on syntax-highlighted <pre> on mobile for VS Code colors + 100% native iOS/Android long-press Copy/Paste/Select All; full Monaco on desktop */}
+      {/* Editor Container: CodeMirror 6 on mobile (real syntax highlighting + native iOS/Android long-press Copy/Paste/Select All); full Monaco on desktop */}
       <div className="monaco-wrapper" style={isMobile ? { display: 'flex', background: '#070b14', position: 'relative', overflow: 'hidden' } : undefined}>
-        {isMobile ? (() => {
-          const mobileFontSize = Math.max(11, Math.min(26, fontSize || 14));
-          const mobileLineHeight = Math.round(mobileFontSize * 1.5);
-          const sharedFontStyle = {
-            fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
-            fontSize: `${mobileFontSize}px`,
-            lineHeight: `${mobileLineHeight}px`,
-            fontVariantLigatures: 'none',
-            letterSpacing: '0px',
-            wordSpacing: '0px',
-            tabSize: 4,
-            MozTabSize: 4
-          };
-          const syncMobileScroll = (ta) => {
-            if (mobileGutterRef.current) mobileGutterRef.current.scrollTop = ta.scrollTop;
-            if (mobilePreRef.current) {
-              mobilePreRef.current.scrollTop = ta.scrollTop;
-              mobilePreRef.current.scrollLeft = ta.scrollLeft;
-            }
-          };
-          return (
-          <div style={{ display: 'flex', width: '100%', height: '100%', overflow: 'hidden' }}>
-            <div
-              ref={mobileGutterRef}
-              aria-hidden="true"
-              style={{
-                height: '100%',
-                overflow: 'hidden',
-                padding: '10px 8px 36px 10px',
-                boxSizing: 'border-box',
-                textAlign: 'right',
-                ...sharedFontStyle,
-                color: '#475569',
-                userSelect: 'none',
-                borderRight: '1px solid rgba(148, 163, 184, 0.12)',
-                background: 'rgba(15, 23, 42, 0.45)',
-                minWidth: '40px',
-                flexShrink: 0
-              }}
-            >
-              {(code || '').split('\n').map((_, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    height: `${mobileLineHeight}px`,
-                    lineHeight: `${mobileLineHeight}px`,
-                    color: cursorPos.line === idx + 1 ? '#38bdf8' : '#475569'
-                  }}
-                >
-                  {idx + 1}
-                </div>
-              ))}
-            </div>
-            <div style={{ position: 'relative', flex: 1, height: '100%', overflow: 'hidden' }}>
-              <pre
-                ref={mobilePreRef}
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  margin: 0,
-                  padding: '10px 12px 36px 10px',
-                  boxSizing: 'border-box',
-                  ...sharedFontStyle,
-                  color: '#e2e8f0',
-                  whiteSpace: 'pre',
-                  overflowWrap: 'normal',
-                  overflow: 'hidden',
-                  pointerEvents: 'none',
-                  zIndex: 1
-                }}
-                dangerouslySetInnerHTML={{ __html: highlightCodeToHtml(code, language) }}
-              />
-              <textarea
-                ref={mobileTextareaRef}
-                value={code}
-                onChange={(e) => {
-                  onChange(e.target.value);
-                  updateMobileCursorPos(e.target);
-                }}
-                onScroll={(e) => syncMobileScroll(e.target)}
-                onSelect={(e) => updateMobileCursorPos(e.target)}
-                onKeyUp={(e) => updateMobileCursorPos(e.target)}
-                onClick={(e) => updateMobileCursorPos(e.target)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    const ta = e.target;
-                    const start = ta.selectionStart ?? 0;
-                    const end = ta.selectionEnd ?? 0;
-                    const before = ta.value.slice(0, start);
-                    const currentLine = before.split('\n').pop() || '';
-                    const baseIndent = (currentLine.match(/^[\t ]*/) || [''])[0];
-                    const extraIndent = /[{:(]\s*$/.test(currentLine) ? '    ' : '';
-                    if (baseIndent || extraIndent) {
-                      e.preventDefault();
-                      const insert = `\n${baseIndent}${extraIndent}`;
-                      const nextVal = ta.value.slice(0, start) + insert + ta.value.slice(end);
-                      const nextCaret = start + insert.length;
-                      onChange(nextVal);
-                      requestAnimationFrame(() => {
-                        if (mobileTextareaRef.current) {
-                          mobileTextareaRef.current.setSelectionRange(nextCaret, nextCaret);
-                          updateMobileCursorPos(mobileTextareaRef.current);
-                          syncMobileScroll(mobileTextareaRef.current);
-                        }
-                      });
-                    }
-                  }
-                }}
-                spellCheck={false}
-                autoCapitalize="none"
-                autoCorrect="off"
-                autoComplete="off"
-                placeholder="// Tap or long-press here to paste your code..."
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  width: '100%',
-                  height: '100%',
-                  padding: '10px 12px 36px 10px',
-                  boxSizing: 'border-box',
-                  background: 'transparent',
-                  color: 'transparent',
-                  WebkitTextFillColor: 'transparent',
-                  caretColor: '#38bdf8',
-                  border: 'none',
-                  outline: 'none',
-                  resize: 'none',
-                  ...sharedFontStyle,
-                  whiteSpace: 'pre',
-                  overflowWrap: 'normal',
-                  overflow: 'auto',
-                  WebkitOverflowScrolling: 'touch',
-                  WebkitUserSelect: 'text',
-                  userSelect: 'text',
-                  WebkitTouchCallout: 'default',
-                  zIndex: 2
-                }}
-              />
-            </div>
-          </div>
-          );
-        })() : (
+        {isMobile ? (
+          <MobileCodeMirrorEditor
+            code={code}
+            language={language}
+            fontSize={fontSize}
+            onChange={onChange}
+            onCursorChange={(line, col) => {
+              setCursorPos({ line, col });
+              if (onCursorChange) onCursorChange(line, col);
+            }}
+            onMountAdapter={(adapter) => {
+              editorRef.current = adapter;
+              if (onMountEditor) onMountEditor(adapter, null);
+            }}
+          />
+        ) : (
         <Editor
           height="100%"
           language={getMonacoLang(language)}
