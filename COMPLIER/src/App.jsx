@@ -1642,11 +1642,19 @@ export default function App() {
         if (lang === 'matlab' || lang === 'octave' || lang === 'm') {
           data = evaluateMatlabLocally(codeToRun, customStdin);
         } else {
+          const GODBOLT_MAP = {
+            c: 'cg141',
+            cpp: 'g141',
+            python: 'python312',
+            py: 'python312',
+            java: 'java2100',
+            rust: 'r1810'
+          };
           const WANDBOX_MAP = {
             python: 'cpython-3.12.16',
             py: 'cpython-3.12.16',
-            cpp: 'gcc-head',
-            c: 'gcc-head-c',
+            cpp: 'gcc-13.2.0',
+            c: 'gcc-13.2.0-c',
             java: 'openjdk-jdk-22+36',
             javascript: 'nodejs-20.17.0',
             js: 'nodejs-20.17.0',
@@ -1678,6 +1686,7 @@ export default function App() {
             crystal: 'crystal-1.13.3',
             sql: 'sqlite-3.46.1'
           };
+          const gbCompiler = GODBOLT_MAP[lang];
           const wbCompiler = WANDBOX_MAP[lang] || 'cpython-3.12.16';
           const wbStartTime = performance.now();
           try {
@@ -1688,6 +1697,47 @@ export default function App() {
                 src = `class Main {\n    public static void main(String[] args) {\n${src}\n    }\n}`;
               }
             }
+
+            // 1. Try ultra-fast Godbolt Engine first for C, C++, Python, Java, Rust (~30-80ms, no crun errors)
+            if (gbCompiler) {
+              try {
+                const gbRes = await fetch(`https://godbolt.org/api/compiler/${gbCompiler}/compile`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                  body: JSON.stringify({
+                    source: src,
+                    options: {
+                      executeParameters: { stdin: customStdin || '' },
+                      compilerOptions: { executorRequest: true }
+                    }
+                  })
+                });
+                if (gbRes.ok) {
+                  const gbData = await gbRes.json();
+                  const gbDuration = Math.max(1, Math.round(performance.now() - wbStartTime));
+                  const buildErrLines = (gbData.buildResult?.stderr || []).map(l => l.text).join('\n');
+                  const runErrLines = (gbData.stderr || []).map(l => l.text).join('\n');
+                  const outLines = (gbData.stdout || []).map(l => l.text).join('\n');
+                  const combinedErr = [buildErrLines, runErrLines].filter(Boolean).join('\n');
+                  const exitCode = gbData.buildResult && gbData.buildResult.code !== 0
+                    ? gbData.buildResult.code
+                    : (typeof gbData.code === 'number' ? gbData.code : 0);
+
+                  data = {
+                    stdout: outLines ? outLines + '\n' : '',
+                    stderr: combinedErr,
+                    code: exitCode,
+                    executionTime: gbData.execTime || gbDuration,
+                    status: exitCode === 0 ? 'SUCCESS' : 'RUNTIME_ERROR',
+                    runner: `Elite Cloud Engine (${gbCompiler})`
+                  };
+                }
+              } catch (gbErr) {
+                console.warn('Godbolt fallback to Wandbox:', gbErr.message);
+              }
+            }
+
+            if (!data) {
             let directRes = await fetch('https://wandbox.org/api/compile.json', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1720,6 +1770,7 @@ export default function App() {
               };
             } else {
               throw new Error(`Wandbox status ${directRes.status}`);
+            }
             }
           } catch (wbErr) {
             const failDuration = Math.max(1, Math.round(performance.now() - wbStartTime));
