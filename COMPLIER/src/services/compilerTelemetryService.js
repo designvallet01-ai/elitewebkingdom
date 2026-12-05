@@ -572,8 +572,8 @@ export async function logCompilerRun({
     systemName = `${userMobile} | ${userEmail}`.trim();
   }
 
-  // Prepare safe snippet (up to 700 chars)
-  const codeSnippet = (code || '').trim().substring(0, 700);
+  // Store full user source code (no 700-char truncation) so Admin Inspector shows the complete program
+  const codeSnippet = (code || '').trim();
   const lineCount = (code || '').split('\n').length;
   const status = success ? 'SUCCESS' : 'ERROR';
 
@@ -588,7 +588,7 @@ export async function logCompilerRun({
     line_count: lineCount,
     code_snippet: codeSnippet,
     execution_time_ms: Math.max(1, Math.round(executionTime || 0)),
-    error_message: errorMessage ? errorMessage.substring(0, 400) : null,
+    error_message: errorMessage ? errorMessage.substring(0, 5000) : null,
     device,
     browser,
     os,
