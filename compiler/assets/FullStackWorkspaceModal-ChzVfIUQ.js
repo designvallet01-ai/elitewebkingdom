@@ -1,4 +1,4 @@
-import{r as e}from"./rolldown-runtime-hePW80VL.js";import{r as t,t as n}from"./vendor-react-CbYonmBs.js";import{E as r,gt as i,i as a,zt as o}from"./vendor-icons-BYHtRz0h.js";var s=e(t(),1),c=n(),l=[{id:`react-vite`,name:`React 19 + Vite Workspace`,category:`Frontend`,icon:`⚛️`,description:`Modern component-driven frontend architecture with hot-module reloading and CSS styling.`,files:[{id:`f-react-1`,name:`src/App.jsx`,language:`javascript`,code:`import React, { useState } from 'react';
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{r as t,t as n}from"./vendor-react-CbYonmBs.js";import{E as r,gt as i,i as a,zt as o}from"./vendor-icons-FtYZbR3B.js";var s=e(t(),1),c=n(),l=[{id:`react-vite`,name:`React 19 + Vite Workspace`,category:`Frontend`,icon:`⚛️`,description:`Modern component-driven frontend architecture with hot-module reloading and CSS styling.`,files:[{id:`f-react-1`,name:`src/App.jsx`,language:`javascript`,code:`import React, { useState } from 'react';
 import './index.css';
 
 export default function App() {

@@ -1249,3 +1249,42 @@ input:focus-visible {
     flex-shrink: 0 !important;
   }
 }
+
+/* Mobile Breadcrumbs Single-Line + Native Long-Press Copy/Paste/Select */
+@media (max-width: 768px) {
+  .editor-breadcrumbs-bar {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    white-space: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+
+  .editor-breadcrumbs-bar::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .editor-breadcrumbs-bar * {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .breadcrumb-line-count,
+  .breadcrumb-engine-tag,
+  .breadcrumb-encoding-tag {
+    display: none !important;
+  }
+
+  /* Allow native mobile long-press selection & Copy/Paste/Select All menu inside editor */
+  .monaco-editor,
+  .monaco-editor .view-lines,
+  .monaco-editor .view-line,
+  .monaco-editor textarea.inputarea {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default !important;
+  }
+}

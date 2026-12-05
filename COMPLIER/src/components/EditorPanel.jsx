@@ -6,6 +6,7 @@ loader.config({ monaco });
 import {
   FileCode2,
   Copy,
+  ClipboardPaste,
   Check,
   Plus,
   X,
@@ -617,7 +618,7 @@ export default function EditorPanel({
             title="Paste from Clipboard (Cmd+V / Ctrl+V)"
             id="editor-paste-btn"
           >
-            <Copy size={14} />
+            <ClipboardPaste size={14} />
             <span className="action-btn-text">Paste</span>
           </button>
 
@@ -738,7 +739,7 @@ export default function EditorPanel({
             dragAndDrop: !isMobile,
             glyphMargin: !isMobile,
             folding: !isMobile,
-            contextmenu: !isMobile,
+            contextmenu: true,
             scrollbar: {
               verticalScrollbarSize: isMobile ? 4 : 10,
               horizontalScrollbarSize: isMobile ? 4 : 10
