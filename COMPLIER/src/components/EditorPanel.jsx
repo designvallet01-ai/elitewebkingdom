@@ -739,7 +739,7 @@ export default function EditorPanel({
             dragAndDrop: !isMobile,
             glyphMargin: !isMobile,
             folding: !isMobile,
-            contextmenu: true,
+            contextmenu: !isMobile,
             scrollbar: {
               verticalScrollbarSize: isMobile ? 4 : 10,
               horizontalScrollbarSize: isMobile ? 4 : 10
