@@ -5367,10 +5367,13 @@ window.handleCertificateRegister = async function(e) {
         issue_date: newCert.issue_date, issuer_name: newCert.issuer_name,
         signatory_name: newCert.signatory_name, signatory_role: newCert.signatory_role, status: newCert.status
       };
+      const fullRow = { ...coreRow, signature_image: newCert.signature_image || '/admin/default-signature.png' };
       if (existingId) {
-        await supabaseClient.from('certificates').update(coreRow).eq('certificate_id', certId);
+        const { error: upErr } = await supabaseClient.from('certificates').update(fullRow).eq('certificate_id', certId);
+        if (upErr) await supabaseClient.from('certificates').update(coreRow).eq('certificate_id', certId);
       } else {
-        await supabaseClient.from('certificates').insert([coreRow]);
+        const { error: inErr } = await supabaseClient.from('certificates').insert([fullRow]);
+        if (inErr) await supabaseClient.from('certificates').insert([coreRow]);
       }
     } catch (err) {
       console.warn('Supabase certificate save warning:', err);
@@ -5750,10 +5753,12 @@ function generateAdminLuxuryCertHtml(cert, canvasId, qrContainerId) {
           <!-- Right: Authorized Signatory & Snapshot Signature -->
           <div style="display: flex; flex-direction: column; align-items: flex-end; flex: 1;">
             <div style="min-height: 54px; display: flex; align-items: flex-end; justify-content: flex-end; border-bottom: 1.5px solid #c59b27; padding: 0 12px 4px; margin-bottom: 4px; min-width: 170px;">
-              ${cert.signature_image
-                ? `<img src="${escapeHtml(cert.signature_image)}" alt="Authorized Signature" style="max-height: 50px; max-width: 185px; width: auto; height: auto; object-fit: contain; display: block;">`
-                : `<span style="font-family: 'Alex Brush', cursive; font-size: 2.2rem; color: #0f2b48; line-height: 1;">${escapeHtml(cert.signatory_name || 'Bathala Harika')}</span>`
-              }
+              ${(() => {
+                const sigImg = cert.signature_image || ((window.adminSignatories || []).find(s => s.isActive && s.signatoryName === (cert.signatory_name || 'Bathala Harika'))?.signatureDataUrl) || '/admin/default-signature.png';
+                return sigImg
+                  ? `<img src="${escapeHtml(sigImg)}" alt="Authorized Signature" style="max-height: 50px; max-width: 185px; width: auto; height: auto; object-fit: contain; display: block;">`
+                  : `<span style="font-family: 'Alex Brush', cursive; font-size: 2.2rem; color: #0f2b48; line-height: 1;">${escapeHtml(cert.signatory_name || 'Bathala Harika')}</span>`;
+              })()}
             </div>
             <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a;">
               ${escapeHtml(cert.signatory_name || 'Bathala Harika')}
