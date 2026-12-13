@@ -67,7 +67,10 @@
           <input type="password" id="auth-password" class="form-control" required minlength="6" placeholder="••••••••">
         </div>
         <button type="submit" id="auth-submit-btn" class="btn btn-primary">Sign In &rarr;</button>
-        <button type="button" id="auth-reset-btn" style="background:none; border:none; color:var(--primary-blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-align:left;">Forgot password? Send reset link</button>
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="auth-reset-btn" style="background:none; border:none; color:var(--primary-blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-align:left; padding:0;">Forgot password? Reset</button>
+          <button type="button" id="auth-resend-btn" style="background:none; border:none; color:var(--primary-blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-align:right; padding:0;">Resend verification email</button>
+        </div>
         <div id="auth-status" style="font-size:0.85rem; font-weight:600;"></div>
       </form>
     </div>
@@ -199,14 +202,25 @@
 
       try {
         if (authMode === 'signup') {
+          const redirectUrl = window.location.origin + '/client-portal';
           const { data, error } = await sb.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName || email.split('@')[0], role: 'client' } }
+            options: {
+              emailRedirectTo: redirectUrl,
+              data: { full_name: fullName || email.split('@')[0], role: 'client' }
+            }
           });
           if (error) throw error;
+          if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            statusEl.style.color = '#d97706';
+            statusEl.textContent = 'This email is already registered. Please Sign In or click "Resend verification email".';
+            return;
+          }
           statusEl.style.color = '#059669';
-          statusEl.textContent = data.session ? 'Account created! Loading portal...' : 'Verification email sent. Please verify your email before signing in.';
+          statusEl.textContent = data.session
+            ? 'Account created! Loading portal...'
+            : 'Verification email sent! Please check your Inbox and Spam folder.';
           if (data.session) onSignedIn(data.session);
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -227,9 +241,28 @@
         statusEl.textContent = 'Enter your email address first to reset your password.';
         return;
       }
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/client-portal' });
       statusEl.style.color = error ? '#dc2626' : '#059669';
       statusEl.textContent = error ? error.message : 'Password reset link sent to your email.';
+    });
+
+    document.getElementById('auth-resend-btn').addEventListener('click', async () => {
+      const email = document.getElementById('auth-email').value.trim();
+      const statusEl = document.getElementById('auth-status');
+      if (!email) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Enter your email address first to resend verification.';
+        return;
+      }
+      const { error } = await sb.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: window.location.origin + '/client-portal' }
+      });
+      statusEl.style.color = error ? '#dc2626' : '#059669';
+      statusEl.textContent = error
+        ? error.message
+        : 'Verification email re-sent! Check Inbox & Spam (or check Supabase SMTP if not received).';
     });
 
     document.getElementById('cp-logout-btn').addEventListener('click', async () => {
