@@ -7,10 +7,24 @@
   <meta name="description" content="404 Page Not Found - Elite Web Kingdom. The requested digital dominion does not exist or has been relocated.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#020617">
+  <script>
+    (function () {
+      var p = window.location.pathname || '';
+      var vm = p.match(/^\/verify\/([^/]+)\/?$/i);
+      if (vm && vm[1] && vm[1].toLowerCase() !== 'index.html') {
+        window.location.replace('/verify-certificate.html?id=' + encodeURIComponent(decodeURIComponent(vm[1])));
+        return;
+      }
+      var sm = p.match(/^\/services\/([^/]+)\/?$/i);
+      if (sm && sm[1] && sm[1].toLowerCase() !== 'index.html') {
+        window.location.replace('/service-detail.html?slug=' + encodeURIComponent(decodeURIComponent(sm[1])));
+      }
+    })();
+  </script>
   
   <!-- CSS Stylesheet & Icon -->
-  <link rel="stylesheet" href="style.css?v=2.1">
-  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="stylesheet" href="/style.css?v=2.1">
+  <link rel="icon" type="image/jpeg" href="/logo.jpeg">
 
   <style>
     .error-hero {
@@ -80,11 +94,11 @@
   <!-- HEADER -->
   <header id="header" class="scrolled">
     <div class="container navbar">
-      <a href="index.html" class="logo-container">
-        <img src="logo.jpeg" alt="Elite Web Kingdom Logo" class="logo-img">
+      <a href="/index.html" class="logo-container">
+        <img src="/logo.jpeg" alt="Elite Web Kingdom Logo" class="logo-img">
         <span class="logo-text">ELITE WEB KINGDOM</span>
       </a>
-      <a href="index.html" class="btn btn-secondary" style="padding: 10px 20px; font-size: 0.85rem;">
+      <a href="/index.html" class="btn btn-secondary" style="padding: 10px 20px; font-size: 0.85rem;">
         Return To Home
       </a>
     </div>
@@ -104,11 +118,11 @@
         <p class="error-desc">The page or domain route you are attempting to access has been relocated, renamed, or does not exist on our enterprise servers.</p>
         
         <div class="error-btns">
-          <a href="index.html" class="btn btn-primary">
+          <a href="/index.html" class="btn btn-primary">
             Return To Kingdom Home
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <a href="index.html#contact" class="btn btn-secondary">
+          <a href="/index.html#contact" class="btn btn-secondary">
             Contact Support Desk
           </a>
         </div>
@@ -124,6 +138,6 @@
   </footer>
 
   <!-- JavaScript Logic -->
-  <script src="script.js?v=2.1"></script>
+  <script src="/script.js?v=26.0"></script>
 </body>
 </html>
