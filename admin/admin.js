@@ -5656,71 +5656,72 @@ function formatAdminCertDate(dateStr) {
 function generateAdminLuxuryCertHtml(cert, canvasId, qrContainerId) {
   const descText = cert.achievement_description || 
     "Awarded in recognition of exceptional engineering leadership, delivering high-impact code across core platforms, and exemplary technical excellence.";
+  const programLine = cert.program_name ? `Program: ${cert.program_name}` : `Performance Period: ${cert.performance_month || ''}`;
 
   return `
-    <div id="${canvasId}" style="min-width: 720px; max-width: 860px; width: 100%; aspect-ratio: 1.414; margin: 0 auto; background: #FFFFFF; background-image: radial-gradient(circle at 50% 50%, #ffffff 0%, #faf8f5 100%); border: 3px solid #0f2b48; border-radius: 8px; position: relative; padding: 32px 42px; box-shadow: 0 0 0 4px #ffffff, 0 0 0 6px #c59b27, 0 16px 40px rgba(15, 43, 72, 0.12); color: #0f172a; overflow: hidden; box-sizing: border-box; text-align: center; display: flex; flex-direction: column;">
+    <div id="${canvasId}" style="width: 1123px; height: 794px; margin: 0 auto; background: #FFFFFF; background-image: radial-gradient(circle at 50% 50%, #ffffff 0%, #faf8f5 100%); border: 3px solid #0f2b48; border-radius: 6px; position: relative; padding: 34px 48px; color: #0f172a; overflow: hidden; box-sizing: border-box; text-align: center; display: flex; flex-direction: column;">
       <!-- Inner Border -->
-      <div style="position: absolute; inset: 12px; border: 2px solid #c59b27; outline: 1px dashed rgba(197, 155, 39, 0.45); outline-offset: -5px; pointer-events: none; border-radius: 4px;"></div>
+      <div style="position: absolute; inset: 14px; border: 2px solid #c59b27; outline: 1px dashed rgba(197, 155, 39, 0.45); outline-offset: -5px; pointer-events: none; border-radius: 4px;"></div>
 
       <!-- Corner Accents -->
-      <div style="position: absolute; top: 14px; left: 14px; width: 24px; height: 24px; border-top: 3px solid #c59b27; border-left: 3px solid #c59b27; pointer-events: none;"></div>
-      <div style="position: absolute; top: 14px; right: 14px; width: 24px; height: 24px; border-top: 3px solid #c59b27; border-right: 3px solid #c59b27; pointer-events: none;"></div>
-      <div style="position: absolute; bottom: 14px; left: 14px; width: 24px; height: 24px; border-bottom: 3px solid #c59b27; border-left: 3px solid #c59b27; pointer-events: none;"></div>
-      <div style="position: absolute; bottom: 14px; right: 14px; width: 24px; height: 24px; border-bottom: 3px solid #c59b27; border-right: 3px solid #c59b27; pointer-events: none;"></div>
+      <div style="position: absolute; top: 16px; left: 16px; width: 26px; height: 26px; border-top: 3px solid #c59b27; border-left: 3px solid #c59b27; pointer-events: none;"></div>
+      <div style="position: absolute; top: 16px; right: 16px; width: 26px; height: 26px; border-top: 3px solid #c59b27; border-right: 3px solid #c59b27; pointer-events: none;"></div>
+      <div style="position: absolute; bottom: 16px; left: 16px; width: 26px; height: 26px; border-bottom: 3px solid #c59b27; border-left: 3px solid #c59b27; pointer-events: none;"></div>
+      <div style="position: absolute; bottom: 16px; right: 16px; width: 26px; height: 26px; border-bottom: 3px solid #c59b27; border-right: 3px solid #c59b27; pointer-events: none;"></div>
 
       <!-- Center Watermark -->
-      <img src="/logo.jpeg" alt="Watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.035; width: 260px; height: 260px; border-radius: 50%; pointer-events: none; filter: grayscale(100%); z-index: 0;">
+      <img src="/logo.jpeg" alt="Watermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.035; width: 280px; height: 280px; object-fit: contain; pointer-events: none; filter: grayscale(100%); z-index: 0;">
 
       <div style="position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: 100%; box-sizing: border-box;">
         <!-- Top Section -->
         <div>
           <!-- Brand Row -->
-          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px;">
-            <img src="/logo.jpeg" alt="Logo" style="width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #c59b27; box-shadow: 0 2px 8px rgba(197, 155, 39, 0.25);">
-            <div>
-              <div style="font-family: 'Cinzel', serif; font-size: 1.25rem; font-weight: 800; letter-spacing: 4px; color: #0f2b48; text-transform: uppercase;">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px;">
+            <img src="/logo.jpeg" alt="Elite Web Kingdom Logo" style="width: 48px; height: 48px; object-fit: contain; background: #ffffff; border-radius: 8px; border: 1.5px solid #c59b27; padding: 2px;">
+            <div style="text-align: left;">
+              <div style="font-family: 'Cinzel', Georgia, serif; font-size: 1.3rem; font-weight: 800; letter-spacing: 3.5px; color: #0f2b48; text-transform: uppercase;">
                 ELITE WEB KINGDOM
               </div>
-              <div style="font-size: 0.7rem; color: #b45309; letter-spacing: 2.2px; text-transform: uppercase; font-weight: 700;">
-                ENGINEERING DISTINCTION
+              <div style="font-size: 0.72rem; color: #b45309; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;">
+                BUILDING DIGITAL EMPIRES &bull; HTTPS://WWW.ELITEWEBKINGDOM.IN/
               </div>
             </div>
           </div>
 
           <!-- Main Heading -->
-          <h2 style="font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 900; letter-spacing: 3px; color: #0f2b48; text-transform: uppercase; margin: 4px 0 2px; line-height: 1.2;">
-            ${escapeHtml(cert.main_heading || 'CERTIFICATE OF APPRECIATION')}
+          <h2 style="font-family: 'Cinzel', Georgia, serif; font-size: 2.15rem; font-weight: 900; letter-spacing: 2.5px; color: #0f2b48; text-transform: uppercase; margin: 8px 0 4px; line-height: 1.2;">
+            ${escapeHtml(cert.main_heading || 'CERTIFICATE OF ACHIEVEMENT')}
           </h2>
-          <div style="font-size: 0.76rem; color: #64748b; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">
-            Official Credential of Engineering Distinction
+          <div style="font-size: 0.78rem; color: #64748b; letter-spacing: 2px; text-transform: uppercase; font-weight: 600;">
+            Official Verifiable Credential
           </div>
         </div>
 
         <!-- Center Section -->
-        <div>
-          <div style="font-style: italic; font-family: 'Playfair Display', serif; font-size: 1.05rem; color: #475569; margin-bottom: 2px;">
-            This is proudly presented to
+        <div style="padding: 6px 0;">
+          <div style="font-style: italic; font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; color: #475569; margin-bottom: 4px;">
+            This credential is proudly presented to
           </div>
 
           <!-- Recipient Name -->
-          <div style="font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 800; color: #0f2b48; text-transform: capitalize; letter-spacing: 1px; margin: 2px 0 6px; display: inline-block; border-bottom: 2px solid #c59b27; padding-bottom: 3px; min-width: 260px;">
+          <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 2.55rem; font-weight: 800; color: #0f2b48; letter-spacing: 0.8px; margin: 4px auto 10px; display: inline-block; border-bottom: 2px solid #c59b27; padding: 0 24px 4px; max-width: 90%; overflow-wrap: break-word; line-height: 1.15;">
             ${escapeHtml(cert.recipient_name)}
           </div>
 
           <!-- Award Category Pill -->
           <div>
-            <div style="display: inline-block; margin: 4px 0 8px; padding: 5px 22px; border-radius: 9999px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1.5px solid #d97706; color: #78350f; font-weight: 800; font-size: 0.88rem; letter-spacing: 1.5px; text-transform: uppercase; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.18);">
+            <div style="display: inline-block; margin: 4px 0 10px; padding: 6px 24px; border-radius: 9999px; background: #fef3c7; border: 1.5px solid #d97706; color: #78350f; font-weight: 800; font-size: 0.9rem; letter-spacing: 1.4px; text-transform: uppercase;">
               ✦ ${escapeHtml(cert.award_category)} ✦
             </div>
           </div>
 
           <!-- Achievement Description -->
-          <p style="max-width: 620px; font-size: 0.92rem; color: #334155; line-height: 1.55; margin: 0 auto 4px;">
-            "${escapeHtml(descText)}"
+          <p style="max-width: 740px; font-size: 0.98rem; color: #334155; line-height: 1.55; margin: 0 auto 8px; overflow-wrap: break-word;">
+            ${escapeHtml(descText)}
           </p>
 
-          <div style="font-size: 0.78rem; color: #1e3a8a; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px;">
-            Performance Period: ${escapeHtml(cert.performance_month)}
+          <div style="font-size: 0.82rem; color: #1e3a8a; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;">
+            ${escapeHtml(programLine)}${cert.grade_or_marks ? ` &bull; Grade: ${escapeHtml(cert.grade_or_marks)}` : ''}
           </div>
         </div>
 
@@ -5827,120 +5828,139 @@ window.closeCertPreviewModal = function() {
   window.activePreviewCert = null;
 };
 
+async function waitForCertAssets(rootEl) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch {}
+  }
+  const imgs = Array.from(rootEl.querySelectorAll('img'));
+  await Promise.all(imgs.map(async (img) => {
+    const src = img.getAttribute('src') || '';
+    if (src && !src.startsWith('data:') && (src.startsWith('/') || src.startsWith(window.location.origin))) {
+      try {
+        const res = await fetch(src);
+        if (res.ok) {
+          const blob = await res.blob();
+          const dataUrl = await new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = () => resolve('');
+            r.readAsDataURL(blob);
+          });
+          if (dataUrl) img.src = String(dataUrl);
+        }
+      } catch {}
+    }
+    if (!img.complete) {
+      await new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }
+    if (img.decode) {
+      try { await img.decode(); } catch {}
+    }
+  }));
+}
+
+window.renderCertToA4Pdf = async function(cert) {
+  if (!window.html2canvas || !window.jspdf) {
+    window.printAdminCert();
+    return;
+  }
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:fixed; left:-12000px; top:0; width:1123px; height:794px; background:#ffffff; z-index:-9999; pointer-events:none;';
+  const canvasId = `pdf-stage-canvas-${Date.now()}`;
+  const qrId = `pdf-stage-qr-${Date.now()}`;
+  stage.innerHTML = generateAdminLuxuryCertHtml(cert, canvasId, qrId);
+  document.body.appendChild(stage);
+
+  try {
+    const verifyUrl = `https://www.elitewebkingdom.in/verify/${encodeURIComponent(cert.certificate_id)}`;
+    renderAdminCertQR(verifyUrl, qrId);
+    const certNode = document.getElementById(canvasId);
+    await waitForCertAssets(certNode);
+    await new Promise(r => setTimeout(r, 80));
+
+    const canvas = await window.html2canvas(certNode, {
+      scale: 2,
+      width: 1123,
+      height: 794,
+      windowWidth: 1123,
+      windowHeight: 794,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4',
+      compress: true
+    });
+    pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+    const safeId = String(cert.certificate_id || 'CERT').replace(/[^a-zA-Z0-9_-]/g, '-');
+    pdf.save(`Elite-Web-Kingdom-Certificate-${safeId}.pdf`);
+  } finally {
+    if (document.body.contains(stage)) document.body.removeChild(stage);
+  }
+};
+
 // 10.5 Direct 1-Click High-Res Landscape PDF Download from Modal
 window.downloadAdminCertPDF = async function() {
-  const certEl = document.getElementById('admin-active-cert-canvas');
-  if (!certEl) return;
-  const certId = window.activePreviewCert ? window.activePreviewCert.certificate_id : 'EIDE-CERT';
-
-  if (window.html2canvas && window.jspdf) {
-    try {
-      const canvas = await window.html2canvas(certEl, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-      const imgData = canvas.toDataURL('image/jpeg', 0.98);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4',
-        compress: true
-      });
-      pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
-      pdf.save(`Certificate_${certId}.pdf`);
-      return;
-    } catch(err) {
-      console.warn("Direct admin PDF generation error:", err);
-    }
+  if (!window.activePreviewCert) return;
+  try {
+    await window.renderCertToA4Pdf(window.activePreviewCert);
+  } catch (err) {
+    console.warn('Direct admin PDF generation error:', err);
+    if (typeof window.showAdminToast === 'function') window.showAdminToast('PDF generation failed — opening print view.', 'error');
+    window.printAdminCert();
   }
-  window.printAdminCert();
 };
 
 // 11. Direct 1-Click High-Res PNG Download from Modal
-window.downloadAdminCertPNG = function() {
+window.downloadAdminCertPNG = async function() {
   const certEl = document.getElementById('admin-active-cert-canvas');
   if (!certEl) return;
   const certId = window.activePreviewCert ? window.activePreviewCert.certificate_id : 'EIDE-CERT';
 
   if (window.html2canvas) {
-    window.html2canvas(certEl, {
-      scale: 3,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#ffffff',
-      logging: false
-    }).then(canvas => {
+    try {
+      await waitForCertAssets(certEl);
+      const canvas = await window.html2canvas(certEl, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
       const link = document.createElement('a');
-      link.download = `Certificate_${certId}.png`;
+      link.download = `Elite-Web-Kingdom-Certificate-${certId}.png`;
       link.href = canvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    }).catch(err => {
-      console.error("Canvas export error:", err);
+    } catch (err) {
+      console.error('Canvas export error:', err);
       window.printAdminCert();
-    });
+    }
   } else {
     window.printAdminCert();
   }
 };
 
-// 12. Direct 1-Click High-Res PNG Download from Table Row
-window.downloadAdminRowCert = function(certId) {
+// 12. Direct 1-Click High-Res A4 Landscape PDF Download from Table Row
+window.downloadAdminRowCert = async function(certId) {
   const cert = (window.allCertificates || []).find(c => c.certificate_id === certId);
   if (!cert) return;
-
-  const tempContainer = document.createElement('div');
-  tempContainer.style.position = 'fixed';
-  tempContainer.style.left = '-9999px';
-  tempContainer.style.top = '0';
-  tempContainer.style.width = '820px';
-  tempContainer.style.zIndex = '-9999';
-  const qrId = `temp-row-qr-${Date.now()}`;
-  tempContainer.innerHTML = generateAdminLuxuryCertHtml(cert, 'temp-admin-row-canvas', qrId);
-  document.body.appendChild(tempContainer);
-
-  const verifyUrl = `${window.location.origin}/verify-certificate.html?id=${encodeURIComponent(cert.certificate_id)}`;
-  renderAdminCertQR(verifyUrl, qrId);
-
-  const canvasTarget = document.getElementById('temp-admin-row-canvas') || tempContainer;
-
-  setTimeout(() => {
-    if (window.html2canvas) {
-      window.html2canvas(canvasTarget, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = `Certificate_${cert.certificate_id}.png`;
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        if (document.body.contains(tempContainer)) {
-          document.body.removeChild(tempContainer);
-        }
-      }).catch(err => {
-        console.error("Row cert download error:", err);
-        if (document.body.contains(tempContainer)) {
-          document.body.removeChild(tempContainer);
-        }
-        window.openCertPreviewModal(certId);
-      });
-    } else {
-      if (document.body.contains(tempContainer)) {
-        document.body.removeChild(tempContainer);
-      }
-      window.openCertPreviewModal(certId);
-    }
-  }, 100);
+  try {
+    await window.renderCertToA4Pdf(cert);
+    if (typeof window.showAdminToast === 'function') window.showAdminToast(`Downloaded PDF for ${certId}`, 'success');
+  } catch (err) {
+    console.error('Row cert PDF error:', err);
+    window.openCertPreviewModal(certId);
+  }
 };
 
 // 13. Print Certificate

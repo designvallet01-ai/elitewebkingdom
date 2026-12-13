@@ -1675,41 +1675,97 @@
       window.history.replaceState({}, '', window.location.pathname);
     };
 
-    // DIRECT 1-CLICK HIGH-RES A4 LANDSCAPE PDF DOWNLOAD (300 DPI, EXACT ZERO CUTOFF)
+    // DIRECT 1-CLICK HIGH-RES A4 LANDSCAPE PDF DOWNLOAD (EXACT 297mm x 210mm, ZERO CUTOFF)
     window.downloadCertificatePDF = async function(elementId, certId) {
       const certEl = document.getElementById(elementId);
       if (!certEl) return;
 
       const toast = document.getElementById('toast-msg');
       const text = document.getElementById('toast-text');
-      if (text) text.textContent = "Rendering official 1-page landscape PDF...";
+      if (text) text.textContent = "Rendering official 1-page A4 landscape PDF...";
       if (toast) toast.classList.add('show');
 
       try {
         if (window.html2canvas && window.jspdf) {
-          const canvas = await window.html2canvas(certEl, {
-            scale: 3,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: '#ffffff',
-            logging: false
-          });
-          const imgData = canvas.toDataURL('image/jpeg', 0.98);
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({
-            orientation: 'landscape',
-            unit: 'mm',
-            format: 'a4',
-            compress: true
-          });
-          pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
-          pdf.save(`Certificate_${certId || 'EliteWebKingdom'}.pdf`);
+          if (document.fonts && document.fonts.ready) {
+            try { await document.fonts.ready; } catch {}
+          }
 
-          if (text) text.textContent = "Official PDF saved successfully!";
-          setTimeout(() => {
-            if (toast) toast.classList.remove('show');
-          }, 3500);
-          return;
+          // Clone into an exact A4-landscape off-screen stage so mobile viewports never squash the PDF
+          const stage = document.createElement('div');
+          stage.style.cssText = 'position:fixed; left:-12000px; top:0; width:1123px; height:794px; background:#ffffff; z-index:-9999; pointer-events:none;';
+          const clone = certEl.cloneNode(true);
+          clone.style.width = '1123px';
+          clone.style.height = '794px';
+          clone.style.maxWidth = '1123px';
+          clone.style.minWidth = '1123px';
+          clone.style.margin = '0';
+          stage.appendChild(clone);
+          document.body.appendChild(stage);
+
+          try {
+            // Re-render QR inside clone if canvas was cloned blank
+            const qrWrap = clone.querySelector('#cert-qr-container');
+            if (qrWrap && window.QRCode) {
+              qrWrap.innerHTML = '';
+              const qrCanvas = document.createElement('canvas');
+              await new Promise((resolve) => {
+                window.QRCode.toCanvas(qrCanvas, `https://www.elitewebkingdom.in/verify/${encodeURIComponent(certId || '')}`, { width: 66, margin: 1 }, () => resolve());
+              });
+              qrWrap.appendChild(qrCanvas);
+            }
+
+            // Inline same-origin images as data URLs & wait for decode
+            const imgs = Array.from(clone.querySelectorAll('img'));
+            await Promise.all(imgs.map(async (img) => {
+              const src = img.getAttribute('src') || '';
+              if (src && !src.startsWith('data:') && (src.startsWith('/') || src.startsWith(window.location.origin))) {
+                try {
+                  const res = await fetch(src);
+                  if (res.ok) {
+                    const blob = await res.blob();
+                    const dataUrl = await new Promise((resolve) => {
+                      const r = new FileReader();
+                      r.onload = () => resolve(r.result);
+                      r.onerror = () => resolve('');
+                      r.readAsDataURL(blob);
+                    });
+                    if (dataUrl) img.src = String(dataUrl);
+                  }
+                } catch {}
+              }
+              if (!img.complete) await new Promise((res) => { img.onload = res; img.onerror = res; });
+              if (img.decode) { try { await img.decode(); } catch {} }
+            }));
+
+            const canvas = await window.html2canvas(clone, {
+              scale: 2,
+              width: 1123,
+              height: 794,
+              windowWidth: 1123,
+              windowHeight: 794,
+              useCORS: true,
+              backgroundColor: '#ffffff',
+              logging: false
+            });
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+              orientation: 'landscape',
+              unit: 'mm',
+              format: 'a4',
+              compress: true
+            });
+            pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+            const safeId = String(certId || 'EliteWebKingdom').replace(/[^a-zA-Z0-9_-]/g, '-');
+            pdf.save(`Elite-Web-Kingdom-Certificate-${safeId}.pdf`);
+
+            if (text) text.textContent = "Official A4 PDF saved successfully!";
+            setTimeout(() => { if (toast) toast.classList.remove('show'); }, 3500);
+            return;
+          } finally {
+            if (document.body.contains(stage)) document.body.removeChild(stage);
+          }
         }
       } catch (err) {
         console.warn("Direct PDF generation error, falling back to print:", err);
@@ -1729,14 +1785,13 @@
 
       if (window.html2canvas) {
         window.html2canvas(certEl, {
-          scale: 3,
+          scale: 2,
           useCORS: true,
-          allowTaint: true,
           backgroundColor: '#ffffff',
           logging: false
         }).then(canvas => {
           const link = document.createElement('a');
-          link.download = `Certificate_${certId || 'EliteWebKingdom'}.png`;
+          link.download = `Elite-Web-Kingdom-Certificate-${certId || 'EliteWebKingdom'}.png`;
           link.href = canvas.toDataURL('image/png');
           document.body.appendChild(link);
           link.click();
