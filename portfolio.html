@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Portfolio &amp; Case Studies | Elite Web Kingdom</title>
+  <meta name="description" content="Work that moves ideas forward. Explore verified software, web, e-commerce, and developer tool projects built by Elite Web Kingdom.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.elitewebkingdom.in/portfolio">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.elitewebkingdom.in/portfolio">
+  <meta property="og:title" content="Portfolio & Case Studies | Elite Web Kingdom">
+  <meta property="og:description" content="Explore the digital experiences, software solutions and technology projects built by Elite Web Kingdom.">
+  <meta property="og:image" content="https://www.elitewebkingdom.in/compiler/og-image.png">
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20.0">
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="services.html" class="nav-link">Services</a></li>
+          <li><a href="products.html" class="nav-link">Products</a></li>
+          <li><a href="portfolio.html" class="nav-link active">Portfolio</a></li>
+          <li><a href="careers.html" class="nav-link">Careers</a></li>
+          <li><a href="/compiler/" class="nav-link">Elite IDE <span class="nav-pill nav-pill-pro">LIVE</span></a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a href="services.html#enquiry" class="btn btn-primary">Start a Project &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 108px; padding-bottom: 72px;">
+    <section class="container" style="max-width: 1120px; margin-bottom: 40px;">
+      <nav aria-label="Breadcrumb" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+        <a href="index.html" style="color: var(--primary-blue); text-decoration:none;">Home</a> &rsaquo;
+        <span>Portfolio</span>
+      </nav>
+      <span class="section-subtitle">VERIFIED ENGINEERING PORTFOLIO</span>
+      <h1 style="font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 800; color: var(--text-dark); line-height: 1.15; margin: 10px 0 16px; max-width: 820px;">
+        Work That Moves <span class="gradient-text">Ideas Forward.</span>
+      </h1>
+      <p style="font-size: 1.08rem; color: var(--text-muted); max-width: 760px; line-height: 1.7;">
+        Explore the digital experiences, software solutions and technology projects built by Elite Web Kingdom.
+      </p>
+    </section>
+
+    <!-- Advanced Filter Bar -->
+    <section class="container" style="max-width: 1120px; margin-bottom: 28px;">
+      <div class="glass-card" style="padding: 18px; display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+          <input type="search" id="pf-search" class="form-control" placeholder="Search projects by title or keyword..." style="flex:1; min-width:220px;">
+          <select id="pf-tech" class="form-control" style="width:auto; min-width:190px;">
+            <option value="">All Technologies</option>
+          </select>
+          <button type="button" id="pf-clear-btn" class="btn btn-secondary" style="padding:9px 14px; font-size:0.84rem;">Clear Filters</button>
+        </div>
+        <div id="pf-category-pills" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+    </section>
+
+    <!-- Projects Grid -->
+    <section class="container" style="max-width: 1120px; margin-bottom: 56px;">
+      <div id="pf-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:22px;"></div>
+      <div id="pf-empty" class="glass-card" style="display:none; padding:36px; text-align:center;">
+        <strong style="display:block; font-size:1.1rem; color:var(--text-dark); margin-bottom:8px;">No matching projects found</strong>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">Try clearing your search or selecting a different category.</p>
+        <button type="button" onclick="resetPortfolioFilters()" class="btn btn-primary">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Consultation CTA -->
+    <section class="container" style="max-width: 1120px;">
+      <div class="glass-card" style="padding:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; border-left: 4px solid var(--primary-blue);">
+        <div>
+          <h2 style="font-size:1.3rem; font-weight:800; color:var(--text-dark);">Have a software or web project in mind?</h2>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Share your requirements and scope your build directly with our engineering team.</p>
+        </div>
+        <a href="services.html#enquiry" class="btn btn-primary">Start a Project &rarr;</a>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-light); padding: 26px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+    <div class="container">&copy; 2026 Elite Web Kingdom. | <a href="index.html" style="color:var(--primary-blue);">Home</a> &bull; <a href="services.html" style="color:var(--primary-blue);">Services</a> &bull; <a href="products.html" style="color:var(--primary-blue);">Products</a> &bull; <a href="privacy-policy.html" style="color:var(--primary-blue);">Privacy</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const VERIFIED_PROJECTS = [
+      {
+        id: 'elite-ide',
+        title: 'Elite IDE & Multi-Language Compiler',
+        category: 'Developer Tools',
+        status: 'LIVE',
+        featured: true,
+        published: true,
+        thumb: 'compiler/og-image.png',
+        desc: 'In-browser and offline multi-language compiler studio with Monaco/CodeMirror 6 editors, interactive terminal stdin, test-case workbench, and college exam mode.',
+        tech: ['React', 'Monaco Editor', 'CodeMirror 6', 'Node.js', 'Supabase', 'Electron'],
+        caseStudyUrl: '/case-studies/elite-ide.html',
+        liveUrl: 'https://www.elitewebkingdom.in/compiler/'
+      },
+      {
+        id: 'student-management-system',
+        title: 'Student Management System (SMS)',
+        category: 'Web Applications',
+        status: 'DELIVERED',
+        featured: true,
+        published: true,
+        thumb: '1.jpeg',
+        desc: 'Educational management platform for student records, academic tracking, grade reporting, and schedule coordination.',
+        tech: ['HTML5', 'CSS3', 'JavaScript', 'PHP', 'MySQL', 'Chart.js'],
+        caseStudyUrl: '/case-studies/student-management-system.html',
+        liveUrl: ''
+      },
+      {
+        id: 'digital-marketplace',
+        title: 'E-Commerce & Digital Marketplace Platform',
+        category: 'E-commerce',
+        status: 'DELIVERED',
+        featured: false,
+        published: true,
+        thumb: '2.jpeg',
+        desc: 'Custom digital asset marketplace enabling creators to list, showcase, and deliver digital downloads with automated checkout.',
+        tech: ['WordPress', 'WooCommerce', 'Stripe'],
+        caseStudyUrl: '/case-studies/digital-marketplace.html',
+        liveUrl: ''
+      },
+      {
+        id: 'personal-assistance-dashboard',
+        title: 'Personal Assistance Dashboard',
+        category: 'SaaS Platforms',
+        status: 'DELIVERED',
+        featured: false,
+        published: true,
+        thumb: '3.png',
+        desc: 'Interactive productivity portal combining smart calendars, automated notifications, real-time note sync, and voice logs.',
+        tech: ['React', 'Node.js', 'Express', 'WebSockets'],
+        caseStudyUrl: '/case-studies/personal-assistance-dashboard.html',
+        liveUrl: ''
+      },
+      {
+        id: 'kingdom-ecommerce-hub',
+        title: 'Kingdom E-Commerce Hub',
+        category: 'E-commerce',
+        status: 'DELIVERED',
+        featured: false,
+        published: true,
+        thumb: '4.png',
+        desc: 'Mobile-first e-commerce storefront equipped with Stripe & PayPal checkout gates, dynamic inventory filters, and fast caching.',
+        tech: ['Node.js', 'MongoDB', 'Stripe'],
+        caseStudyUrl: '/case-studies/kingdom-ecommerce-hub.html',
+        liveUrl: ''
+      },
+      {
+        id: 'weaving-designs',
+        title: 'Weaving Designs Portal',
+        category: 'Website Development',
+        status: 'DELIVERED',
+        featured: true,
+        published: true,
+        thumb: 'logo.jpeg',
+        desc: 'Web portal for custom textile drafting, jacquard pattern orders, and weaving blueprints commerce.',
+        tech: ['React', 'Supabase', 'Razorpay'],
+        caseStudyUrl: '/case-studies/weaving-designs.html',
+        liveUrl: 'https://www.weavingdesigns.in'
+      }
+    ];
+
+    let allProjects = VERIFIED_PROJECTS;
+    let activeCategory = 'ALL';
+
+    function renderFilterControls() {
+      const published = allProjects.filter(p => p.published !== false);
+      const cats = Array.from(new Set(published.map(p => p.category).filter(Boolean)));
+      const pillsBox = document.getElementById('pf-category-pills');
+      pillsBox.innerHTML = [`<button type="button" class="filter-btn ${activeCategory === 'ALL' ? 'active' : ''}" onclick="setPortfolioCat('ALL')">All (${published.length})</button>`]
+        .concat(cats.map(c => `<button type="button" class="filter-btn ${activeCategory === c ? 'active' : ''}" onclick="setPortfolioCat('${c.replace(/'/g, "\\'")}')">${c}</button>`))
+        .join('');
+
+      const techs = Array.from(new Set(published.flatMap(p => p.tech || []))).sort();
+      const techSel = document.getElementById('pf-tech');
+      const prev = techSel.value;
+      techSel.innerHTML = '<option value="">All Technologies</option>' + techs.map(t => `<option value="${t}">${t}</option>`).join('');
+      techSel.value = prev;
+    }
+
+    function renderPortfolioCards() {
+      const q = (document.getElementById('pf-search').value || '').trim().toLowerCase();
+      const tech = document.getElementById('pf-tech').value;
+      const filtered = allProjects.filter(p => {
+        if (p.published === false) return false;
+        if (activeCategory !== 'ALL' && p.category !== activeCategory) return false;
+        if (tech && !(p.tech || []).includes(tech)) return false;
+        if (q && !(p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('pf-grid');
+      const empty = document.getElementById('pf-empty');
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      grid.innerHTML = filtered.map(p => `
+        <article class="glass-card" style="overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="aspect-ratio:16/9; background:#0f172a; overflow:hidden; border-bottom:1px solid var(--border-light);">
+              <img src="${p.thumb || 'logo.jpeg'}" alt="${p.title}" loading="lazy" style="width:100%; height:100%; object-fit:${p.thumb ? 'cover' : 'contain'}; object-position:center; background:#f8fafc; display:block;">
+            </div>
+            <div style="padding:20px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <span style="font-size:0.72rem; font-weight:800; color:var(--primary-blue); text-transform:uppercase;">${p.category}</span>
+                <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">${p.status || 'DELIVERED'}</span>
+              </div>
+              <h2 style="font-size:1.12rem; font-weight:800; color:var(--text-dark); margin-bottom:8px;">${p.title}</h2>
+              <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6; margin-bottom:12px;">${p.desc}</p>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${(p.tech || []).map(t => `<span class="project-tech-tag">${t}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div style="padding:0 20px 20px; display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="${p.caseStudyUrl || '#'}" class="btn btn-secondary" style="padding:8px 14px; font-size:0.8rem;">View Case Study</a>
+            ${p.liveUrl ? `<a href="${p.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;">Live Demo &rarr;</a>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.setPortfolioCat = function(cat) {
+      activeCategory = cat;
+      renderFilterControls();
+      renderPortfolioCards();
+    };
+
+    window.resetPortfolioFilters = function() {
+      activeCategory = 'ALL';
+      document.getElementById('pf-search').value = '';
+      document.getElementById('pf-tech').value = '';
+      renderFilterControls();
+      renderPortfolioCards();
+    };
+
+    document.getElementById('pf-search').addEventListener('input', renderPortfolioCards);
+    document.getElementById('pf-tech').addEventListener('change', renderPortfolioCards);
+    document.getElementById('pf-clear-btn').addEventListener('click', window.resetPortfolioFilters);
+
+    (async function initPortfolio() {
+      try {
+        const sb = window.supabase.createClient(
+          'https://jgvgqgbhzadxvcolgvly.supabase.co',
+          'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+        );
+        const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_PORTFOLIO_CATALOG').order('id', { ascending: false }).limit(1);
+        if (data && data[0]?.error_message) {
+          const parsed = JSON.parse(data[0].error_message);
+          if (Array.isArray(parsed) && parsed.length) allProjects = parsed;
+        }
+      } catch {}
+      renderFilterControls();
+      renderPortfolioCards();
+    })();
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>

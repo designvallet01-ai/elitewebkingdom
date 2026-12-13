@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Service Details | Elite Web Kingdom</title>
+  <meta name="description" content="Explore engineering services and technology solutions by Elite Web Kingdom.">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/jpeg" href="/logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/style.css?v=20.0">
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="/index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="/logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="/index.html" class="nav-link">Home</a></li>
+          <li><a href="/services" class="nav-link active">Services</a></li>
+          <li><a href="/products" class="nav-link">Products</a></li>
+          <li><a href="/portfolio" class="nav-link">Portfolio</a></li>
+          <li><a href="/careers" class="nav-link">Careers</a></li>
+          <li><a href="/compiler/" class="nav-link">Elite IDE <span class="nav-pill nav-pill-pro">LIVE</span></a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta" style="display:flex;align-items:center;gap:10px;">
+        <a id="nav-quote-cta" href="/services#enquiry" class="btn btn-primary">Request a Quote &rarr;</a>
+        <button type="button" id="svc-detail-mobile-btn" aria-label="Toggle Menu" style="display:none;background:none;border:1px solid var(--border-light);border-radius:8px;padding:6px 10px;font-size:1.1rem;cursor:pointer;" onclick="document.getElementById('nav-menu').classList.toggle('active')">☰</button>
+      </div>
+      <style>@media(max-width:900px){#svc-detail-mobile-btn{display:inline-flex!important;} #nav-menu.active{display:flex!important;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#fff;padding:16px 24px;border-bottom:1px solid var(--border-light);z-index:99;}}</style>
+    </div>
+  </header>
+
+  <main style="padding-top: 110px; padding-bottom: 80px; min-height: 75vh;">
+    <section class="container" style="max-width: 980px;">
+      <!-- Loading State -->
+      <div id="svc-state-loading" class="glass-card" style="padding: 40px; text-align: center;">
+        <p style="font-weight: 700; color: var(--text-dark);">Loading service details...</p>
+      </div>
+
+      <!-- API / Network Error State -->
+      <div id="svc-state-error" class="glass-card" style="display: none; padding: 36px; text-align: center;">
+        <h2 style="color: #dc2626; margin-bottom: 8px;">Unable to Load Service</h2>
+        <p style="color: var(--text-muted); margin-bottom: 18px;">We encountered a temporary connection issue while retrieving this service. Please retry or browse all services.</p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="location.reload()">Retry</button>
+          <a href="/services" class="btn btn-secondary">All Services</a>
+        </div>
+      </div>
+
+      <!-- 404 / Unpublished State -->
+      <div id="svc-state-404" class="glass-card" style="display: none; padding: 48px 32px; text-align: center;">
+        <span style="font-size: 0.78rem; font-weight: 800; color: #dc2626; letter-spacing: 0.06em;">404 — SERVICE NOT FOUND</span>
+        <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-dark); margin: 10px 0 12px;">This Service Page Does Not Exist</h1>
+        <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 22px;">The requested service URL may have been removed, unpublished, or typed incorrectly.</p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <a href="/services" class="btn btn-primary">Explore Published Services &rarr;</a>
+          <a href="/index.html" class="btn btn-secondary">Return Home</a>
+        </div>
+      </div>
+
+      <!-- Service Detail Content -->
+      <article id="svc-detail-content" style="display: none;">
+        <nav aria-label="Breadcrumb" style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 18px;">
+          <a href="/index.html" style="color: var(--primary-blue); text-decoration:none;">Home</a> &rsaquo;
+          <a href="/services" style="color: var(--primary-blue); text-decoration:none;">Services</a> &rsaquo;
+          <span id="svc-bc-title">Service</span>
+        </nav>
+
+        <span id="svc-det-cat" class="section-subtitle"></span>
+        <h1 id="svc-det-title" style="font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: var(--text-dark); margin: 10px 0 16px; line-height: 1.15;"></h1>
+        <p id="svc-det-desc" style="font-size: 1.08rem; color: var(--text-muted); line-height: 1.7; max-width: 780px; margin-bottom: 26px;"></p>
+
+        <div id="svc-det-img-wrap" style="display:none; margin-bottom: 28px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-light); background: #f8fafc;">
+          <img id="svc-det-img" src="" alt="" style="width: 100%; max-height: 420px; object-fit: contain; display: block;">
+        </div>
+
+        <div class="glass-card" style="padding: 28px; margin-bottom: 28px;">
+          <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 12px;">Key Capabilities &amp; Engineering Scope</h2>
+          <ul id="svc-det-features" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; padding-left: 18px; color: var(--text-muted); line-height: 1.65;">
+            <li>Requirements discovery &amp; technical architecture</li>
+            <li>Responsive, accessible user interface engineering</li>
+            <li>Secure database &amp; API integration</li>
+            <li>Quality assurance, deployment &amp; ongoing support</li>
+          </ul>
+        </div>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+          <a id="svc-det-quote-btn" href="/services#enquiry" class="btn btn-primary">Request a Quote &rarr;</a>
+          <a href="/services" class="btn btn-secondary">Back to All Services</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-light); padding: 26px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+    <div class="container">&copy; 2026 Elite Web Kingdom. | <a href="/index.html" style="color:var(--primary-blue);">Home</a> &bull; <a href="/services" style="color:var(--primary-blue);">Services</a> &bull; <a href="/privacy-policy" style="color:var(--primary-blue);">Privacy</a> &bull; <a href="/terms" style="color:var(--primary-blue);">Terms</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const DEFAULT_SERVICES = [
+      { id: 'Custom Software Development', slug: '/software-development', cat: 'Engineering', desc: 'Tailored internal tools, workflow engines, and desktop/cloud applications.', available: true },
+      { id: 'Website Development', slug: '/web-development', cat: 'Web', desc: 'High-speed, SEO-engineered corporate websites and web applications.', available: true },
+      { id: 'Mobile Application Development', slug: '/mobile-app-development', cat: 'Mobile', desc: 'Android, iOS, and cross-platform mobile apps with cloud sync.', available: true },
+      { id: 'SaaS Product Development', slug: '/saas-development', cat: 'SaaS', desc: 'Multi-tenant subscription platforms with billing and RBAC.', available: true },
+      { id: 'Enterprise Software Solutions', slug: '/enterprise-solutions', cat: 'Enterprise', desc: 'ERP, CRM, inventory, and multi-branch operations software.', available: true },
+      { id: 'AI Integration and Automation', slug: '/ai-integration', cat: 'AI', desc: 'Server-side LLM assistants, RAG search, and workflow automation.', available: true },
+      { id: 'UI/UX Design', slug: '/ui-ux-design', cat: 'Design', desc: 'Design systems, responsive layouts, and conversion-focused prototypes.', available: true },
+      { id: 'Cloud Solutions and Deployment', slug: '/cloud-solutions', cat: 'Cloud', desc: 'Serverless hosting, PostgreSQL scaling, CI/CD, and TLS security.', available: true },
+      { id: 'E-commerce Development', slug: '/ecommerce-development', cat: 'Commerce', desc: 'Custom storefronts, checkout gateways, and order management.', available: true },
+      { id: 'API and System Integration', slug: '/api-integration', cat: 'Integration', desc: 'REST APIs, webhooks, payment bridges, and database sync.', available: true },
+      { id: 'Maintenance and Technical Support', slug: '/maintenance-support', cat: 'Support', desc: 'Ongoing audits, bug resolution, security patches, and updates.', available: true },
+      { id: 'IT Consulting', slug: '/it-consulting', cat: 'Advisory', desc: 'Architecture reviews, stack selection, and digital roadmapping.', available: true }
+    ];
+
+    function normalizeSlug(raw) {
+      return '/' + String(raw || '').trim().replace(/^\/+|\/+$/g, '').replace(/^services\//, '').replace(/\.html$/, '').toLowerCase();
+    }
+
+    function extractRequestedSlug() {
+      const qs = new URLSearchParams(window.location.search).get('slug');
+      if (qs) return normalizeSlug(qs);
+      return normalizeSlug(window.location.pathname);
+    }
+
+    async function loadServiceDetail() {
+      const loadingEl = document.getElementById('svc-state-loading');
+      const errEl = document.getElementById('svc-state-error');
+      const notFoundEl = document.getElementById('svc-state-404');
+      const contentEl = document.getElementById('svc-detail-content');
+
+      const reqSlug = extractRequestedSlug();
+      if (!reqSlug || reqSlug === '/' || reqSlug === '/service-detail') {
+        loadingEl.style.display = 'none';
+        notFoundEl.style.display = 'block';
+        return;
+      }
+
+      let catalog = DEFAULT_SERVICES;
+      try {
+        const sb = window.supabase.createClient(
+          'https://jgvgqgbhzadxvcolgvly.supabase.co',
+          'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+        );
+        const { data, error } = await sb
+          .from('compiler_telemetry')
+          .select('error_message')
+          .eq('session_id', 'ELITE_SERVICES_CATALOG')
+          .order('id', { ascending: false })
+          .limit(1);
+        if (!error && data && data[0]?.error_message) {
+          const parsed = JSON.parse(data[0].error_message);
+          if (Array.isArray(parsed) && parsed.length) catalog = parsed;
+        }
+      } catch (e) {
+        // Fallback to DEFAULT_SERVICES only if offline; still strictly match reqSlug
+      }
+
+      // Check previousSlugs redirect first
+      const redirected = catalog.find(s => Array.isArray(s.previousSlugs) && s.previousSlugs.some(ps => normalizeSlug(ps) === reqSlug));
+      if (redirected && redirected.available !== false) {
+        const canonical = '/services' + normalizeSlug(redirected.slug);
+        if (window.location.pathname !== canonical) {
+          window.history.replaceState(null, '', canonical);
+        }
+      }
+
+      const match = redirected || catalog.find(s => normalizeSlug(s.slug) === reqSlug || normalizeSlug(s.id) === reqSlug);
+      loadingEl.style.display = 'none';
+
+      if (!match || match.available === false) {
+        document.title = '404 Service Not Found | Elite Web Kingdom';
+        notFoundEl.style.display = 'block';
+        return;
+      }
+
+      document.title = match.seoTitle || `${match.id} | Elite Web Kingdom`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', match.seoDesc || match.desc || '');
+
+      document.getElementById('svc-bc-title').textContent = match.id;
+      document.getElementById('svc-det-cat').textContent = match.cat || 'Service';
+      document.getElementById('svc-det-title').textContent = match.id;
+      document.getElementById('svc-det-desc').textContent = match.desc || '';
+
+      if (match.imageUrl) {
+        const img = document.getElementById('svc-det-img');
+        img.src = match.imageUrl;
+        img.alt = match.id;
+        document.getElementById('svc-det-img-wrap').style.display = 'block';
+      }
+
+      const quoteUrl = `/services?service=${encodeURIComponent(match.id)}#enquiry`;
+      document.getElementById('svc-det-quote-btn').href = quoteUrl;
+      document.getElementById('nav-quote-cta').href = quoteUrl;
+      contentEl.style.display = 'block';
+    }
+
+    loadServiceDetail();
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>

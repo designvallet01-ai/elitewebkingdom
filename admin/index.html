@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Admin Portal | Elite Web Kingdom Control Panel</title>
   
-  <!-- CSS Stylesheets & Icon -->
-  <link rel="stylesheet" href="/style.css?v=3.0">
-  <link rel="stylesheet" href="/admin/admin.css?v=3.0">
+  <!-- CSS Stylesheets & Icon (Isolated Enterprise Admin Design System) -->
+  <link rel="stylesheet" href="/admin/admin.css?v=4.0">
   <link rel="icon" type="image/jpeg" href="/logo.jpeg">
 
   <!-- Google Fonts: Luxury Serif, Calligraphy Script, Ornate Headings -->
@@ -87,12 +87,12 @@
 
       <form id="login-form" style="display: flex; flex-direction: column; gap: 18px;">
         <div class="form-group">
-          <label for="email" style="font-weight: 600; color: #cbd5e1; font-size: 0.88rem;">Admin Email, Phone or Username</label>
+          <label for="email" style="font-weight: 600; color: var(--text-muted); font-size: 0.88rem;">Admin Email, Phone or Username</label>
           <input type="text" id="email" class="form-control" placeholder="gowrinarayanaguduru@gmail.com, 9985369590, or admin" required autocomplete="username">
         </div>
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <label for="password" style="font-weight: 600; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 0;">Password</label>
+            <label for="password" style="font-weight: 600; color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0;">Password</label>
             <button type="button" onclick="togglePasswordVisibility()" style="background: none; border: none; color: var(--cyan-primary); font-size: 0.8rem; cursor: pointer; padding: 0;" title="Toggle Password Visibility">
               <span id="eye-icon">👁️</span> Show Password
             </button>
@@ -122,108 +122,166 @@
   <div class="admin-dashboard" id="dashboard-container" style="display: none;">
     <!-- HEADER -->
     <header class="admin-header">
-      <div class="logo-container">
-        <img src="logo.jpeg" alt="Elite Web Kingdom Logo" class="logo-img">
-        <span class="logo-text">ELITE ADMIN</span>
-        <span class="badge" id="auth-mode-badge" style="margin-left: 15px; display: none;"></span>
-        <button class="btn btn-secondary" onclick="openMasterDateExportModal()" style="margin-left: 15px; padding: 6px 14px; font-size: 0.82rem; border-color: rgba(0, 242, 254, 0.4); color: var(--cyan-primary); display: inline-flex; align-items: center; gap: 6px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          <span>📅 Date-Range Export Hub</span>
-        </button>
+      <div class="admin-header-left">
+        <button type="button" class="btn btn-secondary" onclick="toggleAdminSidebar()" aria-label="Toggle Sidebar" style="padding:6px 10px;">☰</button>
+        <img src="logo.jpeg" alt="Elite Web Kingdom Logo" class="logo-img" style="width:30px;height:30px;border-radius:8px;">
+        <span class="logo-text" style="font-size:0.98rem;">Elite Admin</span>
+        <span id="admin-breadcrumb" class="admin-breadcrumb-pill">Admin &rsaquo; Overview</span>
+        <span class="badge" id="auth-mode-badge" style="display: none;"></span>
       </div>
 
-      <div class="admin-profile">
-        <div class="admin-user-info" style="text-align: right;">
-          <h4>Gowri Narayana Guduru</h4>
-          <p>System Architect</p>
+      <div class="admin-header-right">
+        <input type="search" id="admin-global-search" class="form-control" placeholder="Search modules..." oninput="runAdminGlobalSearch(this.value)" style="width:220px; padding:6px 12px; font-size:0.82rem;">
+        <button type="button" class="btn btn-secondary" id="admin-export-hub-btn" onclick="openMasterDateExportModal()" style="padding:6px 12px; font-size:0.8rem;">Export</button>
+        <button type="button" class="btn btn-secondary" onclick="switchTab('leads')" title="Incoming Enquiries" style="padding:6px 10px; font-size:0.85rem;">🔔</button>
+        <button type="button" class="btn btn-secondary" onclick="toggleAdminLightMode()" id="admin-theme-btn" title="Toggle Light/Dark Mode" style="padding:6px 10px; font-size:0.85rem;">🌓</button>
+        <div class="admin-profile" style="margin-left:4px;">
+          <div class="admin-user-info" style="text-align: right;">
+            <h4 style="font-size:0.82rem;line-height:1.2;">Gowri Narayana</h4>
+            <p style="font-size:0.72rem;color:var(--text-muted);">System Architect</p>
+          </div>
+          <div class="admin-avatar" style="width:32px;height:32px;font-size:0.78rem;">GN</div>
+          <button id="logout-btn" class="action-icon-btn" title="Log Out" style="margin-left: 6px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          </button>
         </div>
-        <div class="admin-avatar">GN</div>
-        <button id="logout-btn" class="action-icon-btn" title="Log Out" style="margin-left: 12px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-        </button>
       </div>
     </header>
 
     <!-- MAIN DASHBOARD PANEL -->
     <div class="admin-main">
-      <!-- SIDEBAR -->
+      <!-- GROUPED ENTERPRISE SIDEBAR -->
       <aside class="admin-sidebar">
+        <div class="sidebar-section-label">Core</div>
         <a href="#overview" class="sidebar-link active" onclick="switchTab('overview')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
-          Dashboard Overview
+          Dashboard
         </a>
         <a href="#visitors" class="sidebar-link" onclick="switchTab('visitors')" id="sidebar-link-visitors">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          Site Visitors (<span id="sidebar-visitors-count">0</span>)
-        </a>
-        <a href="#compiler-activity" class="sidebar-link" onclick="switchTab('compiler-activity')" id="sidebar-link-compiler" style="color: #c7d2fe;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-          Compiler Live (<span id="sidebar-compiler-active-count" style="color: #10b981; font-weight: 700;">0</span>)
+          Visitors (<span id="sidebar-visitors-count">0</span>)
         </a>
         <a href="#leads" class="sidebar-link" onclick="switchTab('leads')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          Incoming Proposals (<span id="sidebar-leads-count">0</span>)
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          Enquiries (<span id="sidebar-leads-count">0</span>)
+        </a>
+        <a href="#analytics" class="sidebar-link" onclick="switchTab('analytics')" id="sidebar-link-analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Analytics
+        </a>
+
+        <div class="sidebar-section-label">Website &amp; Content</div>
+        <a href="#services" class="sidebar-link" onclick="switchTab('services')" id="sidebar-link-services">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          Services (<span id="sidebar-services-count">12</span>)
+        </a>
+        <a href="#products" class="sidebar-link" onclick="switchTab('products')" id="sidebar-link-products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+          Products (<span id="sidebar-products-count">4</span>)
+        </a>
+        <a href="#portfolio-cms" class="sidebar-link" onclick="switchTab('portfolio-cms')" id="sidebar-link-portfolio-cms">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          Portfolio (<span id="sidebar-portfolio-cms-count">6</span>)
+        </a>
+        <a href="#company-identity" class="sidebar-link" onclick="switchTab('company-identity')" id="sidebar-link-company-identity">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          About &amp; Identity
+        </a>
+        <a href="#cms-content" class="sidebar-link" onclick="switchTab('cms-content')" id="sidebar-link-cms-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          Blog &amp; FAQs
+        </a>
+        <a href="#media" class="sidebar-link" onclick="switchTab('media')" id="sidebar-link-media">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          Media Library
+        </a>
+
+        <div class="sidebar-section-label">Operations</div>
+        <a href="#client-portal" class="sidebar-link" onclick="switchTab('client-portal')" id="sidebar-link-client-portal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Clients &amp; Portal
         </a>
         <a href="#taken" class="sidebar-link" onclick="switchTab('taken')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-          Taken Projects (<span id="sidebar-taken-count">0</span>)
+          Active Projects (<span id="sidebar-taken-count">0</span>)
+        </a>
+        <a href="#finance" class="sidebar-link" onclick="switchTab('finance')" id="sidebar-link-finance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          Invoices &amp; Finance
+        </a>
+        <a href="#careers" class="sidebar-link" onclick="switchTab('careers')" id="sidebar-link-careers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+          Careers (<span id="sidebar-careers-count">0</span>)
+        </a>
+        <a href="#certificates" class="sidebar-link" onclick="switchTab('certificates')" id="sidebar-link-certificates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+          Certificates (<span id="sidebar-certificates-count">0</span>)
         </a>
         <a href="#team-members" class="sidebar-link" onclick="switchTab('team-members')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          Active Team Accounts (<span id="sidebar-members-count">0</span>)
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+          Team (<span id="sidebar-members-count">0</span>)
         </a>
         <a href="#assign-work" class="sidebar-link" onclick="switchTab('assign-work')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
-          Assign Work & Tasks (<span id="sidebar-tasks-count">0</span>)
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect></svg>
+          Tasks (<span id="sidebar-tasks-count">0</span>)
         </a>
         <a href="#team-analytics" class="sidebar-link" onclick="switchTab('team-analytics')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-          Team Analytics & Insights
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          Team Insights
         </a>
         <a href="#store-management" class="sidebar-link" onclick="switchTab('store-management')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-          Publish Store Items (<span id="sidebar-store-count">0</span>)
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path></svg>
+          Store Items (<span id="sidebar-store-count">0</span>)
         </a>
-        <a href="#certificates" class="sidebar-link" onclick="switchTab('certificates')" id="sidebar-link-certificates" style="color: #fbbf24;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-          Certificates Hub (<span id="sidebar-certificates-count" style="color: #fbbf24; font-weight: 700;">0</span>)
+        <a href="#compiler-activity" class="sidebar-link" onclick="switchTab('compiler-activity')" id="sidebar-link-compiler">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Compiler Live (<span id="sidebar-compiler-active-count">0</span>)
         </a>
-        <a href="#hackathon" class="sidebar-link" onclick="switchTab('hackathon')" id="sidebar-link-hackathon" style="color: #f59e0b; font-weight: 700;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
-          Hackathon Hub (<span id="sidebar-hackathon-count" style="color: #f59e0b; font-weight: 800;">0</span>)
+
+        <div class="sidebar-section-label">AI &amp; System</div>
+        <a href="#ai-assistant" class="sidebar-link" onclick="switchTab('ai-assistant')" id="sidebar-link-ai-assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          AI Assistant
         </a>
-        <a href="#elite-ide-launch" class="sidebar-link" onclick="switchTab('elite-ide-launch')" id="sidebar-link-elite-ide-launch" style="color: #818cf8; font-weight: 700;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
-          Elite IDE Launch Control (<span id="sidebar-ide-status-badge" style="color: #f59e0b; font-weight: 800;">DRAFT</span>)
+        <a href="#rbac" class="sidebar-link" onclick="switchTab('rbac')" id="sidebar-link-rbac">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+          User Roles &amp; RBAC
+        </a>
+        <a href="#audit-logs" class="sidebar-link" onclick="switchTab('audit-logs')" id="sidebar-link-audit-logs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          Audit Logs
+        </a>
+        <a href="#elite-ide-launch" class="sidebar-link" onclick="switchTab('elite-ide-launch')" id="sidebar-link-elite-ide-launch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          IDE Launch (<span id="sidebar-ide-status-badge">DRAFT</span>)
         </a>
         <a href="#settings" class="sidebar-link" onclick="switchTab('settings')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           System Settings
         </a>
-        <a href="/store" class="sidebar-link" target="_blank" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; color: var(--saffron-main);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-          Open Store Portal ↗
+
+        <div class="sidebar-section-label">Portals</div>
+        <a href="/store" class="sidebar-link" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          Store Portal ↗
         </a>
-        <a href="/compiler" class="sidebar-link" target="_blank" style="color: #818cf8;">
+        <a href="/compiler" class="sidebar-link" target="_blank">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-          Open Compiler IDE ↗
+          Compiler IDE ↗
         </a>
-        <a href="/team" class="sidebar-link" target="_blank" style="color: var(--cyan-primary);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          Open Team Portal ↗
-        </a>
-        <a href="/hackathon.html" class="sidebar-link" target="_blank" style="color: #f59e0b;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
-          Open Hackathon Page ↗
+        <a href="/team" class="sidebar-link" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+          Team Portal ↗
         </a>
         <a href="../index.html" class="sidebar-link">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-          Go To Main Site
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          Main Website
         </a>
       </aside>
 
       <!-- CONTENT PANELS -->
       <main class="admin-content">
+        <div id="admin-global-search-results" class="glass-card" style="display:none; padding:14px; margin-bottom:16px; font-size:0.84rem;"></div>
         
         <!-- PANEL: OVERVIEW -->
         <div id="tab-overview" class="tab-panel active">
@@ -478,14 +536,14 @@
             </div>
             
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <select id="visitor-device-filter" class="form-control" onchange="filterVisitorsTable()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+              <select id="visitor-device-filter" class="form-control" onchange="filterVisitorsTable()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                 <option value="all">All Devices</option>
                 <option value="Mobile">Mobile Only 📱</option>
                 <option value="Desktop">Desktop Only 💻</option>
                 <option value="Tablet">Tablet Only 📟</option>
               </select>
 
-              <select id="visitor-time-filter" class="form-control" onchange="onVisitorTimePresetChange()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+              <select id="visitor-time-filter" class="form-control" onchange="onVisitorTimePresetChange()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                 <option value="all">All Time</option>
                 <option value="today">Today Only</option>
                 <option value="yesterday">Yesterday</option>
@@ -650,7 +708,7 @@
               </div>
               
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <select id="compiler-lang-filter" class="form-control" onchange="filterCompilerRunsTable()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+                <select id="compiler-lang-filter" class="form-control" onchange="filterCompilerRunsTable()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                   <option value="all">All Languages</option>
                   <option value="python">Python</option>
                   <option value="cpp">C++</option>
@@ -662,13 +720,13 @@
                   <option value="csharp">C#</option>
                 </select>
 
-                <select id="compiler-status-filter" class="form-control" onchange="filterCompilerRunsTable()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+                <select id="compiler-status-filter" class="form-control" onchange="filterCompilerRunsTable()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                   <option value="all">All Statuses</option>
                   <option value="SUCCESS">Success Only ✅</option>
                   <option value="ERROR">Errors Only ❌</option>
                 </select>
 
-                <select id="compiler-time-filter" class="form-control" onchange="onCompilerTimePresetChange()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+                <select id="compiler-time-filter" class="form-control" onchange="onCompilerTimePresetChange()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                   <option value="all">All Time</option>
                   <option value="today">Today Only</option>
                   <option value="yesterday">Yesterday</option>
@@ -723,11 +781,11 @@
               <div style="display: flex; gap: 10px; align-items: center; flex: 1; min-width: 260px; position: relative;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 <input type="text" id="compiler-profiles-search" class="form-control" placeholder="Search by Name, Mobile Number, Email ID, Device or User ID..." oninput="filterCompilerProfilesTable()" style="background: rgba(15, 23, 42, 0.6); border-color: rgba(255,255,255,0.1); font-size: 0.85rem; padding: 8px 34px 8px 14px;">
-                <button type="button" id="compiler-profiles-search-clear" onclick="clearProfilesSearch()" style="display: none; position: absolute; right: 10px; background: rgba(255,255,255,0.12); border: none; border-radius: 50%; width: 22px; height: 22px; color: #cbd5e1; cursor: pointer; font-size: 0.75rem; align-items: center; justify-content: center;" title="Clear search">✕</button>
+                <button type="button" id="compiler-profiles-search-clear" onclick="clearProfilesSearch()" style="display: none; position: absolute; right: 10px; background: rgba(255,255,255,0.12); border: none; border-radius: 50%; width: 22px; height: 22px; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; align-items: center; justify-content: center;" title="Clear search">✕</button>
               </div>
               
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <select id="profiles-time-filter" class="form-control" onchange="onProfilesTimePresetChange()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+                <select id="profiles-time-filter" class="form-control" onchange="onProfilesTimePresetChange()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                   <option value="all">All Time</option>
                   <option value="today">Today Only</option>
                   <option value="yesterday">Yesterday</option>
@@ -808,7 +866,7 @@
             </div>
 
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <select id="leads-category-filter" class="form-control" onchange="filterLeadsTable()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+              <select id="leads-category-filter" class="form-control" onchange="filterLeadsTable()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                 <option value="all">All Categories</option>
                 <option value="Web Development">Web Development</option>
                 <option value="Mobile App">Mobile App</option>
@@ -817,7 +875,7 @@
                 <option value="AI / Cloud">AI / Cloud</option>
               </select>
 
-              <select id="leads-time-filter" class="form-control" onchange="onLeadsTimePresetChange()" style="background: #0f172a; color: #fff; width: auto; font-size: 0.82rem; padding: 7px 12px;">
+              <select id="leads-time-filter" class="form-control" onchange="onLeadsTimePresetChange()" style="background: var(--bg-surface); color: var(--text-main); width: auto; font-size: 0.82rem; padding: 7px 12px;">
                 <option value="all">All Time</option>
                 <option value="today">Today Only</option>
                 <option value="yesterday">Yesterday</option>
@@ -879,7 +937,7 @@
               <form id="assign-work-form" style="display: flex; flex-direction: column; gap: 14px;">
                 <div class="form-group">
                   <label for="assignee-select">Select Team Member</label>
-                  <select id="assignee-select" class="form-control" required style="background: #0f172a; color: #fff;">
+                  <select id="assignee-select" class="form-control" required style="background: var(--bg-surface); color: var(--text-main);">
                     <option value="">-- Choose Team Member --</option>
                     <option value="gowri@elitewebkingdom.com">Gowri Narayana (System Architect)</option>
                     <option value="sarah@elitewebkingdom.com">Sarah Jenkins (Frontend Lead)</option>
@@ -896,7 +954,7 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                   <div class="form-group">
                     <label for="task-category-select">Category</label>
-                    <select id="task-category-select" class="form-control" style="background: #0f172a; color: #fff;">
+                    <select id="task-category-select" class="form-control" style="background: var(--bg-surface); color: var(--text-main);">
                       <option value="Backend">Backend</option>
                       <option value="Frontend">Frontend</option>
                       <option value="UI Design">UI Design</option>
@@ -907,7 +965,7 @@
                   </div>
                   <div class="form-group">
                     <label for="task-priority-select">Priority</label>
-                    <select id="task-priority-select" class="form-control" style="background: #0f172a; color: #fff;">
+                    <select id="task-priority-select" class="form-control" style="background: var(--bg-surface); color: var(--text-main);">
                       <option value="Critical">Critical</option>
                       <option value="High" selected>High</option>
                       <option value="Medium">Medium</option>
@@ -918,7 +976,7 @@
 
                 <div class="form-group">
                   <label for="task-duedate-input">Target Due Date</label>
-                  <input type="date" id="task-duedate-input" class="form-control" required style="background: #0f172a; color: #fff;">
+                  <input type="date" id="task-duedate-input" class="form-control" required style="background: var(--bg-surface); color: var(--text-main);">
                 </div>
 
                 <div class="form-group">
@@ -1199,13 +1257,13 @@
               </div>
 
               <div class="form-group" style="margin-bottom: 18px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; display: block;">Master Passcode (Required):</label>
+                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block;">Master Passcode (Required):</label>
                 <input type="password" id="ide-launch-passcode" class="form-control" placeholder="Enter Master Passcode" style="width: 100%; letter-spacing: 3px; font-size: 1rem; font-family: var(--font-mono); background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(99, 102, 241, 0.4);">
                 <span style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px; display: block;">🔒 Master Security Code required to confirm launch status change.</span>
               </div>
 
               <div class="form-group" style="margin-bottom: 24px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; display: block;">Select Target Release State:</label>
+                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; display: block;">Select Target Release State:</label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                   <button type="button" id="btn-mode-coming-soon" class="btn btn-secondary" onclick="selectIdeTargetMode('COMING_SOON')" style="padding: 12px; border-radius: 10px; font-weight: 700; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
                     ⏳ Coming Soon (Draft)
@@ -1229,7 +1287,7 @@
               
               <!-- Mac Intel -->
               <div class="form-group" style="margin-bottom: 14px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                   <span>💻</span> Mac (Intel Core - x64) Download URL:
                 </label>
                 <input type="text" id="ide-download-mac-intel" class="form-control" value="https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing" placeholder="Enter Mac Intel DMG Google Drive / CDN link..." style="width: 100%; font-size: 0.82rem; font-family: var(--font-mono);">
@@ -1238,7 +1296,7 @@
 
               <!-- Mac Apple Silicon -->
               <div class="form-group" style="margin-bottom: 14px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                   <span>🍎</span> Mac (Apple Silicon - M Series) Download URL:
                 </label>
                 <input type="text" id="ide-download-mac-silicon" class="form-control" value="https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing" placeholder="Enter Mac Apple Silicon DMG Google Drive / CDN link..." style="width: 100%; font-size: 0.82rem; font-family: var(--font-mono);">
@@ -1247,7 +1305,7 @@
 
               <!-- Windows -->
               <div class="form-group" style="margin-bottom: 14px;">
-                <label style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                   <span>🪟</span> Windows (64-bit) Download URL:
                 </label>
                 <input type="text" id="ide-download-windows" class="form-control" value="https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing" placeholder="Enter Windows setup / portable executable link..." style="width: 100%; font-size: 0.82rem; font-family: var(--font-mono);">
@@ -1257,7 +1315,7 @@
               <!-- Fallback/Legacy input -->
               <input type="hidden" id="ide-download-url" value="">
 
-              <div style="background: rgba(2, 6, 23, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 16px; margin-top: 18px;">
+              <div style="background: rgba(2, 6, 23, 0.6); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-top: 18px;">
                 <h4 style="font-size: 0.85rem; color: #818cf8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;">Release Metadata Summary</h4>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.82rem;">
                   <div><span style="color: var(--text-muted);">Version:</span> <strong id="ide-summary-version" style="color: #fff;">v2.0.0 Stable</strong></div>
@@ -1279,40 +1337,76 @@
         <!-- PANEL: SETTINGS -->
         <div id="tab-settings" class="tab-panel">
           <div class="admin-section-header">
-            <h2 class="admin-section-title">Portal Configuration</h2>
+            <div>
+              <h2 class="admin-section-title">System Settings</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Configure organization preferences, notifications, cloud synchronization, and security controls.</p>
+            </div>
           </div>
 
-          <div class="admin-card glass-card" style="padding: 32px; max-width: 680px;">
-            <h3 style="font-size: 1.3rem; margin-bottom: 24px;">System Preferences</h3>
-            <div style="display: flex; flex-direction: column; gap: 20px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
-                <div>
-                  <h4 style="font-size: 1rem; color: var(--text-bright);">Maintenance Mode</h4>
-                  <p style="font-size: 0.85rem; color: var(--text-muted);">Redirect landing page traffic to countdown banner.</p>
-                </div>
-                <input type="checkbox" id="maint-mode-switch" style="width: 20px; height: 20px; accent-color: var(--cyan-primary);">
+          <div class="settings-container">
+            <div class="admin-card glass-card settings-card">
+              <div class="settings-card-header">
+                <h3 style="font-size:1.08rem; font-weight:700;">General &amp; Brand Preferences</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Core portal identity and site availability.</p>
               </div>
-
-              <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <div class="settings-row">
                 <div>
-                  <h4 style="font-size: 1rem; color: var(--text-bright);">Email Notifications</h4>
-                  <p style="font-size: 0.85rem; color: var(--text-muted);">Trigger email alert on new incoming proposal.</p>
+                  <h4 style="font-size:0.94rem;">Organization Name</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Displayed across emails, invoices, and portal headers.</p>
                 </div>
-                <input type="checkbox" checked id="email-notify-switch" style="width: 20px; height: 20px; accent-color: var(--cyan-primary);">
+                <input type="text" id="set-org-name" class="form-control settings-control" value="Elite Web Kingdom">
               </div>
-
-              <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <div class="settings-row">
                 <div>
-                  <h4 style="font-size: 1rem; color: var(--text-bright);">Database Auto-Sync</h4>
-                  <p style="font-size: 0.85rem; color: var(--text-muted);">Synchronize local storage with Supabase Cloud DB.</p>
+                  <h4 style="font-size:0.94rem;">Support Contact Email</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Primary recipient for escalated enquiries.</p>
                 </div>
-                <input type="checkbox" checked id="backup-switch" style="width: 20px; height: 20px; accent-color: var(--cyan-primary);">
+                <input type="email" id="set-support-email" class="form-control settings-control" value="gowrinarayanaguduru@gmail.com">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Maintenance Mode</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Redirect public landing page traffic to maintenance notice.</p>
+                </div>
+                <input type="checkbox" id="maint-mode-switch" style="width:20px; height:20px; accent-color:#2563eb;">
               </div>
             </div>
-            
-            <button class="btn btn-primary" style="margin-top: 28px;" onclick="saveSettings()">
-              Save Settings
-            </button>
+
+            <div class="admin-card glass-card settings-card">
+              <div class="settings-card-header">
+                <h3 style="font-size:1.08rem; font-weight:700;">Notifications &amp; Cloud Sync</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Control enquiry alerts and Supabase synchronization.</p>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Email Notifications</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Trigger alert on new incoming project proposal or enquiry.</p>
+                </div>
+                <input type="checkbox" checked id="email-notify-switch" style="width:20px; height:20px; accent-color:#2563eb;">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Database Auto-Sync</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Synchronize CMS and catalog updates with Supabase Cloud DB.</p>
+                </div>
+                <input type="checkbox" checked id="backup-switch" style="width:20px; height:20px; accent-color:#2563eb;">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Audit Retention (Days)</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Retention window for system telemetry and logs.</p>
+                </div>
+                <input type="number" id="set-retention-days" class="form-control settings-control" value="90" min="7" max="365">
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div id="settings-save-feedback" style="font-size:0.86rem; font-weight:600;"></div>
+              <div style="display:flex; gap:10px;">
+                <button type="button" class="btn btn-secondary" onclick="switchTab('overview')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1482,7 +1576,7 @@
 
           <!-- REGISTRATION FORM CARD (Collapsible / Expandable) -->
           <div class="admin-card glass-card" id="cert-registration-card" style="margin-bottom: 24px; border: 1px solid rgba(245, 158, 11, 0.35); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(245, 158, 11, 0.08);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
               <div style="display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 1.4rem;">🛡️</span>
                 <div>
@@ -1649,101 +1743,475 @@
           </div>
         </div>
 
-        <!-- TAB: HACKATHON REGISTRATIONS -->
-        <div id="tab-hackathon" class="tab-panel" style="display: none;">
+        <!-- TAB: SERVICES CATALOG MANAGEMENT -->
+        <div id="tab-services" class="tab-panel" style="display: none;">
           <div class="admin-section-header">
             <div>
-              <h2 class="admin-section-title">🏆 National Hackathon 2026 Registrations (₹1,299 / Team)</h2>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Review submitted teams, verify UPI UTR numbers, inspect official receipts, and contact team leaders.</p>
+              <h2 class="admin-section-title">Services Ecosystem Manager</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Create, edit, publish/unpublish, and manage SEO &amp; categories synced to /services.html and the homepage.</p>
             </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <a href="/hackathon.html" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; font-weight: 700; border: none; box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); display: inline-flex; align-items: center; gap: 6px;">
-                <span>+ Public Registration Page ↗</span>
-              </a>
-              <button class="btn btn-secondary" onclick="exportHackathonCSV()" style="border-color: rgba(16, 185, 129, 0.4); color: #10b981; display: inline-flex; align-items: center; gap: 6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>📥 Export Teams CSV</span>
-              </button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/services.html" target="_blank" class="btn btn-secondary">Open Services Page &rarr;</a>
+              <button type="button" class="btn btn-secondary" onclick="openAdminServiceModal(-1)">+ Add New Service</button>
+              <button type="button" class="btn btn-primary" onclick="saveServicesCatalogToSupabase()">Publish Catalog to Cloud</button>
             </div>
           </div>
-
-          <!-- Hackathon KPI Stats Grid -->
-          <div class="admin-stats-grid">
-            <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Total Registered Teams</span>
-                <span class="stat-card-val" id="admin-hack-total-count" style="color: #fbbf24;">0</span>
-              </div>
-              <div class="stat-card-icon" style="color: #fbbf24; background: rgba(245, 158, 11, 0.1); font-size: 1.4rem;">
-                🏆
-              </div>
-            </div>
-
-            <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Total Entry Revenue</span>
-                <span class="stat-card-val" id="admin-hack-total-revenue" style="color: #34d399;">₹0</span>
-              </div>
-              <div class="stat-card-icon" style="color: #34d399; background: rgba(16, 185, 129, 0.1); font-size: 1.4rem;">
-                ₹
-              </div>
-            </div>
-
-            <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Payment Verified</span>
-                <span class="stat-card-val" id="admin-hack-verified-count" style="color: var(--cyan-primary);">0</span>
-              </div>
-              <div class="stat-card-icon" style="color: var(--cyan-primary); background: rgba(0, 242, 254, 0.1); font-size: 1.4rem;">
-                ✓
-              </div>
-            </div>
-
-            <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Pending UTR Verification</span>
-                <span class="stat-card-val" id="admin-hack-pending-count" style="color: #f43f5e;">0</span>
-              </div>
-              <div class="stat-card-icon" style="color: #f43f5e; background: rgba(244, 63, 94, 0.1); font-size: 1.4rem;">
-                ⏳
-              </div>
-            </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
+            <input type="search" id="admin-services-search" class="form-control" placeholder="Search services by title, slug, or description..." oninput="renderAdminServicesTable()" style="max-width:300px;">
+            <select id="admin-services-cat-filter" class="form-control" onchange="renderAdminServicesTable()" style="max-width:200px;">
+              <option value="All">All Categories</option>
+            </select>
+            <span id="admin-services-status" style="font-size:0.85rem; font-weight:600;"></span>
           </div>
-
-          <!-- Hackathon Table Card -->
-          <div class="admin-card glass-card" style="margin-top: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 14px;">
-              <h3 style="font-size: 1.15rem; font-weight: 700; color: #f8fafc;">Enrolled Teams & Payments</h3>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <input 
-                  type="text" 
-                  id="admin-hack-search" 
-                  class="form-control" 
-                  placeholder="Search team, leader, UTR or college..." 
-                  oninput="filterHackathonTable()" 
-                  style="max-width: 300px; padding: 8px 14px; font-size: 0.85rem;"
-                >
-              </div>
-            </div>
-
-            <!-- Table -->
+          <div class="admin-card glass-card">
             <div class="table-responsive">
               <table class="admin-table">
                 <thead>
                   <tr>
-                    <th>Registration ID</th>
-                    <th>Team Name & Size</th>
-                    <th>College / Institution</th>
-                    <th>Team Leader Contact</th>
-                    <th>Selected Track</th>
-                    <th>Fee & UTR Reference</th>
+                    <th>Service &amp; Slug</th>
+                    <th>Category</th>
+                    <th>Description</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
-                <tbody id="admin-hackathon-tbody">
-                  <!-- Dynamic Insertion via JS -->
-                </tbody>
+                <tbody id="admin-services-tbody"></tbody>
+              </table>
+            </div>
+            <div id="admin-services-pagination" class="admin-pagination"></div>
+          </div>
+        </div>
+
+        <!-- TAB: PRODUCTS ECOSYSTEM MANAGEMENT -->
+        <div id="tab-products" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Products Ecosystem Manager</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Create, edit, or delete products, statuses, categories, external URLs, and descriptions synced to /products.html.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/products.html" target="_blank" class="btn btn-secondary">Open Products Page &rarr;</a>
+              <button class="btn btn-secondary" onclick="addAdminProductItem()">+ Add Product</button>
+              <button class="btn btn-primary" onclick="saveProductsCatalogToSupabase()">Publish Products to Cloud</button>
+            </div>
+          </div>
+          <div id="admin-products-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div class="admin-card glass-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                    <th>External URL</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: PORTFOLIO CMS -->
+        <div id="tab-portfolio-cms" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Portfolio &amp; Case Studies CMS</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Add, edit, publish/unpublish, feature, or remove portfolio items synced to /portfolio.html.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/portfolio.html" target="_blank" class="btn btn-secondary">Open Portfolio Page &rarr;</a>
+              <button class="btn btn-secondary" onclick="addAdminPortfolioItem()">+ Add Project</button>
+              <button class="btn btn-primary" onclick="savePortfolioCatalogToSupabase()">Publish Portfolio to Cloud</button>
+            </div>
+          </div>
+          <div id="admin-portfolio-cms-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div class="admin-card glass-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Tech Tags (comma)</th>
+                    <th>Thumb / Live URL</th>
+                    <th>Published</th>
+                    <th>Featured</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-portfolio-cms-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: COMPANY IDENTITY & LEADERSHIP CMS -->
+        <div id="tab-company-identity" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">About Us, Leadership &amp; Identity CMS</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Manage company description, Vision &amp; Mission, Founder/Leadership profiles, and verified Journey milestones synced to /about.html.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/about.html" target="_blank" class="btn btn-secondary">Open About Page &rarr;</a>
+              <button class="btn btn-primary" onclick="saveCompanyIdentityToSupabase()">Publish Identity to Cloud</button>
+            </div>
+          </div>
+          <div id="admin-identity-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div class="admin-card glass-card" style="display:grid; gap:14px;">
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:4px;">Company Description</label>
+              <textarea id="id-company-desc" class="form-control" rows="2"></textarea>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+              <div>
+                <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:4px;">Vision</label>
+                <textarea id="id-vision" class="form-control" rows="2"></textarea>
+              </div>
+              <div>
+                <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:4px;">Mission</label>
+                <textarea id="id-mission" class="form-control" rows="2"></textarea>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:4px;">Culture Summary</label>
+              <input type="text" id="id-culture" class="form-control">
+            </div>
+            <div>
+              <label style="font-size:0.82rem; font-weight:600; display:block; margin-bottom:4px;">Founder Bio (G. Gowri Narayana)</label>
+              <textarea id="id-founder-bio" class="form-control" rows="2"></textarea>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <label style="font-size:0.85rem; font-weight:700;">Journey Milestones</label>
+                <button type="button" class="btn btn-secondary" onclick="addAdminJourneyMilestone()" style="padding:4px 10px; font-size:0.78rem;">+ Add Milestone</button>
+              </div>
+              <div id="admin-journey-editor" style="display:grid; gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: CAREERS & RECRUITMENT DASHBOARD -->
+        <div id="tab-careers" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Careers &amp; Internship Recruitment</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Publish approved jobs/internships, review candidate applications, download resumes, add private notes, and update hiring stages.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/careers.html" target="_blank" class="btn btn-secondary">Open Careers Portal &rarr;</a>
+              <button class="btn btn-secondary" onclick="addAdminCareerListing('job')">+ Add Job</button>
+              <button class="btn btn-secondary" onclick="addAdminCareerListing('internship')">+ Add Internship</button>
+              <button class="btn btn-primary" onclick="saveCareerListingsToSupabase()">Publish Vacancies</button>
+              <button class="btn btn-secondary" onclick="exportCareerApplicationsCSV()">Export Applications CSV</button>
+            </div>
+          </div>
+          <div id="admin-careers-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+
+          <div class="admin-card glass-card" style="margin-bottom:24px;">
+            <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">Vacancies &amp; Internship Programs</h3>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Title &amp; Department</th>
+                    <th>Arrangement / Deadline</th>
+                    <th>Skills &amp; Description</th>
+                    <th>Published</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-career-listings-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-card glass-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <h3 style="font-size:1.05rem; font-weight:700;">Submitted Applications</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="admin-career-app-search" class="form-control" placeholder="Search candidate or ref..." oninput="renderAdminCareerApps()" style="max-width:220px; font-size:0.82rem;">
+                <select id="admin-career-app-filter" class="form-control" onchange="renderAdminCareerApps()" style="width:auto; font-size:0.82rem;">
+                  <option value="all">All Stages</option>
+                  <option value="Application Received">Application Received</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Shortlisted">Shortlisted</option>
+                  <option value="Interview Scheduled">Interview Scheduled</option>
+                  <option value="Selected">Selected</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Ref &amp; Candidate</th>
+                    <th>Position &amp; Skills</th>
+                    <th>Stage &amp; Interview</th>
+                    <th>Private Recruiter Notes</th>
+                    <th>Resume / Save</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-career-apps-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: CLIENT PORTAL MANAGER -->
+        <div id="tab-client-portal" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Client Portal Workspace Manager</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Load or initialize a client workspace by Client Email, assign projects/milestones/invoices/documents, reply to tickets &amp; messages, and publish updates.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/client-portal.html" target="_blank" class="btn btn-secondary">Open Client Portal &rarr;</a>
+            </div>
+          </div>
+
+          <div class="admin-card glass-card" style="margin-bottom:18px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input type="email" id="cp-admin-email" class="form-control" placeholder="Enter client email (e.g. client@company.com)" style="flex:1; min-width:240px;">
+            <button type="button" class="btn btn-primary" onclick="loadAdminClientWorkspace()">Load Client Workspace</button>
+            <button type="button" class="btn btn-secondary" onclick="saveAdminClientWorkspace()">Save &amp; Notify Client</button>
+          </div>
+          <div id="cp-admin-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+
+          <div id="cp-admin-editor" style="display:none; gap:18px;">
+            <div class="admin-card glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:1rem; font-weight:700;">Projects &amp; Progress</h3>
+                <button type="button" class="btn btn-secondary" onclick="addAdminClientProject()" style="padding:4px 10px; font-size:0.78rem;">+ Add Project</button>
+              </div>
+              <div id="cp-admin-projects" style="display:grid; gap:10px;"></div>
+            </div>
+
+            <div class="admin-card glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:1rem; font-weight:700;">Milestones &amp; Approval Requests</h3>
+                <button type="button" class="btn btn-secondary" onclick="addAdminClientMilestone()" style="padding:4px 10px; font-size:0.78rem;">+ Add Milestone</button>
+              </div>
+              <div id="cp-admin-milestones" style="display:grid; gap:10px;"></div>
+            </div>
+
+            <div class="admin-card glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:1rem; font-weight:700;">Invoices</h3>
+                <button type="button" class="btn btn-secondary" onclick="addAdminClientInvoice()" style="padding:4px 10px; font-size:0.78rem;">+ Add Invoice</button>
+              </div>
+              <div id="cp-admin-invoices" style="display:grid; gap:10px;"></div>
+            </div>
+
+            <div class="admin-card glass-card">
+              <h3 style="font-size:1rem; font-weight:700; margin-bottom:10px;">Support Tickets &amp; Messages</h3>
+              <div id="cp-admin-tickets" style="display:grid; gap:10px; margin-bottom:12px;"></div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="cp-admin-reply-msg" class="form-control" placeholder="Send team message to client thread...">
+                <button type="button" class="btn btn-secondary" onclick="sendAdminClientMessage()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: CMS PAGES, BLOG, FAQS & TESTIMONIALS -->
+        <div id="tab-cms-content" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Website Pages, Blog, FAQs &amp; Testimonials CMS</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Draft/publish articles (synced to /resources.html), manage custom pages, FAQs, and approved testimonials. Hackathon promotions are blocked.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="/resources.html" target="_blank" class="btn btn-secondary">Open Resources Page &rarr;</a>
+              <button class="btn btn-secondary" onclick="addAdminCmsArticle()">+ New Article</button>
+              <button class="btn btn-secondary" onclick="addAdminCmsFaq()">+ New FAQ</button>
+              <button class="btn btn-primary" onclick="saveAdminCmsContent()">Publish CMS Content</button>
+            </div>
+          </div>
+          <div id="admin-cms-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div class="admin-card glass-card" style="margin-bottom:20px;">
+            <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">Blog &amp; Resource Articles</h3>
+            <div id="admin-cms-articles-list" style="display:grid; gap:10px;"></div>
+          </div>
+          <div class="admin-card glass-card">
+            <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">FAQs &amp; Approved Testimonials</h3>
+            <div id="admin-cms-faqs-list" style="display:grid; gap:10px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB: FINANCE & INVOICE MANAGEMENT -->
+        <div id="tab-finance" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Finance &amp; Invoice Management</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Create invoices with line items, automatic tax calculation, verified payment references, and CSV export.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="addAdminFinanceInvoice()">+ Create Invoice</button>
+              <button class="btn btn-secondary" onclick="exportAdminFinanceCSV()">Export Invoices CSV</button>
+              <button class="btn btn-primary" onclick="saveAdminFinanceInvoices()">Save Invoices</button>
+            </div>
+          </div>
+          <div id="admin-finance-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div class="admin-card glass-card">
+            <div id="admin-finance-list" style="display:grid; gap:12px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB: MEDIA LIBRARY -->
+        <div id="tab-media" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Centralized Media Library</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Upload validated JPG, PNG, WEBP, or PDF files (max 2 MB). Executables and scripts are blocked.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="file" id="admin-media-upload" accept=".jpg,.jpeg,.png,.webp,.pdf" class="form-control" style="max-width:240px;">
+              <button class="btn btn-primary" onclick="uploadAdminMediaFile()">Upload File</button>
+            </div>
+          </div>
+          <div id="admin-media-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div id="admin-media-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;"></div>
+        </div>
+
+        <!-- TAB: REAL-DATA ANALYTICS -->
+        <div id="tab-analytics" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Operational Analytics (Real Data Only)</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Computed directly from actual Supabase leads, projects, career applications, and CMS records.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadAdminRealAnalytics()">Refresh Metrics</button>
+          </div>
+          <div id="admin-analytics-grid" class="admin-stats-grid"></div>
+        </div>
+
+        <!-- TAB: RBAC & ROLES -->
+        <div id="tab-rbac" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Role-Based Access Control (RBAC)</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">7 enterprise roles enforced server-side in /api/admin-gateway. Configure role permissions and team assignments.</p>
+            </div>
+            <button class="btn btn-primary" onclick="saveAdminRbacToSupabase()">Save RBAC Policy</button>
+          </div>
+          <div id="admin-rbac-status" style="font-size:0.85rem; margin-bottom:14px; font-weight:600;"></div>
+          <div class="admin-card glass-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Role</th><th>View</th><th>Create</th><th>Edit</th><th>Delete</th><th>Publish</th><th>Approve</th><th>Export</th><th>Users</th><th>Settings</th></tr>
+                </thead>
+                <tbody id="admin-rbac-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: AUDIT LOGS -->
+        <div id="tab-audit-logs" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Immutable Admin Audit Logs</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Append-only record of sensitive admin actions. Ordinary administrators cannot edit or delete audit history.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadAdminAuditLogs()">Refresh Logs</button>
+          </div>
+          <div class="admin-card glass-card">
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Summary</th></tr></thead>
+                <tbody id="admin-audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: AI ASSISTANT CONTROL PANEL & CONVERSATIONS -->
+        <div id="tab-ai-assistant" class="tab-panel" style="display: none;">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Elite AI Assistant &amp; Smart Lead Conversion</h2>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Configure AI provider, safety instructions, suggested questions, retention policy, and inspect real-data AI analytics &amp; conversations.</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadAdminAiPanel()">Refresh AI Data</button>
+          </div>
+
+          <div class="admin-stats-grid" style="margin-bottom:20px;">
+            <div class="admin-stat-card glass-card"><div class="stat-label">Total Conversations</div><div class="stat-value" id="ai-stat-total">0</div></div>
+            <div class="admin-stat-card glass-card"><div class="stat-label">AI Leads Captured</div><div class="stat-value" id="ai-stat-leads">0</div></div>
+            <div class="admin-stat-card glass-card"><div class="stat-label">Human Handovers</div><div class="stat-value" id="ai-stat-handovers">0</div></div>
+            <div class="admin-stat-card glass-card"><div class="stat-label">Unanswered Topics</div><div class="stat-value" id="ai-stat-unanswered">0</div></div>
+          </div>
+
+          <div class="admin-card glass-card" style="margin-bottom:20px;">
+            <h3 style="margin-bottom:14px;">AI Provider &amp; Safety Configuration</h3>
+            <form id="admin-ai-config-form" onsubmit="saveAdminAiConfig(event)" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
+              <div>
+                <label class="form-label">Assistant Status</label>
+                <select id="ai-cfg-enabled" class="form-control">
+                  <option value="true">Enabled (Live on Website)</option>
+                  <option value="false">Disabled (Paused)</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">AI Provider</label>
+                <select id="ai-cfg-provider" class="form-control">
+                  <option value="gemini">Google Gemini (Server Env GEMINI_API_KEY)</option>
+                  <option value="openai">OpenAI (Server Env OPENAI_API_KEY)</option>
+                  <option value="fallback">Grounded Knowledge Base Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Model</label>
+                <input type="text" id="ai-cfg-model" class="form-control" value="gemini-2.0-flash" placeholder="gemini-2.0-flash">
+              </div>
+              <div>
+                <label class="form-label">Server API Credential Status (Never Shown After Save)</label>
+                <input type="password" id="ai-cfg-apikey-hint" class="form-control" placeholder="Configured via Vercel Env (optional update)">
+                <small id="ai-cfg-key-badge" style="color:var(--text-muted); display:block; margin-top:4px;">Managed securely on server.</small>
+              </div>
+              <div>
+                <label class="form-label">Max Context Messages</label>
+                <input type="number" id="ai-cfg-max-ctx" class="form-control" value="12" min="2" max="24">
+              </div>
+              <div>
+                <label class="form-label">Data Retention (Days)</label>
+                <input type="number" id="ai-cfg-retention" class="form-control" value="30" min="1" max="365">
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="form-label">System Instructions (Strict Guardrails)</label>
+                <textarea id="ai-cfg-instructions" class="form-control" rows="2" placeholder="Additional verified instructions for Elite AI Assistant..."></textarea>
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="form-label">Fallback Message (When Provider Unavailable)</label>
+                <input type="text" id="ai-cfg-fallback" class="form-control" value="Our live AI model is currently unavailable, so I am answering from Elite Web Kingdom's verified knowledge base.">
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="form-label">Suggested Questions (One per line)</label>
+                <textarea id="ai-cfg-suggestions" class="form-control" rows="3"></textarea>
+              </div>
+              <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:12px;">
+                <button type="submit" class="btn btn-primary">Save AI Configuration</button>
+                <span id="ai-cfg-save-status" style="font-size:0.84rem; color:var(--cyan-primary);"></span>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-card glass-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+              <h3>AI Conversations &amp; Unresolved Questions</h3>
+              <input type="text" id="ai-conv-search" class="form-control" placeholder="Search conversations by text or session..." oninput="renderAdminAiConversations()" style="max-width:300px;">
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead><tr><th>Updated</th><th>Session</th><th>Lang</th><th>Intent / Outcome</th><th>Last Visitor Message</th><th>AI Response</th></tr></thead>
+                <tbody id="admin-ai-conv-tbody"></tbody>
               </table>
             </div>
           </div>
@@ -1756,7 +2224,7 @@
   <!-- CERTIFICATE PREVIEW MODAL -->
   <div id="admin-cert-preview-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
     <div class="admin-card glass-card" style="max-width: 960px; width: 100%; padding: 24px; margin: auto; border: 1px solid rgba(140, 109, 70, 0.5);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
         <h3 style="font-size: 1.25rem; font-weight: 700; color: #fbbf24;">Official Digital Certificate Preview</h3>
         <button onclick="closeCertPreviewModal()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.4rem;">&times;</button>
       </div>
@@ -1765,7 +2233,7 @@
         <!-- Dynamic Preview Content -->
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; flex-wrap: wrap;">
+      <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px; flex-wrap: wrap;">
         <button class="btn btn-secondary" onclick="closeCertPreviewModal()">Close</button>
         <button class="btn btn-primary" onclick="downloadAdminCertPDF()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; border: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -1789,7 +2257,7 @@
   <!-- PUBLISH STORE ITEM MODAL -->
   <div id="publish-store-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
     <div class="admin-card glass-card" style="max-width: 650px; width: 100%; padding: 28px; margin: auto;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
         <h3 id="publish-modal-title" style="font-size: 1.3rem; font-weight: 700; color: var(--text-bright);">Publish Work Showcase & Free Download Item</h3>
         <button onclick="closePublishStoreModal()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.4rem;">&times;</button>
       </div>
@@ -1930,7 +2398,7 @@
   <!-- COMPILER CODE INSPECTION MODAL -->
   <div id="compiler-code-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 10000; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);">
     <div class="admin-card glass-card" style="width: 90%; max-width: 720px; max-height: 85vh; display: flex; flex-direction: column; padding: 24px; border: 1px solid rgba(129, 140, 248, 0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.8);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
         <div>
           <h3 style="font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 8px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
@@ -1944,7 +2412,7 @@
       <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center;">
         <span id="code-modal-lang-badge" class="compiler-lang-badge python">Python</span>
         <span id="code-modal-status-badge" class="status-pill-success">SUCCESS</span>
-        <span id="code-modal-time-badge" style="font-size: 0.75rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 3px 8px; border-radius: 6px; font-family: var(--font-mono);">0ms</span>
+        <span id="code-modal-time-badge" style="font-size: 0.75rem; color: var(--text-muted); background: var(--border-color); padding: 3px 8px; border-radius: 6px; font-family: var(--font-mono);">0ms</span>
         <span id="code-modal-contact-badge" style="display: none; font-size: 0.75rem; color: #10b981; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); padding: 3px 10px; border-radius: 6px; font-weight: 600;"></span>
       </div>
 
@@ -1967,7 +2435,7 @@
   <!-- SUPABASE SQL SETUP MODAL -->
   <div id="compiler-sql-modal" class="modal-overlay" style="display: none; align-items: center; justify-content: center; z-index: 10000; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);">
     <div class="admin-card glass-card" style="width: 90%; max-width: 760px; max-height: 85vh; display: flex; flex-direction: column; padding: 24px; border: 1px solid rgba(0, 242, 254, 0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.8);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
         <div>
           <h3 style="font-size: 1.15rem; color: #fff;">⚡ Supabase SQL Setup for Realtime Telemetry</h3>
           <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Run this SQL in your Supabase SQL Editor once to enable permanent storage and realtime streams</p>
@@ -2009,8 +2477,8 @@
       <div class="export-hub-body">
         <!-- Dataset Selector -->
         <div class="form-group">
-          <label style="font-weight: 600; color: #cbd5e1; font-size: 0.82rem; margin-bottom: 6px; display: block;">Select Target Dataset:</label>
-          <select id="hub-dataset-select" class="form-control" onchange="updateMasterExportPreview()" style="background: #0f172a; color: #fff; font-size: 0.88rem;">
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.82rem; margin-bottom: 6px; display: block;">Select Target Dataset:</label>
+          <select id="hub-dataset-select" class="form-control" onchange="updateMasterExportPreview()" style="background: var(--bg-surface); color: var(--text-main); font-size: 0.88rem;">
             <option value="compiler">⚡ Compiler Executions &amp; Telemetry (Code, Runtime, IP, Status)</option>
             <option value="visitors">🌐 Website Visitors &amp; Traffic (Pageviews, Devices, Referrers)</option>
             <option value="profiles">👤 Developer Profiles (Names, Mobile Numbers, Emails)</option>
@@ -2021,7 +2489,7 @@
 
         <!-- Date Range Presets -->
         <div>
-          <label style="font-weight: 600; color: #cbd5e1; font-size: 0.82rem; margin-bottom: 8px; display: block;">Quick Presets:</label>
+          <label style="font-weight: 600; color: var(--text-muted); font-size: 0.82rem; margin-bottom: 8px; display: block;">Quick Presets:</label>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary" onclick="setMasterPreset('today')" style="padding: 5px 12px; font-size: 0.78rem;">Today</button>
             <button type="button" class="btn btn-secondary" onclick="setMasterPreset('yesterday')" style="padding: 5px 12px; font-size: 0.78rem;">Yesterday</button>
@@ -2035,17 +2503,17 @@
         <!-- Custom Start & End Date -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
           <div class="form-group">
-            <label for="hub-date-from" style="font-weight: 600; color: #cbd5e1; font-size: 0.82rem; margin-bottom: 6px; display: block;">Start Date (From):</label>
+            <label for="hub-date-from" style="font-weight: 600; color: var(--text-muted); font-size: 0.82rem; margin-bottom: 6px; display: block;">Start Date (From):</label>
             <input type="date" id="hub-date-from" class="form-control date-input-field" onchange="updateMasterExportPreview()" style="width: 100%;">
           </div>
           <div class="form-group">
-            <label for="hub-date-to" style="font-weight: 600; color: #cbd5e1; font-size: 0.82rem; margin-bottom: 6px; display: block;">End Date (To):</label>
+            <label for="hub-date-to" style="font-weight: 600; color: var(--text-muted); font-size: 0.82rem; margin-bottom: 6px; display: block;">End Date (To):</label>
             <input type="date" id="hub-date-to" class="form-control date-input-field" onchange="updateMasterExportPreview()" style="width: 100%;">
           </div>
         </div>
 
         <!-- Real-Time Matched Records Preview -->
-        <div style="padding: 12px 16px; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; display: flex; align-items: center; justify-content: space-between;">
+        <div style="padding: 12px 16px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 10px; display: flex; align-items: center; justify-content: space-between;">
           <span style="font-size: 0.82rem; color: #94a3b8;">Records in Selected Range:</span>
           <span id="hub-match-count" style="font-size: 1rem; font-weight: 700; color: var(--cyan-primary); font-family: var(--font-mono);">Calculating...</span>
         </div>
@@ -2062,6 +2530,86 @@
       </div>
     </div>
   </div>
+
+  <!-- REUSABLE SERVICE EDITOR MODAL -->
+  <div id="admin-service-modal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
+    <div class="admin-modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 id="svc-modal-title" style="font-size:1.15rem; font-weight:800;">Add / Edit Service</h3>
+        <button type="button" onclick="closeAdminServiceModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+      </div>
+      <form id="admin-service-form" onsubmit="submitAdminServiceModal(event)" style="display:grid; gap:12px;">
+        <input type="hidden" id="svc-edit-idx" value="-1">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label class="form-label">Service Title *</label>
+            <input type="text" id="svc-id" class="form-control" required placeholder="e.g. Custom Software Development">
+          </div>
+          <div>
+            <label class="form-label">Category *</label>
+            <input type="text" id="svc-cat" class="form-control" required placeholder="e.g. Engineering, Web, Mobile, AI">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label class="form-label">URL Slug *</label>
+            <input type="text" id="svc-slug" class="form-control" required placeholder="/custom-service">
+          </div>
+          <div>
+            <label class="form-label">Image URL (or upload below)</label>
+            <input type="text" id="svc-img-url" class="form-control" placeholder="https://... or /logo.jpeg">
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Upload Service Image (JPG/PNG/WEBP, max 2 MB)</label>
+          <input type="file" id="svc-img-file" class="form-control" accept="image/jpeg,image/png,image/webp" onchange="handleServiceImageUpload(this)">
+          <img id="svc-img-preview" src="" alt="Service image preview" style="display:none; width:100%; aspect-ratio:16/10; max-height:180px; object-fit:contain; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:8px; margin-top:8px;">
+        </div>
+        <div>
+          <label class="form-label">Service Description *</label>
+          <textarea id="svc-desc" class="form-control" rows="3" required placeholder="Clear service overview..."></textarea>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label class="form-label">SEO Meta Title</label>
+            <input type="text" id="svc-seo-title" class="form-control" placeholder="Service | Elite Web Kingdom">
+          </div>
+          <div>
+            <label class="form-label">SEO Meta Description</label>
+            <input type="text" id="svc-seo-desc" class="form-control" placeholder="Concise search snippet...">
+          </div>
+        </div>
+        <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:600;">
+            <input type="checkbox" id="svc-available" checked> Published (Visible on Website)
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:600;">
+            <input type="checkbox" id="svc-show-price" checked> Show Pricing / Quote CTA
+          </label>
+        </div>
+        <div id="svc-modal-error" style="color:#dc2626; font-size:0.82rem; font-weight:600;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+          <button type="button" class="btn btn-secondary" onclick="closeAdminServiceModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Publish Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- REUSABLE CONFIRMATION DIALOG MODAL -->
+  <div id="admin-confirm-modal" class="admin-modal-backdrop" role="alertdialog" aria-modal="true">
+    <div class="admin-modal-box" style="max-width:440px;">
+      <h3 id="admin-confirm-title" style="font-size:1.1rem; font-weight:800; margin-bottom:8px;">Confirm Action</h3>
+      <p id="admin-confirm-msg" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:18px; line-height:1.5;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-secondary" id="admin-confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="admin-confirm-ok" style="background:#dc2626 !important;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS CONTAINER -->
+  <div id="admin-toast-container" aria-live="polite"></div>
 
   <script src="/admin/admin.js?v=4.0"></script>
 </body>

@@ -6,6 +6,8 @@
     }
   },
   "rewrites": [
+    { "source": "/services/:slug", "destination": "/service-detail.html" },
+    { "source": "/services/:slug/", "destination": "/service-detail.html" },
     { "source": "/verify", "destination": "/verify-certificate.html" },
     { "source": "/verify/", "destination": "/verify-certificate.html" },
     { "source": "/compilercollegeadmin", "destination": "/compiler/index.html" },

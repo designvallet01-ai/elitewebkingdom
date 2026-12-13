@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Careers &amp; Internship Portal | Elite Web Kingdom</title>
+  <meta name="description" content="Build your future and create what's next. Explore engineering careers, internship programs, and track your application at Elite Web Kingdom.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.elitewebkingdom.in/careers">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.elitewebkingdom.in/careers">
+  <meta property="og:title" content="Careers & Internship Portal | Elite Web Kingdom">
+  <meta property="og:description" content="Join a technology-driven environment where ideas become products and innovation becomes impact.">
+  <meta property="og:image" content="https://www.elitewebkingdom.in/logo.jpeg">
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20.0">
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="about.html" class="nav-link">About</a></li>
+          <li><a href="services.html" class="nav-link">Services</a></li>
+          <li><a href="products.html" class="nav-link">Products</a></li>
+          <li><a href="portfolio.html" class="nav-link">Portfolio</a></li>
+          <li><a href="careers.html" class="nav-link active">Careers</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a href="#apply" class="btn btn-primary">Apply Now &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 108px; padding-bottom: 72px;">
+    <!-- 1. Hero -->
+    <section class="container" style="max-width: 1100px; margin-bottom: 48px;">
+      <nav aria-label="Breadcrumb" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+        <a href="index.html" style="color: var(--primary-blue); text-decoration:none;">Home</a> &rsaquo;
+        <span>Careers</span>
+      </nav>
+      <span class="section-subtitle">CAREERS &amp; INTERNSHIP PORTAL</span>
+      <h1 style="font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 800; color: var(--text-dark); line-height: 1.15; margin: 10px 0 16px; max-width: 820px;">
+        Build Your Future.<br><span class="gradient-text">Create What's Next.</span>
+      </h1>
+      <p style="font-size: 1.08rem; color: var(--text-muted); max-width: 760px; line-height: 1.7; margin-bottom: 24px;">
+        Join a technology-driven environment where ideas become products and innovation becomes impact.
+      </p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="#opportunities" class="btn btn-primary">View Opportunities &rarr;</a>
+        <a href="#apply" class="btn btn-secondary">Submit Application</a>
+        <a href="#tracker" class="btn btn-secondary">Track Application Status</a>
+      </div>
+    </section>
+
+    <!-- Culture & Why Work With Us -->
+    <section class="container" style="max-width: 1100px; margin-bottom: 52px;">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:18px;">
+        <div class="glass-card" style="padding:22px;"><strong style="color:var(--primary-blue);">Engineering-First Culture</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:6px;">Work directly on production web apps, cloud APIs, and proprietary software like Elite IDE.</p></div>
+        <div class="glass-card" style="padding:22px;"><strong style="color:var(--primary-blue);">Skill-Based Evaluation</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:6px;">We review real GitHub code, problem solving, and architecture clarity — not buzzwords.</p></div>
+        <div class="glass-card" style="padding:22px;"><strong style="color:var(--primary-blue);">Direct Mentorship</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:6px;">Collaborate closely with engineering leadership across design, development, and deployment.</p></div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. Admin-Approved Job Opportunities & Internships -->
+    <section class="container" id="opportunities" style="max-width: 1100px; margin-bottom: 56px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
+        <div>
+          <span class="section-subtitle">OPEN ROLES &amp; INTERNSHIPS</span>
+          <h2 class="section-title" style="text-align:left; margin-top:6px;">Current Approved Opportunities</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="search" id="career-search" class="form-control" placeholder="Search role or skill..." style="min-width:200px;">
+          <select id="career-type-filter" class="form-control" style="width:auto;">
+            <option value="all">All Types</option>
+            <option value="job">Full-Time / Part-Time Jobs</option>
+            <option value="internship">Internship Programs</option>
+          </select>
+        </div>
+      </div>
+      <div id="career-listings-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:18px;"></div>
+    </section>
+
+    <!-- 4. Professional Application Form -->
+    <section class="container" id="apply" style="max-width: 880px; margin-bottom: 56px;">
+      <div class="glass-card" style="padding: 32px;">
+        <span class="section-subtitle">RECRUITMENT APPLICATION</span>
+        <h2 style="font-size: 1.55rem; font-weight: 800; color: var(--text-dark); margin: 8px 0 8px;">Apply to Elite Web Kingdom</h2>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 22px;">Complete all required fields. You will receive a unique Reference ID to track your application stage.</p>
+
+        <form id="career-apply-form" style="display:grid; gap:16px;">
+          <input type="text" id="app-hp" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div><label for="app-name" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Full Name *</label><input type="text" id="app-name" class="form-control" required placeholder="Your full name"></div>
+            <div><label for="app-email" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Email Address *</label><input type="email" id="app-email" class="form-control" required placeholder="you@example.com"></div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div><label for="app-phone" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Phone Number *</label><input type="tel" id="app-phone" class="form-control" required placeholder="+91 98765 43210"></div>
+            <div><label for="app-location" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Location *</label><input type="text" id="app-location" class="form-control" required placeholder="City, State"></div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div>
+              <label for="app-position" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Position Applied For *</label>
+              <select id="app-position" class="form-control" required>
+                <option value="General Talent Pool — Engineering & Design">General Talent Pool — Engineering &amp; Design</option>
+                <option value="General Talent Pool — Internship Program">General Talent Pool — Internship Program</option>
+              </select>
+            </div>
+            <div><label for="app-education" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Education *</label><input type="text" id="app-education" class="form-control" required placeholder="e.g. B.Tech CSE / MCA"></div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div><label for="app-skills" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Technical Skills *</label><input type="text" id="app-skills" class="form-control" required placeholder="e.g. React, Node.js, Python, SQL"></div>
+            <div><label for="app-experience" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Experience *</label><input type="text" id="app-experience" class="form-control" required placeholder="e.g. Fresher / 1 Year"></div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div><label for="app-linkedin" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">LinkedIn Profile</label><input type="url" id="app-linkedin" class="form-control" placeholder="https://linkedin.com/in/username"></div>
+            <div><label for="app-portfolio" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">GitHub / Portfolio URL</label><input type="url" id="app-portfolio" class="form-control" placeholder="https://github.com/username"></div>
+          </div>
+          <div>
+            <label for="app-resume" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Resume Upload (PDF, DOC, DOCX — Max 2 MB)</label>
+            <input type="file" id="app-resume" class="form-control" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          </div>
+          <div>
+            <label for="app-cover" style="display:block; font-size:0.82rem; font-weight:600; margin-bottom:4px;">Cover Letter / Strongest Projects *</label>
+            <textarea id="app-cover" class="form-control" rows="4" required minlength="20" placeholder="Share your strongest projects, role interest, and availability..."></textarea>
+          </div>
+          <label style="display:flex; align-items:flex-start; gap:10px; font-size:0.82rem; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="app-consent" required style="margin-top:3px;">
+            <span>I consent to Elite Web Kingdom processing my application data and resume for recruitment evaluation in accordance with the <a href="privacy-policy.html" style="color:var(--primary-blue);">Privacy Policy</a>.</span>
+          </label>
+          <button type="submit" id="app-submit-btn" class="btn btn-primary" style="justify-self:start;">Submit Application &rarr;</button>
+          <div id="app-status" style="font-size:0.9rem; font-weight:600;"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. Application Status Tracker -->
+    <section class="container" id="tracker" style="max-width: 880px;">
+      <div class="glass-card" style="padding: 28px;">
+        <span class="section-subtitle">CANDIDATE PORTAL</span>
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-dark); margin: 8px 0 8px;">Track Your Application Status</h2>
+        <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 18px;">Enter both your Reference ID and Email to securely verify and view your current application stage.</p>
+        <form id="career-track-form" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; align-items:end;">
+          <div><label for="trk-ref" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Reference ID *</label><input type="text" id="trk-ref" class="form-control" required placeholder="EWK-CAR-XXXXXX"></div>
+          <div><label for="trk-email" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Registered Email *</label><input type="email" id="trk-email" class="form-control" required placeholder="you@example.com"></div>
+          <button type="submit" id="trk-btn" class="btn btn-primary">Verify &amp; Check Status</button>
+        </form>
+        <div id="trk-result" style="margin-top: 16px; font-size: 0.9rem;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-light); padding: 26px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+    <div class="container">&copy; 2026 Elite Web Kingdom. | <a href="index.html" style="color:var(--primary-blue);">Home</a> &bull; <a href="privacy-policy.html" style="color:var(--primary-blue);">Privacy</a> &bull; <a href="terms.html" style="color:var(--primary-blue);">Terms</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const sb = window.supabase.createClient(
+      'https://jgvgqgbhzadxvcolgvly.supabase.co',
+      'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+    );
+
+    let approvedListings = [];
+
+    function renderApprovedListings() {
+      const q = (document.getElementById('career-search').value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('career-type-filter').value;
+      const grid = document.getElementById('career-listings-grid');
+      const visible = approvedListings.filter(item => {
+        if (!item.published) return false;
+        if (typeFilter !== 'all' && item.listingType !== typeFilter) return false;
+        if (q && !(item.title.toLowerCase().includes(q) || (item.skills || '').toLowerCase().includes(q) || (item.department || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (!visible.length) {
+        grid.innerHTML = `
+          <div class="glass-card" style="padding:24px; grid-column:1/-1;">
+            <strong style="display:block; color:var(--text-dark); margin-bottom:6px;">No formal published vacancies match right now</strong>
+            <p style="font-size:0.88rem; color:var(--text-muted);">We do not advertise fictional openings. You can still submit your profile to our <strong>General Talent Pool</strong> in the application form below.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = visible.map(item => `
+        <article class="glass-card" style="padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="font-size:0.7rem; font-weight:800; color:var(--primary-blue); text-transform:uppercase;">${item.department} &bull; ${item.listingType === 'internship' ? 'INTERNSHIP' : item.employmentType}</span>
+              <span style="font-size:0.68rem; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">${item.workArrangement}</span>
+            </div>
+            <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-dark); margin-bottom:8px;">${item.title}</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55; margin-bottom:10px;">${item.description}</p>
+            <div style="font-size:0.8rem; color:var(--text-muted);"><strong>Skills:</strong> ${item.skills || 'Specified in description'}</div>
+            ${item.duration ? `<div style="font-size:0.8rem; color:var(--text-muted);"><strong>Duration:</strong> ${item.duration}</div>` : ''}
+            ${item.deadline ? `<div style="font-size:0.8rem; color:var(--text-muted);"><strong>Deadline:</strong> ${item.deadline}</div>` : ''}
+          </div>
+          <button type="button" onclick="selectRoleForApplication('${item.title.replace(/'/g, "\\'")}')" class="btn btn-primary" style="padding:8px 14px; font-size:0.82rem; align-self:flex-start;">Apply for Role &rarr;</button>
+        </article>
+      `).join('');
+    }
+
+    window.selectRoleForApplication = function(title) {
+      const sel = document.getElementById('app-position');
+      if (!Array.from(sel.options).some(o => o.value === title)) {
+        const opt = document.createElement('option');
+        opt.value = title;
+        opt.textContent = title;
+        sel.prepend(opt);
+      }
+      sel.value = title;
+      document.getElementById('apply')?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    async function loadApprovedListings() {
+      try {
+        const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CAREERS_LISTINGS').order('id', { ascending: false }).limit(1);
+        if (data && data[0]?.error_message) {
+          const parsed = JSON.parse(data[0].error_message);
+          if (Array.isArray(parsed)) {
+            approvedListings = parsed;
+            const sel = document.getElementById('app-position');
+            parsed.filter(x => x.published).forEach(x => {
+              if (!Array.from(sel.options).some(o => o.value === x.title)) {
+                const opt = document.createElement('option');
+                opt.value = x.title;
+                opt.textContent = x.title;
+                sel.prepend(opt);
+              }
+            });
+          }
+        }
+      } catch {}
+      renderApprovedListings();
+    }
+
+    document.getElementById('career-search').addEventListener('input', renderApprovedListings);
+    document.getElementById('career-type-filter').addEventListener('change', renderApprovedListings);
+    loadApprovedListings();
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Could not read resume file.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('career-apply-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (document.getElementById('app-hp').value) return;
+      const btn = document.getElementById('app-submit-btn');
+      const statusEl = document.getElementById('app-status');
+      statusEl.textContent = '';
+
+      let resumeObj = null;
+      const fileInput = document.getElementById('app-resume');
+      if (fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        if (!/\.(pdf|doc|docx)$/i.test(f.name)) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = 'Invalid file type. Only PDF, DOC, or DOCX resumes are permitted.';
+          return;
+        }
+        if (f.size > 2 * 1024 * 1024) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = 'Resume file must be 2 MB or smaller.';
+          return;
+        }
+        const dataUrl = await readFileAsDataUrl(f);
+        resumeObj = { name: f.name, mime: f.type || 'application/octet-stream', dataUrl };
+      }
+
+      const payload = {
+        fullName: document.getElementById('app-name').value.trim(),
+        email: document.getElementById('app-email').value.trim(),
+        phone: document.getElementById('app-phone').value.trim(),
+        location: document.getElementById('app-location').value.trim(),
+        position: document.getElementById('app-position').value,
+        education: document.getElementById('app-education').value.trim(),
+        skills: document.getElementById('app-skills').value.trim(),
+        experience: document.getElementById('app-experience').value.trim(),
+        linkedin: document.getElementById('app-linkedin').value.trim(),
+        portfolio: document.getElementById('app-portfolio').value.trim(),
+        coverLetter: document.getElementById('app-cover').value.trim(),
+        consent: document.getElementById('app-consent').checked,
+        resume: resumeObj
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        const res = await fetch('/api/careers-apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status >= 400 && res.status < 500) {
+            throw new Error(data.error || 'Validation failed.');
+          }
+          throw new Error('FALLBACK');
+        }
+        statusEl.style.color = '#059669';
+        statusEl.innerHTML = `Application received! Your Reference ID is <strong>${data.referenceId}</strong>. Save this ID to track your status below.`;
+        e.target.reset();
+      } catch (err) {
+        if (err.message !== 'FALLBACK') {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = err.message;
+        } else {
+          // Static hosting fallback: persist directly via Supabase SDK
+          try {
+            const ref = 'EWK-CAR-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            const record = { ...payload, referenceId: ref, status: 'Application Received', privateNotes: '', interviewAt: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+            const { error } = await sb.from('compiler_telemetry').insert([{
+              session_id: 'ELITE_CAREER_APP_' + ref,
+              user_id: ref,
+              user_name: payload.fullName,
+              language: 'json',
+              status: 'Application Received',
+              line_count: 1,
+              error_message: JSON.stringify(record)
+            }]);
+            if (error) throw error;
+            await sb.from('leads').insert([{ name: payload.fullName, email: payload.email, phone: payload.phone, category: 'Career Application', message: `Ref: ${ref} | Position: ${payload.position}`, status: 'New' }]);
+            statusEl.style.color = '#059669';
+            statusEl.innerHTML = `Application received! Your Reference ID is <strong>${ref}</strong>. Save this ID to track your status below.`;
+            e.target.reset();
+          } catch {
+            statusEl.style.color = '#dc2626';
+            statusEl.textContent = 'Could not submit application right now. Please try again.';
+          }
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Application →';
+      }
+    });
+
+    document.getElementById('career-track-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ref = document.getElementById('trk-ref').value.trim().toUpperCase();
+      const email = document.getElementById('trk-email').value.trim().toLowerCase();
+      const resEl = document.getElementById('trk-result');
+      resEl.innerHTML = 'Checking...';
+      try {
+        const res = await fetch('/api/careers-track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ referenceId: ref, email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.referenceId) {
+          resEl.innerHTML = `<div class="glass-card" style="padding:14px; border-left:3px solid var(--primary-blue);"><strong>${data.referenceId}</strong> &bull; ${data.position}<br>Current Stage: <strong>${data.status}</strong>${data.interviewAt ? `<br>Scheduled Interview: <strong>${data.interviewAt}</strong>` : ''}</div>`;
+          return;
+        }
+        if (res.status === 404) {
+          resEl.innerHTML = `<span style="color:#dc2626;">No matching application found for those credentials.</span>`;
+          return;
+        }
+        throw new Error('FALLBACK');
+      } catch {
+        try {
+          const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CAREER_APP_' + ref).order('id', { ascending: false }).limit(1);
+          if (!data || !data.length) {
+            resEl.innerHTML = `<span style="color:#dc2626;">No matching application found for those credentials.</span>`;
+            return;
+          }
+          const app = JSON.parse(data[0].error_message);
+          if ((app.email || '').toLowerCase() !== email) {
+            resEl.innerHTML = `<span style="color:#dc2626;">No matching application found for those credentials.</span>`;
+            return;
+          }
+          resEl.innerHTML = `<div class="glass-card" style="padding:14px; border-left:3px solid var(--primary-blue);"><strong>${app.referenceId}</strong> &bull; ${app.position}<br>Current Stage: <strong>${app.status || 'Application Received'}</strong>${app.interviewAt ? `<br>Scheduled Interview: <strong>${app.interviewAt}</strong>` : ''}</div>`;
+        } catch {
+          resEl.innerHTML = `<span style="color:#dc2626;">Could not verify application status.</span>`;
+        }
+      }
+    });
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>

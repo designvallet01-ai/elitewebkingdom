@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resources &amp; Engineering Blog | Elite Web Kingdom</title>
+  <meta name="description" content="Published engineering articles, architecture insights, and technical resources from Elite Web Kingdom.">
+  <link rel="canonical" href="https://www.elitewebkingdom.in/resources">
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="stylesheet" href="style.css?v=20.0">
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM</span>
+      </a>
+      <nav><ul class="nav-menu"><li><a href="index.html" class="nav-link">Home</a></li><li><a href="services.html" class="nav-link">Services</a></li><li><a href="products.html" class="nav-link">Products</a></li><li><a href="resources.html" class="nav-link active">Resources</a></li></ul></nav>
+    </div>
+  </header>
+  <main class="container" style="max-width:960px; padding-top:110px; padding-bottom:72px;">
+    <span class="section-subtitle">ENGINEERING RESOURCES</span>
+    <h1 style="font-size:2.4rem; font-weight:800; margin:10px 0 14px;">Articles &amp; Technical Insights</h1>
+    <p style="color:var(--text-muted); margin-bottom:28px;">Published articles authored by the Elite Web Kingdom engineering team.</p>
+    <div id="resources-grid" style="display:grid; gap:18px;"></div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (async function() {
+      const box = document.getElementById('resources-grid');
+      try {
+        const sb = window.supabase.createClient('https://jgvgqgbhzadxvcolgvly.supabase.co', 'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv');
+        const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CMS_BLOG').order('id', { ascending: false }).limit(1);
+        const articles = (data && data[0]?.error_message ? JSON.parse(data[0].error_message) : []).filter(a => a.published === true);
+        box.innerHTML = articles.length
+          ? articles.map(a => `<article class="glass-card" style="padding:24px;"><span style="font-size:0.74rem; font-weight:800; color:var(--primary-blue);">${a.category}</span><h2 style="font-size:1.3rem; font-weight:800; margin:6px 0 10px;">${a.title}</h2><p style="color:var(--text-muted); line-height:1.7;">${a.content}</p></article>`).join('')
+          : '<div class="glass-card" style="padding:24px; color:var(--text-muted);">No articles published yet.</div>';
+      } catch {
+        box.innerHTML = '<div class="glass-card" style="padding:24px; color:var(--text-muted);">No articles published yet.</div>';
+      }
+    })();
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>

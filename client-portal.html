@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Client Portal | Elite Web Kingdom</title>
+  <meta name="description" content="Secure client portal for Elite Web Kingdom clients to track projects, milestones, approvals, documents, invoices, and support tickets.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://www.elitewebkingdom.in/client-portal">
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20.0">
+  <style>
+    .cp-layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 72px); margin-top: 72px; }
+    .cp-sidebar { background: #0f172a; color: #e2e8f0; padding: 22px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .cp-nav-btn { background: transparent; border: none; color: #cbd5e1; text-align: left; padding: 10px 12px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .cp-nav-btn:hover, .cp-nav-btn.active { background: rgba(37, 99, 235, 0.22); color: #ffffff; }
+    .cp-main { padding: 28px; background: var(--surface-bg); min-width: 0; }
+    .cp-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 860px) {
+      .cp-layout { grid-template-columns: 1fr; }
+      .cp-sidebar { flex-direction: row; overflow-x: auto; padding: 10px; gap: 6px; }
+      .cp-nav-btn { white-space: nowrap; font-size: 0.8rem; padding: 8px 12px; }
+      .cp-main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM <span style="font-size:0.72rem; color:var(--primary-blue); font-weight:700;">CLIENT PORTAL</span></span>
+      </a>
+      <div id="cp-header-actions" style="display:flex; align-items:center; gap:10px;">
+        <a href="index.html" class="btn btn-secondary" style="padding:7px 14px; font-size:0.82rem;">Website</a>
+        <button type="button" id="cp-logout-btn" class="btn btn-primary" style="display:none; padding:7px 14px; font-size:0.82rem;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH GATE -->
+  <main id="cp-auth-view" class="container" style="max-width: 460px; padding-top: 120px; padding-bottom: 72px;">
+    <div class="glass-card" style="padding: 30px;">
+      <span class="section-subtitle">SECURE CLIENT ACCESS</span>
+      <h1 id="auth-title" style="font-size: 1.6rem; font-weight: 800; margin: 8px 0 6px;">Client Portal Sign In</h1>
+      <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 20px;">Access your projects, milestones, documents, invoices, and support tickets.</p>
+
+      <div style="display:flex; gap:8px; margin-bottom:18px;">
+        <button type="button" id="tab-auth-login" class="btn btn-primary" style="flex:1; padding:8px; font-size:0.82rem;">Sign In</button>
+        <button type="button" id="tab-auth-signup" class="btn btn-secondary" style="flex:1; padding:8px; font-size:0.82rem;">Register</button>
+      </div>
+
+      <form id="cp-auth-form" style="display:grid; gap:14px;">
+        <div id="auth-name-wrap" style="display:none;">
+          <label for="auth-name" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Full Name / Company</label>
+          <input type="text" id="auth-name" class="form-control" placeholder="Your name">
+        </div>
+        <div>
+          <label for="auth-email" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Email Address *</label>
+          <input type="email" id="auth-email" class="form-control" required placeholder="client@company.com">
+        </div>
+        <div>
+          <label for="auth-password" style="display:block; font-size:0.8rem; font-weight:600; margin-bottom:4px;">Password *</label>
+          <input type="password" id="auth-password" class="form-control" required minlength="6" placeholder="••••••••">
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary">Sign In &rarr;</button>
+        <button type="button" id="auth-reset-btn" style="background:none; border:none; color:var(--primary-blue); font-size:0.82rem; font-weight:600; cursor:pointer; text-align:left;">Forgot password? Send reset link</button>
+        <div id="auth-status" style="font-size:0.85rem; font-weight:600;"></div>
+      </form>
+    </div>
+  </main>
+
+  <!-- AUTHENTICATED CLIENT PORTAL -->
+  <div id="cp-app-view" class="cp-layout" style="display:none;">
+    <aside class="cp-sidebar" aria-label="Client Portal Navigation">
+      <button type="button" class="cp-nav-btn active" data-cp-tab="overview">Overview</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="projects">Projects</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="milestones">Milestones &amp; Approvals</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="documents">Documents</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="messages">Messages</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="invoices">Invoices</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="support">Support Tickets</button>
+      <button type="button" class="cp-nav-btn" data-cp-tab="notifications">Notifications <span id="cp-notif-badge" style="background:#2563eb; color:#fff; font-size:0.7rem; padding:2px 7px; border-radius:999px;">0</span></button>
+    </aside>
+
+    <main class="cp-main">
+      <!-- Overview -->
+      <section id="cp-sec-overview" class="cp-sec">
+        <h1 id="cp-welcome" style="font-size:1.6rem; font-weight:800; margin-bottom:6px;">Welcome</h1>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:20px;">Real-time summary of your authorized Elite Web Kingdom projects and deliverables.</p>
+        <div class="cp-kpi-grid" id="cp-kpis"></div>
+        <div class="glass-card" style="padding:22px;">
+          <h2 style="font-size:1.08rem; font-weight:800; margin-bottom:12px;">Recent Activity &amp; Updates</h2>
+          <div id="cp-recent-activity" style="display:grid; gap:10px; font-size:0.86rem; color:var(--text-muted);"></div>
+        </div>
+      </section>
+
+      <!-- Projects -->
+      <section id="cp-sec-projects" class="cp-sec" style="display:none;">
+        <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Your Projects</h2>
+        <div id="cp-projects-list" style="display:grid; gap:16px;"></div>
+      </section>
+
+      <!-- Milestones -->
+      <section id="cp-sec-milestones" class="cp-sec" style="display:none;">
+        <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Milestones &amp; Client Approvals</h2>
+        <div id="cp-milestones-list" style="display:grid; gap:14px; margin-bottom:26px;"></div>
+        <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:10px;">Approval History</h3>
+        <div id="cp-approvals-list" style="display:grid; gap:8px;"></div>
+      </section>
+
+      <!-- Documents -->
+      <section id="cp-sec-documents" class="cp-sec" style="display:none;">
+        <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Document Centre</h2>
+        <div id="cp-documents-list" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px;"></div>
+      </section>
+
+      <!-- Messages -->
+      <section id="cp-sec-messages" class="cp-sec" style="display:none;">
+        <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Project Discussion</h2>
+        <div class="glass-card" style="padding:20px; margin-bottom:16px;">
+          <div id="cp-messages-thread" style="display:grid; gap:10px; max-height:360px; overflow-y:auto; margin-bottom:16px;"></div>
+          <form id="cp-msg-form" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <select id="cp-msg-project" class="form-control" style="width:auto; min-width:170px;"></select>
+            <input type="text" id="cp-msg-input" class="form-control" required placeholder="Write a message to your project team..." style="flex:1; min-width:200px;">
+            <button type="submit" class="btn btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Invoices -->
+      <section id="cp-sec-invoices" class="cp-sec" style="display:none;">
+        <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Invoices &amp; Billing</h2>
+        <div id="cp-invoices-list" style="display:grid; gap:14px;"></div>
+      </section>
+
+      <!-- Support -->
+      <section id="cp-sec-support" class="cp-sec" style="display:none;">
+        <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:16px;">Support Tickets</h2>
+        <div class="glass-card" style="padding:22px; margin-bottom:20px;">
+          <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">Open New Support Ticket</h3>
+          <form id="cp-ticket-form" style="display:grid; gap:12px;">
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
+              <input type="text" id="cp-tkt-subject" class="form-control" required placeholder="Subject">
+              <select id="cp-tkt-priority" class="form-control"><option>Low</option><option selected>Normal</option><option>High</option><option>Urgent</option></select>
+            </div>
+            <textarea id="cp-tkt-desc" class="form-control" rows="3" required placeholder="Describe your issue or request..."></textarea>
+            <button type="submit" class="btn btn-primary" style="justify-self:start;">Submit Ticket</button>
+          </form>
+        </div>
+        <div id="cp-tickets-list" style="display:grid; gap:12px;"></div>
+      </section>
+
+      <!-- Notifications -->
+      <section id="cp-sec-notifications" class="cp-sec" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 style="font-size:1.4rem; font-weight:800;">Notification Centre</h2>
+          <button type="button" onclick="cpAction({action:'mark_notifications_read'})" class="btn btn-secondary" style="padding:6px 12px; font-size:0.8rem;">Mark All Read</button>
+        </div>
+        <div id="cp-notifications-list" style="display:grid; gap:10px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const sb = window.supabase.createClient(
+      'https://jgvgqgbhzadxvcolgvly.supabase.co',
+      'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+    );
+
+    let authMode = 'login';
+    let currentSession = null;
+    let currentWs = null;
+
+    document.getElementById('tab-auth-login').addEventListener('click', () => {
+      authMode = 'login';
+      document.getElementById('auth-title').textContent = 'Client Portal Sign In';
+      document.getElementById('auth-name-wrap').style.display = 'none';
+      document.getElementById('auth-submit-btn').textContent = 'Sign In →';
+    });
+    document.getElementById('tab-auth-signup').addEventListener('click', () => {
+      authMode = 'signup';
+      document.getElementById('auth-title').textContent = 'Create Client Account';
+      document.getElementById('auth-name-wrap').style.display = 'block';
+      document.getElementById('auth-submit-btn').textContent = 'Register Account →';
+    });
+
+    document.getElementById('cp-auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const fullName = document.getElementById('auth-name').value.trim();
+      const statusEl = document.getElementById('auth-status');
+      statusEl.textContent = '';
+
+      try {
+        if (authMode === 'signup') {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName || email.split('@')[0], role: 'client' } }
+          });
+          if (error) throw error;
+          statusEl.style.color = '#059669';
+          statusEl.textContent = data.session ? 'Account created! Loading portal...' : 'Verification email sent. Please verify your email before signing in.';
+          if (data.session) onSignedIn(data.session);
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          onSignedIn(data.session);
+        }
+      } catch (err) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = err.message || 'Authentication failed.';
+      }
+    });
+
+    document.getElementById('auth-reset-btn').addEventListener('click', async () => {
+      const email = document.getElementById('auth-email').value.trim();
+      const statusEl = document.getElementById('auth-status');
+      if (!email) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Enter your email address first to reset your password.';
+        return;
+      }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+      statusEl.style.color = error ? '#dc2626' : '#059669';
+      statusEl.textContent = error ? error.message : 'Password reset link sent to your email.';
+    });
+
+    document.getElementById('cp-logout-btn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      currentSession = null;
+      currentWs = null;
+      document.getElementById('cp-app-view').style.display = 'none';
+      document.getElementById('cp-logout-btn').style.display = 'none';
+      document.getElementById('cp-auth-view').style.display = 'block';
+    });
+
+    document.querySelectorAll('.cp-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cp-nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.cpTab;
+        document.querySelectorAll('.cp-sec').forEach(s => s.style.display = 'none');
+        document.getElementById('cp-sec-' + target).style.display = 'block';
+      });
+    });
+
+    async function loadWorkspaceData() {
+      if (!currentSession) return;
+      try {
+        const res = await fetch('/api/client-portal', {
+          headers: { Authorization: `Bearer ${currentSession.access_token}` }
+        });
+        if (res.ok) {
+          currentWs = await res.json();
+          renderWorkspace();
+          return;
+        }
+      } catch {}
+      // Static fallback: strictly query ONLY authenticated user's own session key
+      const key = 'ELITE_CLIENT_WS_' + currentSession.user.email.toLowerCase();
+      const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', key).order('id', { ascending: false }).limit(1);
+      if (data && data[0]?.error_message) {
+        currentWs = JSON.parse(data[0].error_message);
+      } else {
+        currentWs = {
+          clientEmail: currentSession.user.email,
+          clientId: currentSession.user.id,
+          clientName: currentSession.user.user_metadata?.full_name || currentSession.user.email.split('@')[0],
+          projects: [], milestones: [], approvals: [], documents: [], messages: [], invoices: [], tickets: [], notifications: [], auditLogs: []
+        };
+      }
+      renderWorkspace();
+    }
+
+    window.cpAction = async function(payload) {
+      if (!currentSession) return;
+      try {
+        const res = await fetch('/api/client-portal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentSession.access_token}` },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          currentWs = await res.json();
+          renderWorkspace();
+          return;
+        }
+      } catch {}
+      // Static fallback mutation scoped strictly to currentSession.user.email
+      const nowIso = new Date().toISOString();
+      if (payload.action === 'milestone_decision') {
+        const ms = (currentWs.milestones || []).find(m => m.id === payload.milestoneId);
+        if (ms) {
+          ms.status = payload.decision === 'Approved' ? 'Completed' : 'Revision Requested';
+          currentWs.approvals.unshift({ milestoneId: ms.id, milestoneTitle: ms.title, decision: payload.decision, note: payload.note || '', decidedAt: nowIso });
+        }
+      } else if (payload.action === 'send_message') {
+        currentWs.messages.push({ id: 'msg_' + Date.now(), projectId: payload.projectId, senderRole: 'client', senderName: currentWs.clientName, body: payload.body, read: true, createdAt: nowIso });
+      } else if (payload.action === 'create_ticket') {
+        currentWs.tickets.unshift({ id: 'TKT-' + Math.random().toString(36).substring(2, 7).toUpperCase(), subject: payload.subject, description: payload.description, priority: payload.priority, status: 'Open', adminReply: '', createdAt: nowIso });
+      } else if (payload.action === 'mark_notifications_read') {
+        (currentWs.notifications || []).forEach(n => n.read = true);
+      }
+      await sb.from('compiler_telemetry').insert([{
+        session_id: 'ELITE_CLIENT_WS_' + currentSession.user.email.toLowerCase(),
+        user_id: currentSession.user.id,
+        user_name: currentWs.clientName,
+        language: 'json',
+        status: 'ACTIVE',
+        line_count: (currentWs.projects || []).length,
+        error_message: JSON.stringify(currentWs)
+      }]);
+      renderWorkspace();
+    };
+
+    function renderWorkspace() {
+      const ws = currentWs;
+      if (!ws) return;
+      document.getElementById('cp-welcome').textContent = `Welcome, ${ws.clientName}`;
+      const projects = ws.projects || [];
+      const milestones = ws.milestones || [];
+      const invoices = ws.invoices || [];
+      const tickets = ws.tickets || [];
+      const notifs = ws.notifications || [];
+      const unreadNotifs = notifs.filter(n => !n.read).length;
+      document.getElementById('cp-notif-badge').textContent = unreadNotifs;
+
+      const activeCount = projects.filter(p => p.status !== 'Completed').length;
+      const doneCount = projects.filter(p => p.status === 'Completed').length;
+      const pendingApprovals = milestones.filter(m => m.requiresApproval && m.status !== 'Completed').length;
+      const openInvoices = invoices.filter(i => i.paymentStatus !== 'Paid').length;
+
+      document.getElementById('cp-kpis').innerHTML = [
+        ['Active Projects', activeCount],
+        ['Completed Projects', doneCount],
+        ['Pending Approvals', pendingApprovals],
+        ['Outstanding Invoices', openInvoices],
+        ['Support Tickets', tickets.length]
+      ].map(([lbl, val]) => `<div class="glass-card" style="padding:16px;"><span style="font-size:0.76rem; color:var(--text-muted);">${lbl}</span><div style="font-size:1.5rem; font-weight:800; color:var(--primary-blue);">${val}</div></div>`).join('');
+
+      document.getElementById('cp-recent-activity').innerHTML = (ws.auditLogs || []).slice(0, 6).map(l => `<div>&bull; <strong>${l.action}</strong> — ${l.details} <span style="font-size:0.74rem;">(${(l.at || '').slice(0, 10)})</span></div>`).join('') || '<div>No activity recorded yet. Projects assigned by our team will appear here automatically.</div>';
+
+      document.getElementById('cp-projects-list').innerHTML = projects.length ? projects.map(p => `
+        <div class="glass-card" style="padding:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong style="font-size:1.1rem;">${p.title} <span style="font-size:0.76rem; color:var(--text-muted);">(${p.id})</span></strong>
+            <span style="font-size:0.74rem; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(37,99,235,0.12); color:#1D4ED8;">${p.status}</span>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin:8px 0;">${p.description || ''}</p>
+          <div style="font-size:0.8rem; color:var(--text-muted);">Category: ${p.category} &bull; Start: ${p.startDate || '-'} &bull; Target: ${p.expectedDelivery || '-'} &bull; Team: ${p.assignedTeam || 'Engineering'}</div>
+          <div style="margin-top:10px; background:#e2e8f0; border-radius:999px; height:8px; overflow:hidden;"><div style="width:${Number(p.progress) || 0}%; height:100%; background:#2563eb;"></div></div>
+          <div style="font-size:0.75rem; font-weight:700; margin-top:4px; color:var(--primary-blue);">${Number(p.progress) || 0}% Complete</div>
+        </div>
+      `).join('') : '<div class="glass-card" style="padding:22px; color:var(--text-muted);">No projects assigned to your account yet.</div>';
+
+      document.getElementById('cp-milestones-list').innerHTML = milestones.length ? milestones.map(m => `
+        <div class="glass-card" style="padding:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <strong>${m.title}</strong> <span style="font-size:0.76rem; color:var(--primary-blue); font-weight:700;">[${m.status}]</span>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${m.description || ''} &bull; Target: ${m.targetDate || '-'}</p>
+          </div>
+          ${m.requiresApproval && m.status !== 'Completed' ? `
+            <div style="display:flex; gap:8px;">
+              <button type="button" onclick="cpAction({action:'milestone_decision', milestoneId:'${m.id}', decision:'Approved'})" class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;">Approve</button>
+              <button type="button" onclick="cpAction({action:'milestone_decision', milestoneId:'${m.id}', decision:'Revision Requested'})" class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;">Request Revision</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div class="glass-card" style="padding:20px; color:var(--text-muted);">No milestones scheduled yet.</div>';
+
+      document.getElementById('cp-approvals-list').innerHTML = (ws.approvals || []).map(a => `<div class="glass-card" style="padding:12px 16px; font-size:0.84rem;"><strong>${a.milestoneTitle}</strong> — ${a.decision} (${(a.decidedAt || '').slice(0, 10)})</div>`).join('') || '<div style="font-size:0.84rem; color:var(--text-muted);">No approvals recorded yet.</div>';
+
+      document.getElementById('cp-documents-list').innerHTML = (ws.documents || []).length ? ws.documents.map(d => `
+        <div class="glass-card" style="padding:18px;">
+          <span style="font-size:0.7rem; font-weight:800; color:var(--primary-blue);">${d.category}</span>
+          <strong style="display:block; margin:6px 0;">${d.title}</strong>
+          <a href="${d.fileDataUrl}" download="${d.fileName || 'document'}" class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;">Download</a>
+        </div>
+      `).join('') : '<div class="glass-card" style="padding:20px; color:var(--text-muted);">No documents uploaded to your workspace yet.</div>';
+
+      const msgSel = document.getElementById('cp-msg-project');
+      msgSel.innerHTML = (projects.length ? projects : [{ id: 'GENERAL', title: 'General' }]).map(p => `<option value="${p.id}">${p.title}</option>`).join('');
+      document.getElementById('cp-messages-thread').innerHTML = (ws.messages || []).map(m => `
+        <div style="padding:10px 12px; border-radius:10px; background:${m.senderRole === 'client' ? '#eff6ff' : '#f1f5f9'};">
+          <strong style="font-size:0.8rem;">${m.senderName}</strong> <span style="font-size:0.72rem; color:var(--text-muted);">${(m.createdAt || '').slice(0, 16).replace('T', ' ')}</span>
+          <p style="font-size:0.88rem; margin-top:4px;">${m.body}</p>
+        </div>
+      `).join('') || '<div style="color:var(--text-muted); font-size:0.86rem;">No messages yet.</div>';
+
+      document.getElementById('cp-invoices-list').innerHTML = invoices.length ? invoices.map(i => `
+        <div class="glass-card" style="padding:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong>Invoice #${i.invoiceNumber}</strong> &bull; <span style="color:${i.paymentStatus === 'Paid' ? '#059669' : '#d97706'}; font-weight:700;">${i.paymentStatus}</span>
+            <div style="font-size:0.84rem; color:var(--text-muted);">Date: ${i.invoiceDate} &bull; Due: ${i.dueDate} &bull; Total: ₹${i.totalAmount} (Tax: ₹${i.taxAmount || 0})</div>
+          </div>
+          <button type="button" onclick="downloadInvoiceSummary('${i.invoiceNumber}','${i.totalAmount}','${i.paymentStatus}')" class="btn btn-secondary" style="padding:6px 12px; font-size:0.78rem;">Download Summary</button>
+        </div>
+      `).join('') : '<div class="glass-card" style="padding:20px; color:var(--text-muted);">No invoices issued yet.</div>';
+
+      document.getElementById('cp-tickets-list').innerHTML = tickets.map(t => `
+        <div class="glass-card" style="padding:16px;">
+          <strong>${t.id}: ${t.subject}</strong> <span style="font-size:0.74rem; font-weight:700; color:var(--primary-blue);">[${t.status} • ${t.priority}]</span>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">${t.description}</p>
+          ${t.adminReply ? `<div style="margin-top:8px; padding:8px 12px; background:#eff6ff; border-radius:8px; font-size:0.82rem;"><strong>Team Reply:</strong> ${t.adminReply}</div>` : ''}
+        </div>
+      `).join('') || '<div style="font-size:0.84rem; color:var(--text-muted);">No support tickets created.</div>';
+
+      document.getElementById('cp-notifications-list').innerHTML = notifs.map(n => `
+        <div class="glass-card" style="padding:14px; border-left:3px solid ${n.read ? '#cbd5e1' : '#2563eb'};">
+          <strong>${n.title}</strong>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">${n.body}</p>
+        </div>
+      `).join('') || '<div style="font-size:0.84rem; color:var(--text-muted);">No notifications yet.</div>';
+    }
+
+    window.downloadInvoiceSummary = function(num, amt, st) {
+      const txt = `ELITE WEB KINGDOM INVOICE SUMMARY\nInvoice: ${num}\nTotal Amount: INR ${amt}\nStatus: ${st}\n`;
+      const blob = new Blob([txt], { type: 'text/plain' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u; a.download = `Invoice_${num}.txt`; a.click();
+      URL.revokeObjectURL(u);
+    };
+
+    document.getElementById('cp-msg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = document.getElementById('cp-msg-input').value.trim();
+      const projectId = document.getElementById('cp-msg-project').value;
+      if (!body) return;
+      document.getElementById('cp-msg-input').value = '';
+      await cpAction({ action: 'send_message', projectId, body });
+    });
+
+    document.getElementById('cp-ticket-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('cp-tkt-subject').value.trim();
+      const priority = document.getElementById('cp-tkt-priority').value;
+      const description = document.getElementById('cp-tkt-desc').value.trim();
+      await cpAction({ action: 'create_ticket', subject, priority, description });
+      e.target.reset();
+    });
+
+    function onSignedIn(session) {
+      currentSession = session;
+      document.getElementById('cp-auth-view').style.display = 'none';
+      document.getElementById('cp-app-view').style.display = 'grid';
+      document.getElementById('cp-logout-btn').style.display = 'inline-flex';
+      loadWorkspaceData();
+    }
+
+    sb.auth.getSession().then(({ data }) => {
+      if (data?.session) onSignedIn(data.session);
+    });
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>

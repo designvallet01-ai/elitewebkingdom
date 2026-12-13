@@ -355,11 +355,44 @@ window.switchTab = function(tabId) {
       window.loadCertificates();
     }
   }
-  if (tabId === 'hackathon' || tabId === 'overview') {
-    if (typeof window.loadHackathonRegistrations === 'function') {
-      window.loadHackathonRegistrations();
+  if (tabId === 'services') {
+    if (typeof window.loadAdminServicesCatalog === 'function') {
+      window.loadAdminServicesCatalog();
     }
   }
+  if (tabId === 'products') {
+    if (typeof window.loadAdminProductsCatalog === 'function') {
+      window.loadAdminProductsCatalog();
+    }
+  }
+  if (tabId === 'portfolio-cms') {
+    if (typeof window.loadAdminPortfolioCatalog === 'function') {
+      window.loadAdminPortfolioCatalog();
+    }
+  }
+  if (tabId === 'company-identity') {
+    if (typeof window.loadAdminCompanyIdentity === 'function') {
+      window.loadAdminCompanyIdentity();
+    }
+  }
+  if (tabId === 'careers') {
+    if (typeof window.loadAdminCareersDashboard === 'function') {
+      window.loadAdminCareersDashboard();
+    }
+  }
+  if (tabId === 'client-portal') {
+    const emailInp = document.getElementById('cp-admin-email');
+    if (emailInp && emailInp.value.trim()) window.loadAdminClientWorkspace();
+  }
+  if (tabId === 'cms-content' && typeof window.loadAdminCmsContent === 'function') window.loadAdminCmsContent();
+  if (tabId === 'finance' && typeof window.loadAdminFinanceInvoices === 'function') window.loadAdminFinanceInvoices();
+  if (tabId === 'media' && typeof window.loadAdminMediaLibrary === 'function') window.loadAdminMediaLibrary();
+  if (tabId === 'analytics' && typeof window.loadAdminRealAnalytics === 'function') window.loadAdminRealAnalytics();
+  if (tabId === 'rbac' && typeof window.loadAdminRbacMatrix === 'function') window.loadAdminRbacMatrix();
+  if (tabId === 'audit-logs' && typeof window.loadAdminAuditLogs === 'function') window.loadAdminAuditLogs();
+  if (tabId === 'ai-assistant' && typeof window.loadAdminAiPanel === 'function') window.loadAdminAiPanel();
+  const bc = document.getElementById('admin-breadcrumb');
+  if (bc) bc.innerHTML = `Admin &rsaquo; ${escapeHtml(tabId.replace(/-/g, ' ').toUpperCase())}`;
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
@@ -427,9 +460,6 @@ function initDashboard() {
   loadTeamDataFromSupabase();
   if (typeof window.loadCertificates === 'function') {
     window.loadCertificates();
-  }
-  if (typeof window.loadHackathonRegistrations === 'function') {
-    window.loadHackathonRegistrations();
   }
 }
 
@@ -712,6 +742,15 @@ function flashVisitorCard() {
   }
 }
 
+function isProductionPublicVisit(v) {
+  if (!v) return false;
+  const u = String(v.url || '').toLowerCase();
+  const h = String(v.hostname || '').toLowerCase();
+  if (u.startsWith('/admin') || u.includes('/admin/')) return false;
+  if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(h)) return false;
+  return true;
+}
+
 async function loadRealVisitorCount() {
   const totalVisitorsVal = document.getElementById('total-visitors-val');
   if (!totalVisitorsVal) return;
@@ -721,12 +760,14 @@ async function loadRealVisitorCount() {
 
   if (supabaseClient) {
     try {
-      const { count, error } = await supabaseClient
+      const { data, error } = await supabaseClient
         .from('pageviews')
-        .select('*', { count: 'exact', head: true });
+        .select('url,hostname')
+        .order('created_at', { ascending: false })
+        .limit(2000);
 
-      if (!error && count !== null) {
-        realCount = count;
+      if (!error && Array.isArray(data)) {
+        realCount = data.filter(isProductionPublicVisit).length;
         loadedFromSupabase = true;
         updateVisitorLiveIndicator(true);
       } else if (error && error.code === 'PGRST205') {
@@ -886,7 +927,7 @@ async function loadVisitorLogs(isManualRefresh = false) {
     }
   } catch (e) {}
 
-  window.allVisitorLogs = list.map(parseVisitorInfo);
+  window.allVisitorLogs = list.filter(isProductionPublicVisit).map(parseVisitorInfo);
 
   // Update counters
   const totalCount = window.allVisitorLogs.length;
@@ -1363,6 +1404,18 @@ function setupRealtimeVisitorTracker() {
   setInterval(loadRealVisitorCount, 15000);
 }
 
+function isActualBusinessProposal(item) {
+  if (!item) return false;
+  if (item.category === 'Compiler Developer Profile' || item.company === 'Elite IDE Developer') return false;
+  const cat = String(item.category || '');
+  const name = String(item.name || '');
+  // Exclude code-sharing / compiler snippet records without deleting them from DB
+  if (/code\s*share|compiler|snippet|shared\s*code/i.test(cat)) return false;
+  if (/\.(c|cpp|cc|h|hpp|py|java|js|jsx|ts|tsx|html|css|go|rs)$/i.test(name.trim())) return false;
+  if (/\.(c|cpp|cc|h|hpp|py|java|js|jsx|ts|tsx|html|css|go|rs)$/i.test(cat.trim())) return false;
+  return true;
+}
+
 async function loadLeads() {
   let leads = [];
   let loadedFromSupabase = false;
@@ -1379,7 +1432,7 @@ async function loadLeads() {
       
       if (data) {
         leads = data
-          .filter(item => item.category !== 'Compiler Developer Profile' && item.company !== 'Elite IDE Developer')
+          .filter(isActualBusinessProposal)
           .map(item => ({
             id: item.id,
             name: item.name,
@@ -1400,9 +1453,9 @@ async function loadLeads() {
     }
   }
 
-  // 2. Sync & Merge with LocalStorage (clean compiler telemetry profiles)
+  // 2. Sync & Merge with LocalStorage (clean compiler/code-share records)
   let localLeads = (JSON.parse(localStorage.getItem('ewk_leads')) || [])
-    .filter(l => l && l.category !== 'Compiler Developer Profile' && l.company !== 'Elite IDE Developer');
+    .filter(isActualBusinessProposal);
 
   if (loadedFromSupabase) {
     // If local storage has proposals not yet in Supabase, preserve and merge them
@@ -1463,17 +1516,18 @@ async function loadLeads() {
     activeProjectsValEl.textContent = activeProjectsCount;
   }
   
-  // Calculate estimated pipeline valuation (Rupees) (exclude denied projects)
+  // Calculate estimated pipeline valuation (Rupees) from real budget tiers only
   let totalPipeline = 0;
   leads.forEach(l => {
-    if (l.status === 'denied') return; // Skip denied projects
-    
-    if (l.budget.includes('2,50,000')) totalPipeline += 250000;
-    else if (l.budget.includes('1,00,000')) totalPipeline += 150000;
-    else if (l.budget.includes('50,000')) totalPipeline += 75000;
-    else if (l.budget.includes('25,000')) totalPipeline += 37500;
-    else if (l.budget.includes('10,000')) totalPipeline += 17500;
-    else totalPipeline += 15000;
+    if (l.status === 'denied') return;
+    const b = String(l.budget || '');
+    if (b.includes('5,00,000')) totalPipeline += 500000;
+    else if (b.includes('2,50,000')) totalPipeline += 250000;
+    else if (b.includes('1,50,000')) totalPipeline += 150000;
+    else if (b.includes('1,00,000')) totalPipeline += 100000;
+    else if (b.includes('50,000')) totalPipeline += 50000;
+    else if (b.includes('25,000')) totalPipeline += 25000;
+    else if (b.includes('10,000')) totalPipeline += 10000;
   });
   
   const pipelineValEl = document.getElementById('pipeline-value');
@@ -1485,16 +1539,20 @@ async function loadLeads() {
   const overviewTbody = document.getElementById('overview-leads-tbody');
   if (overviewTbody) {
     overviewTbody.innerHTML = '';
-    leads.slice(0, 3).forEach(l => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${l.name}</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">${l.email}</span></td>
-        <td>${l.category}</td>
-        <td><span class="badge" style="background: rgba(255,255,255,0.03); color: #fff;">${l.budget.split(' ')[0]}</span></td>
-        <td><span class="status-badge ${l.status}">${l.status.toUpperCase()}</span></td>
-      `;
-      overviewTbody.appendChild(tr);
-    });
+    if (!leads.length) {
+      overviewTbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">No client proposals or project enquiries yet.</td></tr>';
+    } else {
+      leads.slice(0, 5).forEach(l => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(l.name)}</strong><br><span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(l.email)}</span></td>
+          <td>${escapeHtml(l.category)}</td>
+          <td><span class="badge">${escapeHtml(String(l.budget || 'Scoping').split(' ')[0])}</span></td>
+          <td><span class="status-badge ${escapeHtml(l.status)}">${escapeHtml(String(l.status || 'new').toUpperCase())}</span></td>
+        `;
+        overviewTbody.appendChild(tr);
+      });
+    }
   }
 
   // Populate Proposals Table via Filter Engine
@@ -1868,27 +1926,57 @@ window.clearAllLeads = async function() {
 };
 
 // --- SETTINGS STATE CONTROLLERS ---
-window.saveSettings = function() {
-  const maintMode = document.getElementById('maint-mode-switch').checked;
-  const emailNotify = document.getElementById('email-notify-switch').checked;
-  const dbBackup = document.getElementById('backup-switch').checked;
+window.saveSettings = async function() {
+  const orgName = (document.getElementById('set-org-name')?.value || 'Elite Web Kingdom').trim();
+  const supportEmail = (document.getElementById('set-support-email')?.value || '').trim();
+  const retentionDays = Number(document.getElementById('set-retention-days')?.value || 90);
+  const maintMode = Boolean(document.getElementById('maint-mode-switch')?.checked);
+  const emailNotify = Boolean(document.getElementById('email-notify-switch')?.checked);
+  const dbBackup = Boolean(document.getElementById('backup-switch')?.checked);
+  const fbEl = document.getElementById('settings-save-feedback');
 
-  const settings = {
-    maintMode,
-    emailNotify,
-    dbBackup
-  };
-  
+  if (!orgName || (supportEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(supportEmail))) {
+    if (fbEl) { fbEl.style.color = '#dc2626'; fbEl.textContent = 'Please provide a valid organization name and support email.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast('Invalid settings input.', 'error');
+    return;
+  }
+
+  const settings = { orgName, supportEmail, retentionDays, maintMode, emailNotify, dbBackup, updatedAt: new Date().toISOString() };
   localStorage.setItem('ewk_admin_settings', JSON.stringify(settings));
-  alert('Settings saved successfully!');
+
+  if (supabaseClient && dbBackup) {
+    try {
+      await supabaseClient.from('compiler_telemetry').insert([{
+        session_id: 'ELITE_SYSTEM_SETTINGS',
+        user_id: 'ADMIN',
+        user_name: 'Elite Admin',
+        language: 'json',
+        status: 'SAVED',
+        line_count: 1,
+        error_message: JSON.stringify(settings)
+      }]);
+    } catch {}
+  }
+
+  if (typeof window.recordAdminAuditLog === 'function') {
+    await window.recordAdminAuditLog('edit', 'settings', 'system', 'Updated system preferences');
+  }
+  if (fbEl) { fbEl.style.color = '#059669'; fbEl.textContent = 'System settings saved successfully.'; }
+  if (typeof window.showAdminToast === 'function') window.showAdminToast('System settings saved.', 'success');
 };
 
 function loadSettingsState() {
-  const settings = JSON.parse(localStorage.getItem('ewk_admin_settings'));
+  let settings = null;
+  try { settings = JSON.parse(localStorage.getItem('ewk_admin_settings') || 'null'); } catch {}
   if (settings) {
-    document.getElementById('maint-mode-switch').checked = settings.maintMode;
-    document.getElementById('email-notify-switch').checked = settings.emailNotify;
-    document.getElementById('backup-switch').checked = settings.dbBackup;
+    const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+    const setC = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.checked = Boolean(v); };
+    setV('set-org-name', settings.orgName);
+    setV('set-support-email', settings.supportEmail);
+    setV('set-retention-days', settings.retentionDays);
+    setC('maint-mode-switch', settings.maintMode);
+    setC('email-notify-switch', settings.emailNotify);
+    setC('backup-switch', settings.dbBackup);
   }
 }
 
@@ -3252,6 +3340,17 @@ async function syncActiveCompilerSessions() {
   }
 }
 
+function isActualCompilerExecution(r) {
+  if (!r) return false;
+  const sid = String(r.session_id || '');
+  const st = String(r.status || '').toUpperCase();
+  const lang = String(r.language || '').toLowerCase();
+  if (sid.startsWith('ELITE_') || r.user_id === 'ADMIN') return false;
+  if (st === 'AUDIT' || st === 'PUBLISHED' || st === 'SAVED' || st === 'LEAD' || st === 'HANDOVER') return false;
+  if (lang === 'json' || lang === 'audit' || !lang) return false;
+  return true;
+}
+
 // 3. Load All Compiler Activity & Runs
 async function loadCompilerActivity(isManualRefresh = false) {
   let runsList = [];
@@ -3266,7 +3365,7 @@ async function loadCompilerActivity(isManualRefresh = false) {
         .limit(1000);
 
       if (!error && Array.isArray(data)) {
-        runsList = data;
+        runsList = data.filter(isActualCompilerExecution);
         loadedFromDb = true;
       }
     } catch (err) {
@@ -3276,7 +3375,7 @@ async function loadCompilerActivity(isManualRefresh = false) {
 
   // Merge with local storage cache (for instant offline & local run preview)
   try {
-    const localLogs = JSON.parse(localStorage.getItem('ewk_compiler_recent_runs') || '[]');
+    const localLogs = JSON.parse(localStorage.getItem('ewk_compiler_recent_runs') || '[]').filter(isActualCompilerExecution);
     if (localLogs.length > 0) {
       if (loadedFromDb) {
         const existingTimes = new Set(runsList.map(x => x.created_at));
@@ -3504,28 +3603,28 @@ function renderOverviewCompilerRuns(items) {
   items.forEach((r, idx) => {
     const timeStr = formatRunTime(r.created_at);
     const lang = (r.language || 'python').toLowerCase();
-    const isSuccess = r.status === 'SUCCESS';
-    const statusHtml = isSuccess
+    const st = String(r.status || 'SUCCESS').toUpperCase();
+    const statusHtml = st === 'SUCCESS'
       ? `<span class="status-pill-success">✓ SUCCESS</span>`
-      : `<span class="status-pill-error">✕ ERROR</span>`;
+      : `<span class="status-pill-error">✕ ${escapeHtml(st)}</span>`;
     const snippet = r.code_snippet ? r.code_snippet.replace(/\n/g, ' ') : '';
     const safeSnippet = escapeHtml(snippet.substring(0, 45)) + (snippet.length > 45 ? '...' : '');
     const userName = r.user_name || 'Anonymous Dev';
 
     html += `
       <tr>
-        <td style="font-family: var(--font-mono); font-size: 0.78rem; color: #cbd5e1; white-space: nowrap;">
+        <td style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); white-space: nowrap;">
           ${timeStr}
         </td>
         <td>
-          <div style="font-weight: 600; color: #f8fafc; font-size: 0.85rem;">${escapeHtml(userName)}</div>
-          <div style="font-size: 0.7rem; color: var(--text-muted);">${escapeHtml(r.college_name || 'Web IDE')}</div>
+          <div style="font-weight: 600; color: var(--text-main); font-size: 0.85rem;">${escapeHtml(userName)}</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(r.college_name || 'Web IDE')}</div>
         </td>
         <td>
           <span class="compiler-lang-badge ${getLangClass(lang)}">${escapeHtml(lang.toUpperCase())}</span>
         </td>
         <td>${statusHtml}</td>
-        <td style="font-family: var(--font-mono); font-size: 0.78rem; color: #a5b4fc;">
+        <td style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--cyan-primary); font-weight: 600;">
           ${r.execution_time_ms ? `${r.execution_time_ms}ms` : '<10ms'}
         </td>
         <td>
@@ -3593,7 +3692,7 @@ window.fetchCompilerRunsCloudRange = async function() {
     if (Array.isArray(data)) {
       const existingIds = new Set(window.allCompilerRuns.map(r => r.id || r.created_at));
       let added = 0;
-      data.forEach(item => {
+      data.filter(isActualCompilerExecution).forEach(item => {
         const key = item.id || item.created_at;
         if (!existingIds.has(key)) {
           window.allCompilerRuns.push(item);
@@ -6028,285 +6127,1354 @@ if (typeof window !== 'undefined') {
 }
 
 // ==========================================================================
-// HACKATHON 2026 REGISTRATIONS & UPI PAYMENT MANAGEMENT ENGINE
+// SERVICES ECOSYSTEM CATALOG MANAGEMENT (PHASE 03)
 // ==========================================================================
-window.allHackathonRegistrations = [];
+window.adminServicesCatalog = [
+  { id: 'Custom Software Development', slug: '/software-development', cat: 'Engineering', desc: 'Tailored internal tools, workflow engines, and desktop/cloud applications.', available: true, showPrice: true },
+  { id: 'Website Development', slug: '/web-development', cat: 'Web', desc: 'High-speed, SEO-engineered corporate websites and web applications.', available: true, showPrice: true },
+  { id: 'Mobile Application Development', slug: '/mobile-app-development', cat: 'Mobile', desc: 'Android, iOS, and cross-platform mobile apps with cloud sync.', available: true, showPrice: true },
+  { id: 'SaaS Product Development', slug: '/saas-development', cat: 'SaaS', desc: 'Multi-tenant subscription platforms with billing and RBAC.', available: true, showPrice: true },
+  { id: 'Enterprise Software Solutions', slug: '/enterprise-solutions', cat: 'Enterprise', desc: 'ERP, CRM, inventory, and multi-branch operations software.', available: true, showPrice: false },
+  { id: 'AI Integration and Automation', slug: '/ai-integration', cat: 'AI', desc: 'Server-side LLM assistants, RAG search, and workflow automation.', available: true, showPrice: false },
+  { id: 'UI/UX Design', slug: '/ui-ux-design', cat: 'Design', desc: 'Design systems, responsive layouts, and conversion-focused prototypes.', available: true, showPrice: true },
+  { id: 'Cloud Solutions and Deployment', slug: '/cloud-solutions', cat: 'Cloud', desc: 'Serverless hosting, PostgreSQL scaling, CI/CD, and TLS security.', available: true, showPrice: true },
+  { id: 'E-commerce Development', slug: '/ecommerce-development', cat: 'Commerce', desc: 'Custom storefronts, checkout gateways, and order management.', available: true, showPrice: true },
+  { id: 'API and System Integration', slug: '/api-integration', cat: 'Integration', desc: 'REST APIs, webhooks, payment bridges, and database sync.', available: true, showPrice: true },
+  { id: 'Maintenance and Technical Support', slug: '/maintenance-support', cat: 'Support', desc: 'Ongoing audits, bug resolution, security patches, and updates.', available: true, showPrice: true },
+  { id: 'IT Consulting', slug: '/it-consulting', cat: 'Advisory', desc: 'Architecture reviews, stack selection, and digital roadmapping.', available: true, showPrice: false }
+];
 
-window.loadHackathonRegistrations = async function() {
-  let registrations = [];
+window.adminServicesPage = 1;
+window.adminServicesPageSize = 8;
 
-  // 1. Load from Supabase leads table where category is 'Hackathon 2026 Registration'
-  if (supabaseClient) {
-    try {
-      const { data, error } = await supabaseClient
-        .from('leads')
-        .select('*')
-        .eq('category', 'Hackathon 2026 Registration')
-        .order('created_at', { ascending: false });
-
-      if (!error && data && data.length > 0) {
-        data.forEach(item => {
-          try {
-            const parsed = JSON.parse(item.message);
-            if (parsed && parsed.registration_id) {
-              if (item.status === 'Payment Verified' || item.status === 'Verified') {
-                parsed.payment_status = 'Payment Verified';
-              }
-              registrations.push(parsed);
-            }
-          } catch(e) {
-            // Fallback plain lead format
-            registrations.push({
-              registration_id: item.id || 'EWK-HACK-2026-REG',
-              team_name: item.name || 'Team',
-              team_size: 3,
-              college: item.company || 'Engineering College',
-              track: 'Full-Stack Web & Cloud Innovation',
-              leader: { name: item.name, email: item.email, phone: item.phone },
-              members: [{ role: 'Leader', name: item.name, email: item.email, phone: item.phone, college: item.company }],
-              amount: 1299,
-              utr_number: (item.timeline || '').replace('UTR:', '').trim() || 'N/A',
-              payment_status: item.status === 'Payment Verified' ? 'Payment Verified' : 'Payment Recorded',
-              timestamp: item.created_at || new Date().toISOString()
-            });
-          }
-        });
-      }
-    } catch(err) {
-      console.warn("Supabase hackathon query error:", err);
-    }
-  }
-
-  // 2. Load from LocalStorage
-  try {
-    const localList = JSON.parse(localStorage.getItem('ewk_hackathon_registrations') || '[]');
-    localList.forEach(localItem => {
-      if (!registrations.some(r => r.registration_id === localItem.registration_id)) {
-        registrations.push(localItem);
-      }
-    });
-  } catch(e) {
-    console.warn("Local hackathon read error:", e);
-  }
-
-  window.allHackathonRegistrations = registrations;
-  updateHackathonStats(registrations);
-  renderHackathonTable(registrations);
+window.showAdminToast = function(message, type = 'info') {
+  const container = document.getElementById('admin-toast-container');
+  if (!container) return;
+  const toast = document.createElement('div');
+  toast.className = `admin-toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3600);
 };
 
-function updateHackathonStats(regs) {
-  const totalCountEl = document.getElementById('admin-hack-total-count');
-  const totalRevenueEl = document.getElementById('admin-hack-total-revenue');
-  const verifiedCountEl = document.getElementById('admin-hack-verified-count');
-  const pendingCountEl = document.getElementById('admin-hack-pending-count');
-  const sidebarCountEl = document.getElementById('sidebar-hackathon-count');
+window.confirmAdminAction = function(title, message) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('admin-confirm-modal');
+    const titleEl = document.getElementById('admin-confirm-title');
+    const msgEl = document.getElementById('admin-confirm-msg');
+    const okBtn = document.getElementById('admin-confirm-ok');
+    const cancelBtn = document.getElementById('admin-confirm-cancel');
+    if (!modal || !okBtn || !cancelBtn) return resolve(window.confirm(message));
+    titleEl.textContent = title || 'Confirm Action';
+    msgEl.textContent = message || 'Are you sure?';
+    modal.classList.add('open');
+    const cleanup = (val) => {
+      modal.classList.remove('open');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      resolve(val);
+    };
+    okBtn.onclick = () => cleanup(true);
+    cancelBtn.onclick = () => cleanup(false);
+  });
+};
 
-  const total = regs.length;
-  const verified = regs.filter(r => r.payment_status === 'Payment Verified').length;
-  const pending = total - verified;
-  const totalRevenue = total * 1299;
+window.renderAdminServicesTable = function() {
+  const tbody = document.getElementById('admin-services-tbody');
+  const pagEl = document.getElementById('admin-services-pagination');
+  const catSel = document.getElementById('admin-services-cat-filter');
+  const cnt = document.getElementById('sidebar-services-count');
+  if (cnt) cnt.textContent = window.adminServicesCatalog.filter(s => s.available !== false).length;
 
-  if (totalCountEl) totalCountEl.textContent = total;
-  if (totalRevenueEl) totalRevenueEl.textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
-  if (verifiedCountEl) verifiedCountEl.textContent = verified;
-  if (pendingCountEl) pendingCountEl.textContent = pending;
-  if (sidebarCountEl) sidebarCountEl.textContent = total;
-}
-
-function renderHackathonTable(regs) {
-  const tbody = document.getElementById('admin-hackathon-tbody');
+  if (catSel) {
+    const prev = catSel.value || 'All';
+    const cats = ['All', ...Array.from(new Set(window.adminServicesCatalog.map(s => s.cat).filter(Boolean)))];
+    catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (cats.includes(prev)) catSel.value = prev;
+  }
   if (!tbody) return;
 
-  if (regs.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="8" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
-          <div style="font-size: 2.2rem; margin-bottom: 8px;">🏆</div>
-          <div style="font-size: 1rem; font-weight: 700; color: #f8fafc;">No Hackathon Registrations Yet</div>
-          <p style="font-size: 0.82rem; margin-top: 4px;">Teams registering through <code>/hackathon.html</code> with ₹1,299 UPI fee will appear here instantly.</p>
-        </td>
-      </tr>
-    `;
-    return;
-  }
+  const q = (document.getElementById('admin-services-search')?.value || '').trim().toLowerCase();
+  const catFilter = catSel ? catSel.value : 'All';
+  const indexed = window.adminServicesCatalog.map((s, idx) => ({ s, idx })).filter(({ s }) => {
+    if (catFilter !== 'All' && s.cat !== catFilter) return false;
+    if (q && !`${s.id} ${s.slug} ${s.cat} ${s.desc}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
 
-  tbody.innerHTML = regs.map(r => {
-    const isVerified = r.payment_status === 'Payment Verified';
-    const leader = r.leader || {};
-    const membersCount = r.team_size || (r.members ? r.members.length : 1);
-    const receiptUrl = `/hackathon.html?receipt=${encodeURIComponent(r.registration_id)}`;
+  const totalPages = Math.max(1, Math.ceil(indexed.length / window.adminServicesPageSize));
+  if (window.adminServicesPage > totalPages) window.adminServicesPage = totalPages;
+  const start = (window.adminServicesPage - 1) * window.adminServicesPageSize;
+  const pageRows = indexed.slice(start, start + window.adminServicesPageSize);
 
-    return `
+  if (!pageRows.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted);">No services match your search or filter.</td></tr>';
+  } else {
+    tbody.innerHTML = pageRows.map(({ s, idx }) => `
       <tr>
         <td>
-          <a href="${receiptUrl}" target="_blank" style="font-family: var(--font-mono); font-weight: 800; color: #fbbf24; text-decoration: none;">
-            ${escapeHtml(r.registration_id)} ↗
-          </a>
-          <div style="font-size: 0.72rem; color: var(--text-muted);">${escapeHtml(r.timestamp || '')}</div>
+          <strong>${escapeHtml(s.id)}</strong>
+          <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(s.slug)} ${s.imageUrl ? '• 🖼️ Image' : ''}</div>
         </td>
+        <td><span class="badge">${escapeHtml(s.cat)}</span></td>
+        <td style="max-width:300px; font-size:0.84rem;">${escapeHtml(s.desc)}</td>
         <td>
-          <strong style="color: #ffffff; font-size: 0.95rem;">${escapeHtml(r.team_name)}</strong>
-          <div>
-            <span style="font-size: 0.75rem; background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-weight: 700;">
-              ${membersCount} Member${membersCount > 1 ? 's' : ''}
-            </span>
-          </div>
-        </td>
-        <td>
-          <span style="font-size: 0.88rem; font-weight: 600; color: #e2e8f0;">${escapeHtml(r.college || 'N/A')}</span>
-        </td>
-        <td>
-          <div style="font-weight: 700; color: #ffffff;">${escapeHtml(leader.name || 'Leader')}</div>
-          <div style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);">${escapeHtml(leader.email || '')}</div>
-          <div style="font-size: 0.78rem; color: var(--cyan-primary); font-family: var(--font-mono);">${escapeHtml(leader.phone || '')}</div>
-        </td>
-        <td>
-          <span style="font-size: 0.8rem; font-weight: 600; color: #cbd5e1;">${escapeHtml(r.track || 'Full-Stack Web')}</span>
-        </td>
-        <td>
-          <div style="font-family: var(--font-mono); font-weight: 800; color: #34d399; font-size: 0.95rem;">₹1,299</div>
-          <div style="font-family: var(--font-mono); font-size: 0.78rem; color: #fbbf24;">UTR: ${escapeHtml(r.utr_number || 'N/A')}</div>
-        </td>
-        <td>
-          <span style="font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; ${isVerified ? 'background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);' : 'background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4);'}">
-            ${isVerified ? '✓ VERIFIED' : '⏳ PENDING UTR'}
+          <span class="badge" style="${s.available !== false ? 'background:#dcfce7;color:#166534;border-color:#bbf7d0;' : 'background:#fee2e2;color:#991b1b;border-color:#fecaca;'}">
+            ${s.available !== false ? 'Published' : 'Unpublished'}
           </span>
         </td>
         <td>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            ${!isVerified ? `
-              <button class="btn btn-secondary btn-sm" onclick="verifyHackathonPayment('${escapeHtml(r.registration_id)}')" style="color: #34d399; border-color: rgba(16, 185, 129, 0.4);" title="Verify UTR and Approve">
-                ✓ Verify
-              </button>
-            ` : ''}
-            <a href="${receiptUrl}" target="_blank" class="btn btn-secondary btn-sm" style="color: var(--cyan-primary); border-color: rgba(0, 242, 254, 0.4);" title="View / Print Receipt">
-              Receipt
-            </a>
-            <button class="btn btn-secondary btn-sm" onclick="contactHackLeaderWhatsApp('${escapeHtml(leader.phone || '')}', '${escapeHtml(leader.name || '')}', '${escapeHtml(r.team_name)}', '${escapeHtml(r.registration_id)}')" style="color: #25d366; border-color: rgba(37, 211, 102, 0.4);" title="WhatsApp Leader">
-              WhatsApp
-            </button>
-            <button class="btn btn-secondary btn-sm" onclick="deleteHackathonRegistration('${escapeHtml(r.registration_id)}')" style="color: #f43f5e; border-color: rgba(244, 63, 94, 0.4);" title="Delete">
-              &times;
-            </button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="openAdminServiceModal(${idx})" style="padding:4px 10px; font-size:0.76rem;">Edit</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleAdminServicePublish(${idx})" style="padding:4px 10px; font-size:0.76rem;">${s.available !== false ? 'Unpublish' : 'Publish'}</button>
+            <button type="button" class="btn btn-secondary" onclick="deleteAdminService(${idx})" style="padding:4px 10px; font-size:0.76rem; color:#dc2626 !important;">Delete</button>
           </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  if (pagEl) {
+    pagEl.innerHTML = `
+      <span>Showing ${indexed.length ? start + 1 : 0}-${Math.min(start + window.adminServicesPageSize, indexed.length)} of ${indexed.length} services</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-secondary" ${window.adminServicesPage <= 1 ? 'disabled' : ''} onclick="adminServicesPage--; renderAdminServicesTable();" style="padding:4px 10px; font-size:0.78rem;">Prev</button>
+        <span style="padding:4px 8px;">Page ${window.adminServicesPage} / ${totalPages}</span>
+        <button type="button" class="btn btn-secondary" ${window.adminServicesPage >= totalPages ? 'disabled' : ''} onclick="adminServicesPage++; renderAdminServicesTable();" style="padding:4px 10px; font-size:0.78rem;">Next</button>
+      </div>
+    `;
+  }
+};
+
+window.openAdminServiceModal = function(idx) {
+  const modal = document.getElementById('admin-service-modal');
+  if (!modal) return;
+  const errEl = document.getElementById('svc-modal-error');
+  if (errEl) errEl.textContent = '';
+  document.getElementById('svc-edit-idx').value = String(idx);
+  const s = idx >= 0 ? window.adminServicesCatalog[idx] : { id: '', cat: 'Engineering', slug: '/', desc: '', imageUrl: '', seoTitle: '', seoDesc: '', available: true, showPrice: true };
+  document.getElementById('svc-modal-title').textContent = idx >= 0 ? `Edit Service: ${s.id}` : 'Add New Service';
+  document.getElementById('svc-id').value = s.id || '';
+  document.getElementById('svc-cat').value = s.cat || '';
+  document.getElementById('svc-slug').value = s.slug || '/';
+  document.getElementById('svc-img-url').value = s.imageUrl || '';
+  const prevEl = document.getElementById('svc-img-preview');
+  if (prevEl) {
+    if (s.imageUrl) { prevEl.src = s.imageUrl; prevEl.style.display = 'block'; }
+    else { prevEl.src = ''; prevEl.style.display = 'none'; }
+  }
+  const fileEl = document.getElementById('svc-img-file');
+  if (fileEl) fileEl.value = '';
+  document.getElementById('svc-desc').value = s.desc || '';
+  document.getElementById('svc-seo-title').value = s.seoTitle || '';
+  document.getElementById('svc-seo-desc').value = s.seoDesc || '';
+  document.getElementById('svc-available').checked = s.available !== false;
+  document.getElementById('svc-show-price').checked = s.showPrice !== false;
+  modal.classList.add('open');
+};
+
+window.closeAdminServiceModal = function() {
+  document.getElementById('admin-service-modal')?.classList.remove('open');
+};
+
+window.handleServiceImageUpload = function(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const errEl = document.getElementById('svc-modal-error');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    if (errEl) errEl.textContent = 'Invalid image: only JPG, PNG, or WEBP up to 2 MB allowed.';
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const url = String(reader.result || '');
+    document.getElementById('svc-img-url').value = url;
+    const prevEl = document.getElementById('svc-img-preview');
+    if (prevEl && url) { prevEl.src = url; prevEl.style.display = 'block'; }
+    input.value = '';
+  };
+  reader.readAsDataURL(file);
+};
+
+window.submitAdminServiceModal = async function(e) {
+  e.preventDefault();
+  const idx = Number(document.getElementById('svc-edit-idx').value);
+  const id = document.getElementById('svc-id').value.trim();
+  const cat = document.getElementById('svc-cat').value.trim();
+  let slug = document.getElementById('svc-slug').value.trim();
+  if (!slug.startsWith('/')) slug = '/' + slug;
+  const imageUrl = document.getElementById('svc-img-url').value.trim();
+  const desc = document.getElementById('svc-desc').value.trim();
+  const seoTitle = document.getElementById('svc-seo-title').value.trim();
+  const seoDesc = document.getElementById('svc-seo-desc').value.trim();
+  const available = document.getElementById('svc-available').checked;
+  const showPrice = document.getElementById('svc-show-price').checked;
+  const errEl = document.getElementById('svc-modal-error');
+
+  if (!id || !cat || !desc) {
+    if (errEl) errEl.textContent = 'Title, category, and description are required.';
+    return;
+  }
+  const slugConflict = window.adminServicesCatalog.some((item, i) => i !== idx && item.slug.toLowerCase() === slug.toLowerCase());
+  if (slugConflict) {
+    if (errEl) errEl.textContent = `Slug "${slug}" is already used by another service.`;
+    return;
+  }
+
+  const record = { id, cat, slug, imageUrl, desc, seoTitle, seoDesc, available, showPrice, updatedAt: new Date().toISOString() };
+  if (idx >= 0) {
+    const prev = window.adminServicesCatalog[idx];
+    const prevSlugs = Array.isArray(prev.previousSlugs) ? prev.previousSlugs.slice() : [];
+    if (prev.slug && prev.slug.toLowerCase() !== slug.toLowerCase() && !prevSlugs.includes(prev.slug)) {
+      prevSlugs.push(prev.slug);
+    }
+    record.previousSlugs = prevSlugs;
+    window.adminServicesCatalog[idx] = { ...prev, ...record };
+  } else {
+    record.createdAt = new Date().toISOString();
+    window.adminServicesCatalog.unshift(record);
+  }
+  window.closeAdminServiceModal();
+  window.renderAdminServicesTable();
+  await window.saveServicesCatalogToSupabase();
+};
+
+window.toggleAdminServicePublish = async function(idx) {
+  const s = window.adminServicesCatalog[idx];
+  if (!s) return;
+  s.available = s.available === false;
+  s.updatedAt = new Date().toISOString();
+  window.renderAdminServicesTable();
+  await window.saveServicesCatalogToSupabase();
+};
+
+window.deleteAdminService = async function(idx) {
+  const s = window.adminServicesCatalog[idx];
+  if (!s) return;
+  const ok = await window.confirmAdminAction('Delete Service', `Permanently delete "${s.id}"? This will remove it from the public website.`);
+  if (!ok) return;
+  window.adminServicesCatalog.splice(idx, 1);
+  window.renderAdminServicesTable();
+  await window.saveServicesCatalogToSupabase();
+};
+
+window.loadAdminServicesCatalog = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_SERVICES_CATALOG')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (Array.isArray(parsed) && parsed.length) window.adminServicesCatalog = parsed;
+      }
+    } catch (e) {
+      console.warn('Services load warning:', e.message);
+    }
+  }
+  window.renderAdminServicesTable();
+};
+
+window.saveServicesCatalogToSupabase = async function() {
+  const statusEl = document.getElementById('admin-services-status');
+  if (!supabaseClient) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Supabase client not connected.'; }
+    window.showAdminToast('Supabase client not connected.', 'error');
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_SERVICES_CATALOG',
+      user_id: 'ADMIN',
+      user_name: 'Elite Admin',
+      language: 'json',
+      status: 'PUBLISHED',
+      line_count: window.adminServicesCatalog.length,
+      error_message: JSON.stringify(window.adminServicesCatalog)
+    }]);
+    if (error) throw error;
+    const cnt = document.getElementById('sidebar-services-count');
+    if (cnt) cnt.textContent = window.adminServicesCatalog.filter(s => s.available !== false).length;
+    if (statusEl) { statusEl.style.color = '#059669'; statusEl.textContent = 'Services catalog synced to cloud.'; }
+    window.showAdminToast('Services catalog saved & synced.', 'success');
+    if (typeof window.recordAdminAuditLog === 'function') {
+      await window.recordAdminAuditLog('publish', 'services', 'catalog', `Published ${window.adminServicesCatalog.filter(s => s.available !== false).length} active services`);
+    }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Failed to publish: ' + err.message; }
+    window.showAdminToast('Failed to save services: ' + err.message, 'error');
+  }
+};
+
+// ==========================================================================
+// CAREERS & INTERNSHIP RECRUITMENT DASHBOARD (PHASE 07)
+// ==========================================================================
+window.adminCareerListings = [];
+window.adminCareerApps = [];
+
+window.renderAdminCareerListings = function() {
+  const tbody = document.getElementById('admin-career-listings-tbody');
+  if (!tbody) return;
+  if (!window.adminCareerListings.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">No formal vacancies added yet. Click "+ Add Job" or "+ Add Internship" above.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = window.adminCareerListings.map((item, idx) => `
+    <tr>
+      <td><span style="font-size:0.75rem; font-weight:700; text-transform:uppercase;">${escapeHtml(item.listingType)}</span></td>
+      <td>
+        <input type="text" class="form-control" value="${escapeHtml(item.title)}" onchange="adminCareerListings[${idx}].title=this.value" placeholder="Title" style="font-size:0.8rem; margin-bottom:4px;">
+        <input type="text" class="form-control" value="${escapeHtml(item.department)}" onchange="adminCareerListings[${idx}].department=this.value" placeholder="Department" style="font-size:0.75rem;">
+      </td>
+      <td>
+        <input type="text" class="form-control" value="${escapeHtml(item.workArrangement)}" onchange="adminCareerListings[${idx}].workArrangement=this.value" placeholder="Remote / Hybrid / Onsite" style="font-size:0.78rem; margin-bottom:4px;">
+        <input type="date" class="form-control" value="${escapeHtml(item.deadline || '')}" onchange="adminCareerListings[${idx}].deadline=this.value" style="font-size:0.75rem;">
+      </td>
+      <td>
+        <input type="text" class="form-control" value="${escapeHtml(item.skills || '')}" onchange="adminCareerListings[${idx}].skills=this.value" placeholder="Required skills" style="font-size:0.78rem; margin-bottom:4px;">
+        <input type="text" class="form-control" value="${escapeHtml(item.description || '')}" onchange="adminCareerListings[${idx}].description=this.value" placeholder="Description" style="font-size:0.75rem;">
+      </td>
+      <td><input type="checkbox" ${item.published ? 'checked' : ''} onchange="adminCareerListings[${idx}].published=this.checked"></td>
+      <td><button type="button" class="btn btn-secondary" onclick="adminCareerListings.splice(${idx},1); renderAdminCareerListings();" style="padding:4px 8px; font-size:0.74rem; color:#f43f5e;">Delete</button></td>
+    </tr>
+  `).join('');
+};
+
+window.addAdminCareerListing = function(listingType) {
+  window.adminCareerListings.push({
+    id: 'car-' + Date.now(),
+    listingType,
+    title: listingType === 'internship' ? 'Software Engineering Intern' : 'Full Stack Developer',
+    department: 'Full Stack Development',
+    employmentType: listingType === 'internship' ? 'Internship' : 'Full-Time',
+    workArrangement: 'Remote / Hybrid',
+    skills: 'React, Node.js, SQL',
+    description: 'Role description',
+    duration: listingType === 'internship' ? '3 Months' : '',
+    deadline: '',
+    published: false
+  });
+  window.renderAdminCareerListings();
+};
+
+window.saveCareerListingsToSupabase = async function() {
+  const statusEl = document.getElementById('admin-careers-status');
+  if (!supabaseClient) return;
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_CAREERS_LISTINGS',
+      user_id: 'ADMIN',
+      user_name: 'Elite Admin',
+      language: 'json',
+      status: 'PUBLISHED',
+      line_count: window.adminCareerListings.length,
+      error_message: JSON.stringify(window.adminCareerListings)
+    }]);
+    if (error) throw error;
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Career & internship listings published.'; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Failed: ' + err.message; }
+  }
+};
+
+window.renderAdminCareerApps = function() {
+  const tbody = document.getElementById('admin-career-apps-tbody');
+  const cnt = document.getElementById('sidebar-careers-count');
+  if (cnt) cnt.textContent = window.adminCareerApps.length;
+  if (!tbody) return;
+  const q = (document.getElementById('admin-career-app-search')?.value || '').trim().toLowerCase();
+  const st = document.getElementById('admin-career-app-filter')?.value || 'all';
+  const rows = window.adminCareerApps.filter(a => {
+    if (st !== 'all' && a.status !== st) return false;
+    if (q && !(a.fullName?.toLowerCase().includes(q) || a.referenceId?.toLowerCase().includes(q) || a.email?.toLowerCase().includes(q) || a.position?.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">No matching applications found.</td></tr>';
+    return;
+  }
+  const stages = ['Application Received', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected'];
+  tbody.innerHTML = rows.map((a) => {
+    const idx = window.adminCareerApps.indexOf(a);
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHtml(a.referenceId)}</strong><br>
+          <span style="font-size:0.84rem;">${escapeHtml(a.fullName)}</span><br>
+          <span style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(a.email)} &bull; ${escapeHtml(a.phone || '')}</span>
+        </td>
+        <td>
+          <strong>${escapeHtml(a.position)}</strong><br>
+          <span style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(a.skills || '')}</span>
+        </td>
+        <td>
+          <select class="form-control" onchange="adminCareerApps[${idx}].status=this.value" style="font-size:0.78rem; margin-bottom:4px;">
+            ${stages.map(s => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <input type="text" class="form-control" placeholder="Interview date/time" value="${escapeHtml(a.interviewAt || '')}" onchange="adminCareerApps[${idx}].interviewAt=this.value" style="font-size:0.75rem;">
+        </td>
+        <td>
+          <textarea class="form-control" rows="2" placeholder="Private recruiter notes..." onchange="adminCareerApps[${idx}].privateNotes=this.value" style="font-size:0.76rem; min-width:170px;">${escapeHtml(a.privateNotes || '')}</textarea>
+        </td>
+        <td>
+          ${a.resume?.dataUrl ? `<a href="${a.resume.dataUrl}" download="${escapeHtml(a.resume.name || 'resume.pdf')}" class="btn btn-secondary" style="padding:4px 8px; font-size:0.74rem; display:inline-block; margin-bottom:4px;">Resume</a><br>` : ''}
+          <button type="button" class="btn btn-primary" onclick="saveAdminCareerAppUpdate(${idx})" style="padding:4px 10px; font-size:0.75rem;">Save</button>
         </td>
       </tr>
     `;
   }).join('');
-}
-
-window.filterHackathonTable = function() {
-  const query = (document.getElementById('admin-hack-search')?.value || '').trim().toLowerCase();
-  if (!query) {
-    renderHackathonTable(window.allHackathonRegistrations || []);
-    return;
-  }
-
-  const filtered = (window.allHackathonRegistrations || []).filter(r => {
-    const regId = (r.registration_id || '').toLowerCase();
-    const team = (r.team_name || '').toLowerCase();
-    const college = (r.college || '').toLowerCase();
-    const leaderName = (r.leader?.name || '').toLowerCase();
-    const utr = (r.utr_number || '').toLowerCase();
-    return regId.includes(query) || team.includes(query) || college.includes(query) || leaderName.includes(query) || utr.includes(query);
-  });
-
-  renderHackathonTable(filtered);
 };
 
-window.verifyHackathonPayment = async function(regId) {
-  const reg = (window.allHackathonRegistrations || []).find(r => r.registration_id === regId);
-  if (!reg) return;
-
-  reg.payment_status = 'Payment Verified';
-
-  // 1. Update in LocalStorage
+window.saveAdminCareerAppUpdate = async function(idx) {
+  const app = window.adminCareerApps[idx];
+  const statusEl = document.getElementById('admin-careers-status');
+  if (!app || !supabaseClient) return;
+  app.updatedAt = new Date().toISOString();
   try {
-    const localList = JSON.parse(localStorage.getItem('ewk_hackathon_registrations') || '[]');
-    const idx = localList.findIndex(r => r.registration_id === regId);
-    if (idx !== -1) {
-      localList[idx].payment_status = 'Payment Verified';
-      localStorage.setItem('ewk_hackathon_registrations', JSON.stringify(localList));
-    }
-  } catch(e){}
-
-  // 2. Update in Supabase leads
-  if (supabaseClient) {
-    try {
-      await supabaseClient
-        .from('leads')
-        .update({ status: 'Payment Verified' })
-        .eq('id', regId);
-    } catch(e){}
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_CAREER_APP_' + app.referenceId,
+      user_id: app.referenceId,
+      user_name: app.fullName,
+      language: 'json',
+      status: app.status,
+      line_count: 1,
+      error_message: JSON.stringify(app)
+    }]);
+    if (error) throw error;
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = `Updated ${app.referenceId} (${app.status}).`; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Save failed: ' + err.message; }
   }
-
-  updateHackathonStats(window.allHackathonRegistrations);
-  renderHackathonTable(window.allHackathonRegistrations);
-  alert(`✓ Registration ${regId} marked as Payment Verified!`);
 };
 
-window.deleteHackathonRegistration = async function(regId) {
-  if (!confirm(`Are you sure you want to remove registration ${regId}?`)) return;
-
-  window.allHackathonRegistrations = (window.allHackathonRegistrations || []).filter(r => r.registration_id !== regId);
-
-  try {
-    const localList = JSON.parse(localStorage.getItem('ewk_hackathon_registrations') || '[]');
-    const updated = localList.filter(r => r.registration_id !== regId);
-    localStorage.setItem('ewk_hackathon_registrations', JSON.stringify(updated));
-  } catch(e){}
-
-  if (supabaseClient) {
-    try {
-      await supabaseClient.from('leads').delete().eq('id', regId);
-    } catch(e){}
-  }
-
-  updateHackathonStats(window.allHackathonRegistrations);
-  renderHackathonTable(window.allHackathonRegistrations);
-};
-
-window.contactHackLeaderWhatsApp = function(phone, leaderName, teamName, regId) {
-  if (!phone) {
-    alert("No phone number recorded for this team leader.");
-    return;
-  }
-  const cleanPhone = phone.replace(/[^0-9]/g, '');
-  const msg = `Hello ${leaderName}! 👋\n\n` +
-              `This is Elite Web Kingdom Hackathon Administration regarding team *${teamName}* (Reg ID: ${regId}).\n\n` +
-              `Your registration fee of ₹1,299 has been reviewed. Here is your official registration receipt link:\n` +
-              `${window.location.origin}/hackathon.html?receipt=${encodeURIComponent(regId)}\n\n` +
-              `Let us know if you need any assistance preparing for the hackathon sprint!`;
-
-  window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-};
-
-window.exportHackathonCSV = function() {
-  const regs = window.allHackathonRegistrations || [];
-  if (regs.length === 0) {
-    alert("No registered teams to export.");
-    return;
-  }
-
-  let csv = "Registration ID,Team Name,Team Size,College,Selected Track,Leader Name,Leader Email,Leader Phone,UTR Number,Amount INR,Payment Status,Date\n";
-
-  regs.forEach(r => {
-    const leader = r.leader || {};
-    csv += `"${r.registration_id}","${r.team_name}","${r.team_size || 1}","${r.college || ''}","${r.track || ''}","${leader.name || ''}","${leader.email || ''}","${leader.phone || ''}","${r.utr_number || ''}","1299","${r.payment_status}","${r.timestamp || ''}"\n`;
+window.exportCareerApplicationsCSV = function() {
+  let csv = 'ReferenceID,FullName,Email,Phone,Location,Position,Skills,Status,InterviewAt\n';
+  window.adminCareerApps.forEach(a => {
+    csv += `"${a.referenceId}","${(a.fullName||'').replace(/"/g,'""')}","${a.email||''}","${a.phone||''}","${(a.location||'').replace(/"/g,'""')}","${(a.position||'').replace(/"/g,'""')}","${(a.skills||'').replace(/"/g,'""')}","${a.status||''}","${a.interviewAt||''}"\n`;
   });
-
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Elite_Hackathon_2026_Registrations_${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `Elite_Careers_Applications_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
   URL.revokeObjectURL(url);
 };
 
+window.loadAdminCareersDashboard = async function() {
+  if (!supabaseClient) return;
+  try {
+    const { data: listData } = await supabaseClient
+      .from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CAREERS_LISTINGS').order('id', { ascending: false }).limit(1);
+    if (listData && listData[0]?.error_message) {
+      const parsed = JSON.parse(listData[0].error_message);
+      if (Array.isArray(parsed)) window.adminCareerListings = parsed;
+    }
+    const { data: appsData } = await supabaseClient
+      .from('compiler_telemetry').select('session_id,error_message').like('session_id', 'ELITE_CAREER_APP_%').order('id', { ascending: false }).limit(100);
+    const seen = new Set();
+    window.adminCareerApps = [];
+    (appsData || []).forEach(r => {
+      if (seen.has(r.session_id)) return;
+      seen.add(r.session_id);
+      try {
+        const parsed = JSON.parse(r.error_message || '{}');
+        if (parsed.referenceId) window.adminCareerApps.push(parsed);
+      } catch {}
+    });
+  } catch (e) {}
+    window.renderAdminCareerListings();
+  window.renderAdminCareerApps();
+};
+// ==========================================================================
+// PHASE 09: ENTERPRISE ADMIN TOOLBAR, RBAC, CMS, FINANCE, MEDIA, ANALYTICS, AUDIT
+// ==========================================================================
+window.toggleAdminSidebar = function() {
+  const sb = document.querySelector('.admin-sidebar');
+  if (!sb) return;
+  if (window.innerWidth <= 960) {
+    sb.classList.toggle('mobile-open');
+  } else {
+    sb.classList.toggle('collapsed');
+  }
+};
 
+window.toggleAdminLightMode = function() {
+  document.body.classList.toggle('admin-dark-mode');
+  try { localStorage.setItem('ewk_admin_dark', document.body.classList.contains('admin-dark-mode') ? '1' : '0'); } catch {}
+};
 
+if (localStorage.getItem('ewk_admin_dark') === '1') {
+  document.body.classList.add('admin-dark-mode');
+}
 
+window.runAdminGlobalSearch = function(query) {
+  const box = document.getElementById('admin-global-search-results');
+  if (!box) return;
+  const q = (query || '').trim().toLowerCase();
+  if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const hits = [];
+  (window.adminServicesCatalog || []).forEach(s => { if (s.id.toLowerCase().includes(q)) hits.push({ tab: 'services', label: `Service: ${s.id}` }); });
+  (window.adminProductsCatalog || []).forEach(p => { if (p.name.toLowerCase().includes(q)) hits.push({ tab: 'products', label: `Product: ${p.name}` }); });
+  (window.adminPortfolioCatalog || []).forEach(p => { if (p.title.toLowerCase().includes(q)) hits.push({ tab: 'portfolio-cms', label: `Portfolio: ${p.title}` }); });
+  (window.adminCareerApps || []).forEach(a => { if ((a.fullName||'').toLowerCase().includes(q) || (a.referenceId||'').toLowerCase().includes(q)) hits.push({ tab: 'careers', label: `Candidate: ${a.fullName} (${a.referenceId})` }); });
+  box.style.display = 'block';
+  box.innerHTML = hits.length
+    ? hits.slice(0, 8).map(h => `<button type="button" onclick="switchTab('${h.tab}'); document.getElementById('admin-global-search-results').style.display='none';" class="btn btn-secondary" style="margin:3px; padding:4px 10px; font-size:0.78rem;">${escapeHtml(h.label)}</button>`).join('')
+    : '<span style="color:var(--text-muted);">No matching records across loaded modules.</span>';
+};
+
+window.recordAdminAuditLog = async function(action, entityType, entityId, summary) {
+  if (!supabaseClient) return;
+  try {
+    await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_ADMIN_AUDIT_LOG',
+      user_id: 'ADMIN',
+      user_name: 'Elite Admin',
+      language: 'audit',
+      status: action.toUpperCase(),
+      line_count: 1,
+      error_message: JSON.stringify({ actorId: 'Admin', actorRole: 'Administrator', action, entityType, entityId, summary, timestamp: new Date().toISOString() })
+    }]);
+  } catch {}
+};
+
+// --- CMS CONTENT (BLOG ARTICLES, FAQS, TESTIMONIALS) ---
+window.adminCmsArticles = [];
+window.adminCmsFaqs = [];
+
+window.renderAdminCmsContent = function() {
+  const artBox = document.getElementById('admin-cms-articles-list');
+  const faqBox = document.getElementById('admin-cms-faqs-list');
+  if (artBox) {
+    artBox.innerHTML = window.adminCmsArticles.length ? window.adminCmsArticles.map((a, i) => `
+      <div style="padding:12px; border:1px solid rgba(255,255,255,0.08); border-radius:8px; display:grid; gap:8px;">
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr auto; gap:8px;">
+          <input type="text" class="form-control" value="${escapeHtml(a.title)}" onchange="adminCmsArticles[${i}].title=this.value" placeholder="Article Title">
+          <input type="text" class="form-control" value="${escapeHtml(a.category)}" onchange="adminCmsArticles[${i}].category=this.value" placeholder="Category">
+          <select class="form-control" onchange="adminCmsArticles[${i}].published=(this.value==='published')"><option value="draft" ${!a.published?'selected':''}>Draft</option><option value="published" ${a.published?'selected':''}>Published</option></select>
+          <button type="button" class="btn btn-secondary" onclick="adminCmsArticles.splice(${i},1); renderAdminCmsContent();" style="color:#f43f5e;">Delete</button>
+        </div>
+        <textarea class="form-control" rows="2" onchange="adminCmsArticles[${i}].content=this.value" placeholder="Article content...">${escapeHtml(a.content || '')}</textarea>
+      </div>
+    `).join('') : '<span style="color:var(--text-muted); font-size:0.84rem;">No articles created yet. Click "+ New Article" to draft one.</span>';
+  }
+  if (faqBox) {
+    faqBox.innerHTML = window.adminCmsFaqs.length ? window.adminCmsFaqs.map((f, i) => `
+      <div style="display:grid; grid-template-columns: 100px 1fr 2fr auto auto; gap:8px; align-items:center;">
+        <select class="form-control" onchange="adminCmsFaqs[${i}].type=this.value"><option value="faq" ${f.type==='faq'?'selected':''}>FAQ</option><option value="testimonial" ${f.type==='testimonial'?'selected':''}>Testimonial</option></select>
+        <input type="text" class="form-control" value="${escapeHtml(f.title)}" onchange="adminCmsFaqs[${i}].title=this.value" placeholder="Question / Author">
+        <input type="text" class="form-control" value="${escapeHtml(f.body)}" onchange="adminCmsFaqs[${i}].body=this.value" placeholder="Answer / Verified Quote">
+        <label style="font-size:0.76rem;"><input type="checkbox" ${f.approved?'checked':''} onchange="adminCmsFaqs[${i}].approved=this.checked"> Approved</label>
+        <button type="button" class="btn btn-secondary" onclick="adminCmsFaqs.splice(${i},1); renderAdminCmsContent();" style="color:#f43f5e;">Delete</button>
+      </div>
+    `).join('') : '<span style="color:var(--text-muted); font-size:0.84rem;">No custom FAQs or testimonials added yet.</span>';
+  }
+};
+
+window.addAdminCmsArticle = function() {
+  window.adminCmsArticles.push({ id: 'art-' + Date.now(), title: 'Engineering Insight', category: 'Architecture', author: 'Elite Web Kingdom', content: '', published: false });
+  window.renderAdminCmsContent();
+};
+window.addAdminCmsFaq = function() {
+  window.adminCmsFaqs.push({ id: 'faq-' + Date.now(), type: 'faq', title: 'New Question', body: 'Verified answer', approved: false });
+  window.renderAdminCmsContent();
+};
+
+window.loadAdminCmsContent = async function() {
+  if (supabaseClient) {
+    try {
+      const { data: aData } = await supabaseClient.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CMS_BLOG').order('id', { ascending: false }).limit(1);
+      if (aData && aData[0]?.error_message) window.adminCmsArticles = JSON.parse(aData[0].error_message) || [];
+      const { data: fData } = await supabaseClient.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CMS_FAQS').order('id', { ascending: false }).limit(1);
+      if (fData && fData[0]?.error_message) window.adminCmsFaqs = JSON.parse(fData[0].error_message) || [];
+    } catch {}
+  }
+  window.renderAdminCmsContent();
+};
+
+window.saveAdminCmsContent = async function() {
+  const statusEl = document.getElementById('admin-cms-status');
+  const raw = JSON.stringify({ a: window.adminCmsArticles, f: window.adminCmsFaqs });
+  if (/national hackathon 2026|hackathon\.html|₹\s*1,?299/i.test(raw)) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Blocked: Hackathon 2026 promotional content cannot be published.'; }
+    return;
+  }
+  if (!supabaseClient) return;
+  try {
+    await supabaseClient.from('compiler_telemetry').insert([
+      { session_id: 'ELITE_CMS_BLOG', user_id: 'ADMIN', user_name: 'Elite Admin', language: 'json', status: 'PUBLISHED', line_count: window.adminCmsArticles.length, error_message: JSON.stringify(window.adminCmsArticles) },
+      { session_id: 'ELITE_CMS_FAQS', user_id: 'ADMIN', user_name: 'Elite Admin', language: 'json', status: 'PUBLISHED', line_count: window.adminCmsFaqs.length, error_message: JSON.stringify(window.adminCmsFaqs) }
+    ]);
+    await window.recordAdminAuditLog('publish', 'cms', 'blog_faqs', `Published ${window.adminCmsArticles.length} articles, ${window.adminCmsFaqs.length} FAQs`);
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'CMS articles & FAQs saved.'; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = err.message; }
+  }
+};
+
+// --- FINANCE & INVOICES ---
+window.adminFinanceInvoices = [];
+window.renderAdminFinanceInvoices = function() {
+  const box = document.getElementById('admin-finance-list');
+  if (!box) return;
+  if (!window.adminFinanceInvoices.length) {
+    box.innerHTML = '<span style="color:var(--text-muted); font-size:0.84rem;">No invoices created yet. Click "+ Create Invoice".</span>';
+    return;
+  }
+  box.innerHTML = window.adminFinanceInvoices.map((inv, i) => {
+    const total = (Number(inv.subtotal) || 0) + (Number(inv.tax) || 0);
+    return `
+      <div style="display:grid; grid-template-columns: 1fr 1.2fr 90px 80px 110px 1fr auto; gap:8px; align-items:center;">
+        <input type="text" class="form-control" value="${escapeHtml(inv.invoiceNumber)}" onchange="adminFinanceInvoices[${i}].invoiceNumber=this.value" placeholder="INV #">
+        <input type="text" class="form-control" value="${escapeHtml(inv.clientEmail)}" onchange="adminFinanceInvoices[${i}].clientEmail=this.value" placeholder="Client Email">
+        <input type="number" class="form-control" value="${Number(inv.subtotal)||0}" onchange="adminFinanceInvoices[${i}].subtotal=Number(this.value); renderAdminFinanceInvoices();" placeholder="Subtotal">
+        <input type="number" class="form-control" value="${Number(inv.tax)||0}" onchange="adminFinanceInvoices[${i}].tax=Number(this.value); renderAdminFinanceInvoices();" placeholder="Tax">
+        <select class="form-control" onchange="adminFinanceInvoices[${i}].status=this.value"><option ${inv.status==='Draft'?'selected':''}>Draft</option><option ${inv.status==='Pending'?'selected':''}>Pending</option><option ${inv.status==='Paid'?'selected':''}>Paid</option></select>
+        <input type="text" class="form-control" value="${escapeHtml(inv.paymentRef||'')}" onchange="adminFinanceInvoices[${i}].paymentRef=this.value" placeholder="Verified Payment Ref (Total: ₹${total})">
+        <button type="button" class="btn btn-secondary" onclick="adminFinanceInvoices.splice(${i},1); renderAdminFinanceInvoices();" style="color:#f43f5e;">Delete</button>
+      </div>
+    `;
+  }).join('');
+};
+
+window.addAdminFinanceInvoice = function() {
+  window.adminFinanceInvoices.push({ id: 'inv-' + Date.now(), invoiceNumber: 'EWK-' + Math.floor(1000 + Math.random()*9000), clientEmail: '', subtotal: 25000, tax: 0, status: 'Draft', paymentRef: '' });
+  window.renderAdminFinanceInvoices();
+};
+
+window.loadAdminFinanceInvoices = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_FINANCE_INVOICES').order('id', { ascending: false }).limit(1);
+      if (data && data[0]?.error_message) window.adminFinanceInvoices = JSON.parse(data[0].error_message) || [];
+    } catch {}
+  }
+  window.renderAdminFinanceInvoices();
+};
+
+window.saveAdminFinanceInvoices = async function() {
+  const statusEl = document.getElementById('admin-finance-status');
+  const invalidPaid = window.adminFinanceInvoices.find(i => i.status === 'Paid' && !(i.paymentRef || '').trim());
+  if (invalidPaid) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = `Cannot mark ${invalidPaid.invoiceNumber} as Paid without a verified payment reference.`; }
+    return;
+  }
+  if (!supabaseClient) return;
+  await supabaseClient.from('compiler_telemetry').insert([{ session_id: 'ELITE_FINANCE_INVOICES', user_id: 'ADMIN', user_name: 'Elite Admin', language: 'json', status: 'SAVED', line_count: window.adminFinanceInvoices.length, error_message: JSON.stringify(window.adminFinanceInvoices) }]);
+  await window.recordAdminAuditLog('edit', 'finance', 'invoices', `Saved ${window.adminFinanceInvoices.length} invoices`);
+  if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Invoices saved securely.'; }
+};
+
+window.exportAdminFinanceCSV = function() {
+  let csv = 'InvoiceNumber,ClientEmail,Subtotal,Tax,Total,Status,PaymentRef\n';
+  window.adminFinanceInvoices.forEach(i => {
+    csv += `"${i.invoiceNumber}","${i.clientEmail}","${i.subtotal}","${i.tax}","${(Number(i.subtotal)||0)+(Number(i.tax)||0)}","${i.status}","${i.paymentRef||''}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = 'Elite_Invoices.csv'; a.click();
+  URL.revokeObjectURL(u);
+};
+
+// --- MEDIA LIBRARY ---
+window.adminMediaLibrary = [];
+window.renderAdminMediaLibrary = function() {
+  const grid = document.getElementById('admin-media-grid');
+  if (!grid) return;
+  if (!window.adminMediaLibrary.length) {
+    grid.innerHTML = '<div class="glass-card" style="padding:20px; color:var(--text-muted);">No uploaded media assets yet.</div>';
+    return;
+  }
+  grid.innerHTML = window.adminMediaLibrary.map((m, i) => `
+    <div class="glass-card" style="padding:14px;">
+      ${m.mimeType.startsWith('image/') ? `<div style="aspect-ratio:16/10; width:100%; background:var(--bg-subtle); border-radius:8px; overflow:hidden; margin-bottom:8px; display:flex; align-items:center; justify-content:center;"><img src="${m.dataUrl}" alt="${escapeHtml(m.altText || m.fileName)}" style="width:100%; height:100%; object-fit:contain; display:block;"></div>` : `<div style="padding:20px; text-align:center; background:var(--accent-soft); border-radius:8px; margin-bottom:8px;">PDF Document</div>`}
+      <strong style="font-size:0.82rem; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.fileName)}</strong>
+      <input type="text" class="form-control" value="${escapeHtml(m.altText || '')}" onchange="adminMediaLibrary[${i}].altText=this.value" placeholder="Alt text" style="font-size:0.75rem; margin:6px 0;">
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-secondary" onclick="saveMediaLibraryToSupabase()" style="padding:4px 8px; font-size:0.74rem;">Save Alt</button>
+        <button type="button" class="btn btn-secondary" onclick="deleteAdminMediaAsset(${i})" style="padding:4px 8px; font-size:0.74rem; color:#dc2626;">Delete</button>
+      </div>
+    </div>
+  `).join('');
+};
+
+window.deleteAdminMediaAsset = async function(idx) {
+  const item = window.adminMediaLibrary[idx];
+  if (!item) return;
+  const ok = await window.confirmAdminAction('Delete Media Asset', `Delete "${item.fileName}" from Media Library?`);
+  if (!ok) return;
+  window.adminMediaLibrary.splice(idx, 1);
+  await window.saveMediaLibraryToSupabase();
+};
+
+window.uploadAdminMediaFile = function() {
+  const inp = document.getElementById('admin-media-upload');
+  const statusEl = document.getElementById('admin-media-status');
+  const file = inp?.files?.[0];
+  if (!file) return;
+  const allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+  if (!/\.(jpe?g|png|webp|pdf)$/i.test(file.name) || (file.type && !allowedMime.includes(file.type))) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Blocked: Only JPG, PNG, WEBP, or PDF files are allowed.'; }
+    inp.value = '';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'File exceeds 2 MB limit.'; }
+    inp.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    window.adminMediaLibrary.unshift({ id: 'med-' + Date.now(), fileName: file.name, mimeType: file.type || 'image/png', altText: file.name, dataUrl: reader.result });
+    inp.value = '';
+    const saved = await window.saveMediaLibraryToSupabase();
+    if (statusEl) {
+      statusEl.style.color = saved ? '#16a34a' : '#dc2626';
+      statusEl.textContent = saved ? `Uploaded ${file.name}` : `Upload failed to persist to database.`;
+    }
+  };
+  reader.readAsDataURL(file);
+};
+
+window.saveMediaLibraryToSupabase = async function() {
+  window.renderAdminMediaLibrary();
+  if (!supabaseClient) return false;
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{ session_id: 'ELITE_MEDIA_LIBRARY', user_id: 'ADMIN', user_name: 'Elite Admin', language: 'json', status: 'SAVED', line_count: window.adminMediaLibrary.length, error_message: JSON.stringify(window.adminMediaLibrary) }]);
+    if (error) throw error;
+    await window.recordAdminAuditLog('edit', 'media', 'library', `Media count: ${window.adminMediaLibrary.length}`);
+    return true;
+  } catch (err) {
+    console.error('Media library save error:', err);
+    return false;
+  }
+};
+
+window.loadAdminMediaLibrary = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_MEDIA_LIBRARY').order('id', { ascending: false }).limit(1);
+      if (data && data[0]?.error_message) window.adminMediaLibrary = JSON.parse(data[0].error_message) || [];
+    } catch {}
+  }
+  window.renderAdminMediaLibrary();
+};
+
+// --- REAL-DATA ANALYTICS ---
+window.loadAdminRealAnalytics = async function() {
+  const grid = document.getElementById('admin-analytics-grid');
+  if (!grid) return;
+  const projects = JSON.parse(localStorage.getItem('ewk_client_projects') || '[]');
+  let leadsCount = 0, careerCount = 0;
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient.from('leads').select('category');
+      leadsCount = (data || []).length;
+      careerCount = (data || []).filter(r => r.category === 'Career Application').length;
+    } catch {}
+  }
+  grid.innerHTML = [
+    ['Total Enquiries & Leads', leadsCount],
+    ['Career Applications', careerCount],
+    ['Tracked Projects', projects.length],
+    ['Completed Projects', projects.filter(p => Number(p.progress) >= 100).length],
+    ['Active Services', (window.adminServicesCatalog || []).filter(s => s.available !== false).length],
+    ['Published Products', (window.adminProductsCatalog || []).filter(p => p.status === 'LAUNCHED').length]
+  ].map(([lbl, val]) => `<div class="admin-stat-card glass-card"><div><span class="stat-card-lbl">${lbl}</span><span class="stat-card-val">${val}</span></div></div>`).join('');
+};
+
+// --- RBAC MATRIX ---
+window.adminRbacMatrix = {
+  'Super Admin':         { view: true, create: true, edit: true, delete: true, publish: true, approve: true, export: true, manage_users: true, manage_settings: true },
+  'Administrator':       { view: true, create: true, edit: true, delete: true, publish: true, approve: true, export: true, manage_users: true, manage_settings: true },
+  'Content Editor':      { view: true, create: true, edit: true, delete: false, publish: true, approve: false, export: false, manage_users: false, manage_settings: false },
+  'Recruitment Manager': { view: true, create: true, edit: true, delete: false, publish: true, approve: true, export: true, manage_users: false, manage_settings: false },
+  'Project Manager':     { view: true, create: true, edit: true, delete: false, publish: true, approve: true, export: true, manage_users: false, manage_settings: false },
+  'Support Manager':     { view: true, create: true, edit: true, delete: false, publish: false, approve: false, export: true, manage_users: false, manage_settings: false },
+  'Finance Manager':     { view: true, create: true, edit: true, delete: false, publish: true, approve: true, export: true, manage_users: false, manage_settings: false }
+};
+
+window.loadAdminRbacMatrix = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_ADMIN_RBAC').order('id', { ascending: false }).limit(1);
+      if (data && data[0]?.error_message) window.adminRbacMatrix = JSON.parse(data[0].error_message);
+    } catch {}
+  }
+  const tbody = document.getElementById('admin-rbac-tbody');
+  if (!tbody) return;
+  const perms = ['view', 'create', 'edit', 'delete', 'publish', 'approve', 'export', 'manage_users', 'manage_settings'];
+  tbody.innerHTML = Object.entries(window.adminRbacMatrix).map(([role, pObj]) => `
+    <tr>
+      <td><strong>${escapeHtml(role)}</strong></td>
+      ${perms.map(pm => `<td><input type="checkbox" ${pObj[pm]?'checked':''} ${role==='Super Admin'?'disabled':''} onchange="adminRbacMatrix['${role}']['${pm}']=this.checked"></td>`).join('')}
+    </tr>
+  `).join('');
+};
+
+window.saveAdminRbacToSupabase = async function() {
+  const statusEl = document.getElementById('admin-rbac-status');
+  if (!supabaseClient) return;
+  await supabaseClient.from('compiler_telemetry').insert([{ session_id: 'ELITE_ADMIN_RBAC', user_id: 'ADMIN', user_name: 'Elite Admin', language: 'json', status: 'SAVED', line_count: 7, error_message: JSON.stringify(window.adminRbacMatrix) }]);
+  await window.recordAdminAuditLog('edit', 'rbac', 'matrix', 'Updated RBAC role permissions');
+  if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'RBAC matrix saved.'; }
+};
+
+// --- IMMUTABLE AUDIT LOGS ---
+window.loadAdminAuditLogs = async function() {
+  const tbody = document.getElementById('admin-audit-tbody');
+  if (!tbody || !supabaseClient) return;
+  try {
+    const { data } = await supabaseClient.from('compiler_telemetry').select('error_message,created_at').eq('session_id', 'ELITE_ADMIN_AUDIT_LOG').order('id', { ascending: false }).limit(50);
+    if (!data || !data.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">No audit events recorded yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(r => {
+      let d = {};
+      try { d = JSON.parse(r.error_message || '{}'); } catch {}
+      return `<tr><td>${escapeHtml((d.timestamp || r.created_at || '').slice(0, 19).replace('T', ' '))}</td><td>${escapeHtml(d.actorId || 'Admin')} (${escapeHtml(d.actorRole || '')})</td><td><strong>${escapeHtml(d.action || '')}</strong></td><td>${escapeHtml(d.entityType || '')}</td><td>${escapeHtml(d.summary || '')}</td></tr>`;
+    }).join('');
+  } catch {}
+};
+
+// --- PHASE 10: AI ASSISTANT CONTROL PANEL & CONVERSATIONS ---
+window.adminAiConversationsCache = [];
+
+window.loadAdminAiPanel = async function() {
+  if (!supabaseClient) return;
+  try {
+    const { data: cfgData } = await supabaseClient
+      .from('compiler_telemetry')
+      .select('error_message')
+      .eq('session_id', 'ELITE_AI_CONFIG')
+      .order('id', { ascending: false })
+      .limit(1);
+
+    if (cfgData && cfgData.length && cfgData[0].error_message) {
+      let cfg = {};
+      try { cfg = JSON.parse(cfgData[0].error_message); } catch {}
+      const enEl = document.getElementById('ai-cfg-enabled');
+      const prEl = document.getElementById('ai-cfg-provider');
+      const mdEl = document.getElementById('ai-cfg-model');
+      const mcEl = document.getElementById('ai-cfg-max-ctx');
+      const rtEl = document.getElementById('ai-cfg-retention');
+      const inEl = document.getElementById('ai-cfg-instructions');
+      const fbEl = document.getElementById('ai-cfg-fallback');
+      const sgEl = document.getElementById('ai-cfg-suggestions');
+      const kbEl = document.getElementById('ai-cfg-key-badge');
+      if (enEl) enEl.value = cfg.enabled === false ? 'false' : 'true';
+      if (prEl && cfg.provider) prEl.value = cfg.provider;
+      if (mdEl && cfg.model) mdEl.value = cfg.model;
+      if (mcEl && cfg.maxContextMessages) mcEl.value = cfg.maxContextMessages;
+      if (rtEl && cfg.retentionDays) rtEl.value = cfg.retentionDays;
+      if (inEl) inEl.value = cfg.systemInstructions || '';
+      if (fbEl && cfg.fallbackMessage) fbEl.value = cfg.fallbackMessage;
+      if (sgEl && Array.isArray(cfg.suggestedQuestions)) sgEl.value = cfg.suggestedQuestions.join('\n');
+      if (kbEl) kbEl.textContent = cfg.hasApiKey ? 'Credential status: Configured (masked — never shown)' : 'Managed via server environment variables.';
+    }
+
+    const [{ data: convRows }, { data: analyticsRows }] = await Promise.all([
+      supabaseClient.from('compiler_telemetry').select('error_message,created_at').like('session_id', 'ELITE_AI_CONV_%').order('id', { ascending: false }).limit(100),
+      supabaseClient.from('compiler_telemetry').select('error_message,status').eq('session_id', 'ELITE_AI_ANALYTICS').order('id', { ascending: false }).limit(200)
+    ]);
+
+    const convs = (convRows || []).map((r) => {
+      try { return { ...JSON.parse(r.error_message || '{}'), createdAt: r.created_at }; } catch { return null; }
+    }).filter(Boolean);
+    window.adminAiConversationsCache = convs;
+
+    const events = (analyticsRows || []).map((r) => {
+      try { return JSON.parse(r.error_message || '{}'); } catch { return {}; }
+    });
+
+    const uniqueSessions = new Set(convs.map((c) => c.sessionId).filter(Boolean));
+    const leadsCount = events.filter((e) => e.eventType === 'lead_captured').length;
+    const handoverCount = events.filter((e) => e.eventType === 'human_handover').length;
+    const unansweredCount = convs.filter((c) => c.intent === 'unanswered').length;
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setVal('ai-stat-total', uniqueSessions.size);
+    setVal('ai-stat-leads', leadsCount);
+    setVal('ai-stat-handovers', handoverCount);
+    setVal('ai-stat-unanswered', unansweredCount);
+
+    window.renderAdminAiConversations();
+  } catch (err) {
+    console.warn('AI panel load error:', err);
+  }
+};
+
+window.renderAdminAiConversations = function() {
+  const tbody = document.getElementById('admin-ai-conv-tbody');
+  if (!tbody) return;
+  const q = (document.getElementById('ai-conv-search')?.value || '').trim().toLowerCase();
+  const rows = (window.adminAiConversationsCache || []).filter((c) => {
+    if (!q) return true;
+    return JSON.stringify(c).toLowerCase().includes(q);
+  });
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">No AI conversations recorded yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map((c) => `
+    <tr>
+      <td>${escapeHtml((c.updatedAt || c.createdAt || '').slice(0, 19).replace('T', ' '))}</td>
+      <td><code>${escapeHtml(c.sessionId || '')}</code></td>
+      <td>${escapeHtml(c.language || 'en')}</td>
+      <td><span class="badge">${escapeHtml(c.intent || 'chat')}</span></td>
+      <td>${escapeHtml(c.lastMessage || '')}</td>
+      <td>${escapeHtml(c.lastReply || '')}</td>
+    </tr>
+  `).join('');
+};
+
+window.saveAdminAiConfig = async function(e) {
+  e.preventDefault();
+  const statusEl = document.getElementById('ai-cfg-save-status');
+  const keyInput = document.getElementById('ai-cfg-apikey-hint');
+  const rawKey = keyInput ? keyInput.value.trim() : '';
+
+  const payload = {
+    enabled: document.getElementById('ai-cfg-enabled')?.value !== 'false',
+    provider: document.getElementById('ai-cfg-provider')?.value || 'gemini',
+    model: document.getElementById('ai-cfg-model')?.value.trim() || 'gemini-2.0-flash',
+    maxContextMessages: Number(document.getElementById('ai-cfg-max-ctx')?.value || 12),
+    retentionDays: Number(document.getElementById('ai-cfg-retention')?.value || 30),
+    systemInstructions: document.getElementById('ai-cfg-instructions')?.value.trim() || '',
+    fallbackMessage: document.getElementById('ai-cfg-fallback')?.value.trim() || '',
+    suggestedQuestions: (document.getElementById('ai-cfg-suggestions')?.value || '').split('\n').map((s) => s.trim()).filter(Boolean),
+    hasApiKey: Boolean(rawKey)
+  };
+
+  if (keyInput) keyInput.value = ''; // Never keep secrets in DOM after save
+
+  if (!supabaseClient) return;
+  await supabaseClient.from('compiler_telemetry').insert([{
+    session_id: 'ELITE_AI_CONFIG',
+    user_id: 'ADMIN',
+    user_name: 'Elite Admin',
+    language: 'json',
+    status: 'SAVED',
+    line_count: 1,
+    error_message: JSON.stringify(payload)
+  }]);
+  await window.recordAdminAuditLog('edit', 'ai', 'config', `Updated AI Assistant configuration (${payload.provider} / ${payload.model})`);
+  if (statusEl) {
+    statusEl.style.color = '#10b981';
+    statusEl.textContent = 'AI configuration saved securely (credentials masked).';
+  }
+  const kbEl = document.getElementById('ai-cfg-key-badge');
+  if (kbEl && payload.hasApiKey) kbEl.textContent = 'Credential status: Configured (masked — never shown)';
+};
+// ==========================================================================
+// CLIENT PORTAL ADMIN WORKSPACE MANAGER (PHASE 08)
+// ==========================================================================
+window.adminClientWs = null;
+
+window.loadAdminClientWorkspace = async function() {
+  const email = (document.getElementById('cp-admin-email')?.value || '').trim().toLowerCase();
+  const statusEl = document.getElementById('cp-admin-status');
+  if (!email) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Enter a client email address.'; }
+    return;
+  }
+  window.adminClientWs = {
+    clientEmail: email,
+    clientId: email,
+    clientName: email.split('@')[0],
+    projects: [], milestones: [], approvals: [], documents: [], messages: [], invoices: [], tickets: [], notifications: [], auditLogs: []
+  };
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_CLIENT_WS_' + email).order('id', { ascending: false }).limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (parsed && parsed.clientEmail) window.adminClientWs = parsed;
+      }
+    } catch {}
+  }
+  document.getElementById('cp-admin-editor').style.display = 'grid';
+  if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = `Loaded workspace for ${email}`; }
+  window.renderAdminClientWorkspace();
+};
+
+window.renderAdminClientWorkspace = function() {
+  const ws = window.adminClientWs;
+  if (!ws) return;
+  const statuses = ['Planning', 'In Progress', 'Under Review', 'Awaiting Client Approval', 'Completed', 'On Hold'];
+  document.getElementById('cp-admin-projects').innerHTML = (ws.projects || []).map((p, i) => `
+    <div style="display:grid; grid-template-columns: 2fr 1fr 80px auto; gap:8px; align-items:center;">
+      <input type="text" class="form-control" value="${escapeHtml(p.title)}" onchange="adminClientWs.projects[${i}].title=this.value" placeholder="Project title">
+      <select class="form-control" onchange="adminClientWs.projects[${i}].status=this.value">${statuses.map(s => `<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      <input type="number" min="0" max="100" class="form-control" value="${Number(p.progress)||0}" onchange="adminClientWs.projects[${i}].progress=Number(this.value)">
+      <button type="button" class="btn btn-secondary" onclick="adminClientWs.projects.splice(${i},1); renderAdminClientWorkspace();" style="color:#f43f5e;">Remove</button>
+    </div>
+  `).join('') || '<span style="color:var(--text-muted); font-size:0.84rem;">No projects yet.</span>';
+
+  document.getElementById('cp-admin-milestones').innerHTML = (ws.milestones || []).map((m, i) => `
+    <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:8px; align-items:center;">
+      <input type="text" class="form-control" value="${escapeHtml(m.title)}" onchange="adminClientWs.milestones[${i}].title=this.value" placeholder="Milestone title">
+      <label style="font-size:0.8rem;"><input type="checkbox" ${m.requiresApproval?'checked':''} onchange="adminClientWs.milestones[${i}].requiresApproval=this.checked"> Needs Approval</label>
+      <button type="button" class="btn btn-secondary" onclick="adminClientWs.milestones.splice(${i},1); renderAdminClientWorkspace();" style="color:#f43f5e;">Remove</button>
+    </div>
+  `).join('') || '<span style="color:var(--text-muted); font-size:0.84rem;">No milestones yet.</span>';
+
+  document.getElementById('cp-admin-invoices').innerHTML = (ws.invoices || []).map((inv, i) => `
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:8px; align-items:center;">
+      <input type="text" class="form-control" value="${escapeHtml(inv.invoiceNumber)}" onchange="adminClientWs.invoices[${i}].invoiceNumber=this.value" placeholder="Invoice #">
+      <input type="number" class="form-control" value="${Number(inv.totalAmount)||0}" onchange="adminClientWs.invoices[${i}].totalAmount=Number(this.value)" placeholder="Amount">
+      <select class="form-control" onchange="adminClientWs.invoices[${i}].paymentStatus=this.value"><option ${inv.paymentStatus==='Pending'?'selected':''}>Pending</option><option ${inv.paymentStatus==='Paid'?'selected':''}>Paid</option></select>
+      <button type="button" class="btn btn-secondary" onclick="adminClientWs.invoices.splice(${i},1); renderAdminClientWorkspace();" style="color:#f43f5e;">Remove</button>
+    </div>
+  `).join('') || '<span style="color:var(--text-muted); font-size:0.84rem;">No invoices yet.</span>';
+
+  document.getElementById('cp-admin-tickets').innerHTML = (ws.tickets || []).map((t, i) => `
+    <div style="padding:10px; border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+      <strong>${escapeHtml(t.id)}: ${escapeHtml(t.subject)}</strong>
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px; margin-top:6px;">
+        <select class="form-control" onchange="adminClientWs.tickets[${i}].status=this.value">${['Open','In Progress','Waiting for Client','Resolved','Closed'].map(s => `<option ${t.status===s?'selected':''}>${s}</option>`).join('')}</select>
+        <input type="text" class="form-control" placeholder="Admin reply..." value="${escapeHtml(t.adminReply||'')}" onchange="adminClientWs.tickets[${i}].adminReply=this.value">
+      </div>
+    </div>
+  `).join('') || '<span style="color:var(--text-muted); font-size:0.84rem;">No support tickets.</span>';
+};
+
+window.addAdminClientProject = function() {
+  window.adminClientWs.projects.push({ id: 'EWK-' + Math.random().toString(36).substring(2, 7).toUpperCase(), title: 'Custom Platform Build', category: 'Web Application', startDate: new Date().toISOString().slice(0,10), expectedDelivery: '', status: 'In Progress', assignedTeam: 'Elite Engineering', progress: 20 });
+  window.renderAdminClientWorkspace();
+};
+
+window.addAdminClientMilestone = function() {
+  window.adminClientWs.milestones.push({ id: 'MS-' + Date.now(), title: 'Architecture & UI Sign-off', description: 'Review prototype and schema', targetDate: '', status: 'Pending', requiresApproval: true });
+  window.renderAdminClientWorkspace();
+};
+
+window.addAdminClientInvoice = function() {
+  window.adminClientWs.invoices.push({ id: 'INV-' + Date.now(), invoiceNumber: 'EWK-2026-' + Math.floor(100 + Math.random()*900), invoiceDate: new Date().toISOString().slice(0,10), dueDate: new Date().toISOString().slice(0,10), totalAmount: 25000, taxAmount: 0, paymentStatus: 'Pending' });
+  window.renderAdminClientWorkspace();
+};
+
+window.sendAdminClientMessage = function() {
+  const inp = document.getElementById('cp-admin-reply-msg');
+  if (!inp || !inp.value.trim() || !window.adminClientWs) return;
+  window.adminClientWs.messages.push({ id: 'msg_' + Date.now(), projectId: window.adminClientWs.projects[0]?.id || 'GENERAL', senderRole: 'team', senderName: 'Elite Engineering Team', body: inp.value.trim(), read: false, createdAt: new Date().toISOString() });
+  inp.value = '';
+  window.saveAdminClientWorkspace();
+};
+
+window.saveAdminClientWorkspace = async function() {
+  const statusEl = document.getElementById('cp-admin-status');
+  if (!window.adminClientWs || !supabaseClient) return;
+  const nowIso = new Date().toISOString();
+  window.adminClientWs.notifications.unshift({ title: 'Workspace Updated', body: 'Your project, milestone, or billing details were updated by our team.', read: false, createdAt: nowIso });
+  window.adminClientWs.auditLogs.unshift({ actor: 'Admin', action: 'Workspace Updated', details: 'Published client portal updates', at: nowIso });
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_CLIENT_WS_' + window.adminClientWs.clientEmail,
+      user_id: window.adminClientWs.clientId,
+      user_name: window.adminClientWs.clientName,
+      language: 'json',
+      status: 'ACTIVE',
+      line_count: window.adminClientWs.projects.length,
+      error_message: JSON.stringify(window.adminClientWs)
+    }]);
+    if (error) throw error;
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = `Saved & published workspace for ${window.adminClientWs.clientEmail}.`; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Save failed: ' + err.message; }
+  }
+};
+
+// ==========================================================================
+// COMPANY IDENTITY & LEADERSHIP CMS (PHASE 06)
+// ==========================================================================
+window.adminCompanyIdentity = {
+  companyDesc: 'Elite Web Kingdom is a technology-focused company building software, digital experiences and innovative solutions for modern businesses.',
+  vision: 'To build meaningful technology products and digital solutions that empower businesses and people globally.',
+  mission: 'To transform ideas into reliable, scalable and useful digital experiences through engineering, creativity and innovation.',
+  culture: 'We value direct engineering communication, continuous learning, and transparent delivery across every client and product build.',
+  founder: {
+    name: 'G. Gowri Narayana',
+    role: 'Founder & CEO • Elite Web Kingdom',
+    bio: 'G. Gowri Narayana (Gowri Narayana Guduru) is the Founder, CEO, and Lead System Architect of Elite Web Kingdom. He leads product innovation, full-stack software engineering, and cloud system design — overseeing client architectures and proprietary developer platforms such as Elite IDE.'
+  },
+  leadership: [
+    { name: 'Bathala Harika', role: 'Executive Director', photo: 'bathala-harika.jpg', bio: 'Steers corporate governance, operational scaling, enterprise client partnerships, and project delivery assurance at Elite Web Kingdom.', responsibilities: 'Corporate governance, client relations, SLA oversight, and institutional partnerships.' },
+    { name: 'Beegala Ajar Asmad', role: 'Technical Advisor', photo: '', bio: 'Provides technical guidance and advisory input supporting architecture decisions and engineering initiatives.', responsibilities: 'Technical advisory, architecture review, and engineering mentorship.' }
+  ],
+  journey: [
+    { label: 'Company Foundation', detail: 'Established Elite Web Kingdom to deliver custom web, mobile, and software engineering.' },
+    { label: 'Client & Institutional Delivery', detail: 'Delivered custom web portals, e-commerce storefronts, and QR-verified digital certificates.' },
+    { label: 'Elite IDE Launch', detail: 'Launched Elite IDE cloud compiler and offline macOS/Windows desktop studio.' },
+    { label: 'Product Ecosystem Expansion', detail: 'Advancing Elite BillPro, Elite Campus OS, and DEVIL OS R&D.' }
+  ]
+};
+
+window.renderAdminJourneyEditor = function() {
+  const box = document.getElementById('admin-journey-editor');
+  if (!box) return;
+  box.innerHTML = (window.adminCompanyIdentity.journey || []).map((j, idx) => `
+    <div style="display:grid; grid-template-columns: 1fr 2fr auto; gap:8px; align-items:center;">
+      <input type="text" class="form-control" value="${escapeHtml(j.label)}" onchange="adminCompanyIdentity.journey[${idx}].label=this.value" placeholder="Milestone title">
+      <input type="text" class="form-control" value="${escapeHtml(j.detail)}" onchange="adminCompanyIdentity.journey[${idx}].detail=this.value" placeholder="Milestone detail">
+      <button type="button" class="btn btn-secondary" onclick="adminCompanyIdentity.journey.splice(${idx},1); renderAdminJourneyEditor();" style="padding:6px 10px; font-size:0.75rem; color:#f43f5e;">Remove</button>
+    </div>
+  `).join('');
+};
+
+window.addAdminJourneyMilestone = function() {
+  window.adminCompanyIdentity.journey.push({ label: 'New Milestone', detail: 'Verified milestone description' });
+  window.renderAdminJourneyEditor();
+};
+
+window.loadAdminCompanyIdentity = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_COMPANY_IDENTITY')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (parsed && parsed.companyDesc) window.adminCompanyIdentity = parsed;
+      }
+    } catch (e) {}
+  }
+  const cd = document.getElementById('id-company-desc');
+  const vs = document.getElementById('id-vision');
+  const ms = document.getElementById('id-mission');
+  const cl = document.getElementById('id-culture');
+  const fb = document.getElementById('id-founder-bio');
+  if (cd) cd.value = window.adminCompanyIdentity.companyDesc || '';
+  if (vs) vs.value = window.adminCompanyIdentity.vision || '';
+  if (ms) ms.value = window.adminCompanyIdentity.mission || '';
+  if (cl) cl.value = window.adminCompanyIdentity.culture || '';
+  if (fb) fb.value = window.adminCompanyIdentity.founder?.bio || '';
+  window.renderAdminJourneyEditor();
+};
+
+window.saveCompanyIdentityToSupabase = async function() {
+  const statusEl = document.getElementById('admin-identity-status');
+  window.adminCompanyIdentity.companyDesc = document.getElementById('id-company-desc')?.value.trim() || window.adminCompanyIdentity.companyDesc;
+  window.adminCompanyIdentity.vision = document.getElementById('id-vision')?.value.trim() || window.adminCompanyIdentity.vision;
+  window.adminCompanyIdentity.mission = document.getElementById('id-mission')?.value.trim() || window.adminCompanyIdentity.mission;
+  window.adminCompanyIdentity.culture = document.getElementById('id-culture')?.value.trim() || window.adminCompanyIdentity.culture;
+  if (window.adminCompanyIdentity.founder) {
+    window.adminCompanyIdentity.founder.bio = document.getElementById('id-founder-bio')?.value.trim() || window.adminCompanyIdentity.founder.bio;
+  }
+  if (!supabaseClient) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Supabase client not connected.'; }
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_COMPANY_IDENTITY',
+      user_id: 'ADMIN',
+      user_name: 'Elite Admin',
+      language: 'json',
+      status: 'PUBLISHED',
+      line_count: (window.adminCompanyIdentity.journey || []).length,
+      error_message: JSON.stringify(window.adminCompanyIdentity)
+    }]);
+    if (error) throw error;
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Company identity & leadership published to Supabase.'; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Failed to publish: ' + err.message; }
+  }
+};
+
+// PORTFOLIO & CASE STUDIES CMS (PHASE 05)
+// ==========================================================================
+window.adminPortfolioCatalog = [
+  { id: 'elite-ide', title: 'Elite IDE & Multi-Language Compiler', category: 'Developer Tools', status: 'LIVE', featured: true, published: true, thumb: 'compiler/og-image.png', desc: 'In-browser and offline multi-language compiler studio with Monaco/CodeMirror 6 editors, interactive terminal stdin, and college exam mode.', tech: ['React', 'Monaco Editor', 'CodeMirror 6', 'Node.js', 'Supabase', 'Electron'], caseStudyUrl: '/case-studies/elite-ide.html', liveUrl: 'https://www.elitewebkingdom.in/compiler/' },
+  { id: 'student-management-system', title: 'Student Management System (SMS)', category: 'Web Applications', status: 'DELIVERED', featured: true, published: true, thumb: '1.jpeg', desc: 'Educational management platform for student records, academic tracking, grade reporting, and schedule coordination.', tech: ['HTML5', 'CSS3', 'JavaScript', 'PHP', 'MySQL', 'Chart.js'], caseStudyUrl: '/case-studies/student-management-system.html', liveUrl: '' },
+  { id: 'digital-marketplace', title: 'E-Commerce & Digital Marketplace Platform', category: 'E-commerce', status: 'DELIVERED', featured: false, published: true, thumb: '2.jpeg', desc: 'Custom digital asset marketplace enabling creators to list, showcase, and deliver digital downloads with automated checkout.', tech: ['WordPress', 'WooCommerce', 'Stripe'], caseStudyUrl: '/case-studies/digital-marketplace.html', liveUrl: '' },
+  { id: 'personal-assistance-dashboard', title: 'Personal Assistance Dashboard', category: 'SaaS Platforms', status: 'DELIVERED', featured: false, published: true, thumb: '3.png', desc: 'Interactive productivity portal combining smart calendars, automated notifications, real-time note sync, and voice logs.', tech: ['React', 'Node.js', 'Express', 'WebSockets'], caseStudyUrl: '/case-studies/personal-assistance-dashboard.html', liveUrl: '' },
+  { id: 'kingdom-ecommerce-hub', title: 'Kingdom E-Commerce Hub', category: 'E-commerce', status: 'DELIVERED', featured: false, published: true, thumb: '4.png', desc: 'Mobile-first e-commerce storefront equipped with Stripe & PayPal checkout gates, dynamic inventory filters, and fast caching.', tech: ['Node.js', 'MongoDB', 'Stripe'], caseStudyUrl: '/case-studies/kingdom-ecommerce-hub.html', liveUrl: '' },
+  { id: 'weaving-designs', title: 'Weaving Designs Portal', category: 'Website Development', status: 'DELIVERED', featured: true, published: true, thumb: 'logo.jpeg', desc: 'Web portal for custom textile drafting, jacquard pattern orders, and weaving blueprints commerce.', tech: ['React', 'Supabase', 'Razorpay'], caseStudyUrl: '/case-studies/weaving-designs.html', liveUrl: 'https://www.weavingdesigns.in' }
+];
+
+window.renderAdminPortfolioCmsTable = function() {
+  const tbody = document.getElementById('admin-portfolio-cms-tbody');
+  const cnt = document.getElementById('sidebar-portfolio-cms-count');
+  if (cnt) cnt.textContent = window.adminPortfolioCatalog.filter(p => p.published !== false).length;
+  if (!tbody) return;
+  tbody.innerHTML = window.adminPortfolioCatalog.map((p, idx) => `
+    <tr>
+      <td><input type="text" class="form-control" value="${escapeHtml(p.title)}" onchange="adminPortfolioCatalog[${idx}].title=this.value" style="min-width:170px; font-size:0.8rem;"></td>
+      <td><input type="text" class="form-control" value="${escapeHtml(p.category)}" onchange="adminPortfolioCatalog[${idx}].category=this.value" style="min-width:130px; font-size:0.8rem;"></td>
+      <td><input type="text" class="form-control" value="${escapeHtml((p.tech || []).join(', '))}" onchange="adminPortfolioCatalog[${idx}].tech=this.value.split(',').map(x=>x.trim()).filter(Boolean)" style="min-width:160px; font-size:0.8rem;"></td>
+      <td>
+        <input type="text" class="form-control" placeholder="Thumb path" value="${escapeHtml(p.thumb || '')}" onchange="adminPortfolioCatalog[${idx}].thumb=this.value" style="min-width:140px; font-size:0.76rem; margin-bottom:4px;">
+        <input type="text" class="form-control" placeholder="Live URL" value="${escapeHtml(p.liveUrl || '')}" onchange="adminPortfolioCatalog[${idx}].liveUrl=this.value" style="min-width:140px; font-size:0.76rem;">
+      </td>
+      <td><input type="checkbox" ${p.published !== false ? 'checked' : ''} onchange="adminPortfolioCatalog[${idx}].published=this.checked"></td>
+      <td><input type="checkbox" ${p.featured ? 'checked' : ''} onchange="adminPortfolioCatalog[${idx}].featured=this.checked"></td>
+      <td><button type="button" class="btn btn-secondary" onclick="if(confirm('Delete this portfolio project?')){adminPortfolioCatalog.splice(${idx},1); renderAdminPortfolioCmsTable();}" style="padding:5px 10px; font-size:0.75rem; color:#f43f5e;">Delete</button></td>
+    </tr>
+  `).join('');
+};
+
+window.addAdminPortfolioItem = function() {
+  window.adminPortfolioCatalog.push({
+    id: 'project-' + Date.now(),
+    title: 'New Project',
+    category: 'Web Applications',
+    status: 'DELIVERED',
+    featured: false,
+    published: true,
+    thumb: 'logo.jpeg',
+    desc: 'Verified project summary',
+    tech: ['React', 'Node.js'],
+    caseStudyUrl: '/portfolio.html',
+    liveUrl: ''
+  });
+  window.renderAdminPortfolioCmsTable();
+};
+
+window.loadAdminPortfolioCatalog = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_PORTFOLIO_CATALOG')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (Array.isArray(parsed) && parsed.length) window.adminPortfolioCatalog = parsed;
+      }
+    } catch (e) {}
+  }
+  window.renderAdminPortfolioCmsTable();
+};
+
+window.savePortfolioCatalogToSupabase = async function() {
+  const statusEl = document.getElementById('admin-portfolio-cms-status');
+  if (!supabaseClient) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Supabase client not connected.'; }
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_PORTFOLIO_CATALOG',
+      user_id: 'ADMIN',
+      user_name: 'Elite Admin',
+      language: 'json',
+      status: 'PUBLISHED',
+      line_count: window.adminPortfolioCatalog.length,
+      error_message: JSON.stringify(window.adminPortfolioCatalog)
+    }]);
+    if (error) throw error;
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Portfolio catalog published to Supabase.'; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Failed to publish: ' + err.message; }
+  }
+};
+
+// ==========================================================================
+// PRODUCTS ECOSYSTEM CRUD MANAGEMENT (PHASE 04)
+// ==========================================================================
+window.adminProductsCatalog = [
+  { id: 'elite-ide', name: 'Elite IDE', category: 'Developer Tools / Cloud & Offline IDE', status: 'LAUNCHED', accent: '#10B981', audience: 'Students, Developers, Colleges', purpose: 'Write, compile, test & debug code online and offline', platform: 'Web Browser, macOS, Windows', availability: 'Live Public Access', desc: 'Modern cloud and offline development environment with interactive stdin, test-case judge, and college lab exam mode.', features: ['Cloud & Offline Compilation', 'Interactive Terminal & Judge', 'College Exam Proctoring'], pageUrl: '/products/elite-ide.html', externalUrl: 'https://www.elitewebkingdom.in/compiler/', ctaLabel: 'Launch IDE' },
+  { id: 'elite-billpro', name: 'Elite BillPro', category: 'Business Management / Billing & Accounting SaaS', status: 'IN DEVELOPMENT', accent: '#2563EB', audience: 'SMEs, Retail, Wholesale Businesses', purpose: 'Billing, GST invoicing, inventory & financial intelligence', platform: 'Web SaaS', availability: 'Early Access Waitlist', desc: 'Configurable business platform for smart billing, invoicing, inventory, expense tracking, and financial reporting.', features: ['Smart Billing & Invoicing', 'Inventory & Expense Tracking', 'Financial Reports & Analytics'], pageUrl: '/products/elite-billpro.html', externalUrl: '/products/elite-billpro.html', ctaLabel: 'Explore Roadmap' },
+  { id: 'elite-campus-os', name: 'Elite Campus OS', category: 'Education Management Platform', status: 'IN DEVELOPMENT', accent: '#4F46E5', audience: 'Schools, Colleges, Institutions', purpose: 'Unified academic, attendance, fees & exam operations', platform: 'Cloud Web Portal', availability: 'Pilot Scoping', desc: 'Unified digital ecosystem for student management, attendance, admissions, fees, examinations, and faculty portals.', features: ['Student & Faculty Management', 'Attendance, Fees & Timetables', 'Examinations & Lab Integration'], pageUrl: '/products/elite-campus-os.html', externalUrl: '/products/elite-campus-os.html', ctaLabel: 'Explore Architecture' },
+  { id: 'devil-os', name: 'DEVIL OS', category: 'AI-Powered Business Operating System', status: 'PLANNED', accent: '#64748B', audience: 'Entrepreneurs & Organizations', purpose: 'Distributed Environment for Virtualized Intelligence & Logic', platform: 'Unified Cloud Workspace (Conceptual)', availability: 'Conceptual / R&D', desc: 'Distributed Environment for Virtualized Intelligence and Logic Operating System unifying CRM, billing, HR, projects, and AI workflows.', features: ['Business Ops, CRM & Billing', 'HR, Projects & Communication', 'AI-Powered Unified Workspace'], pageUrl: '/products/devil-os.html', externalUrl: '/products/devil-os.html', ctaLabel: 'Explore Vision' }
+];
+
+window.renderAdminProductsTable = function() {
+  const tbody = document.getElementById('admin-products-tbody');
+  const cnt = document.getElementById('sidebar-products-count');
+  if (cnt) cnt.textContent = window.adminProductsCatalog.length;
+  if (!tbody) return;
+  tbody.innerHTML = window.adminProductsCatalog.map((p, idx) => `
+    <tr>
+      <td><input type="text" class="form-control" value="${escapeHtml(p.name)}" onchange="adminProductsCatalog[${idx}].name=this.value" style="min-width:120px; font-size:0.8rem;"></td>
+      <td><input type="text" class="form-control" value="${escapeHtml(p.category)}" onchange="adminProductsCatalog[${idx}].category=this.value" style="min-width:160px; font-size:0.8rem;"></td>
+      <td>
+        <select class="form-control" onchange="adminProductsCatalog[${idx}].status=this.value" style="min-width:130px; font-size:0.8rem;">
+          <option value="LAUNCHED" ${p.status === 'LAUNCHED' ? 'selected' : ''}>LAUNCHED</option>
+          <option value="IN DEVELOPMENT" ${p.status === 'IN DEVELOPMENT' ? 'selected' : ''}>IN DEVELOPMENT</option>
+          <option value="PLANNED" ${p.status === 'PLANNED' ? 'selected' : ''}>PLANNED</option>
+        </select>
+      </td>
+      <td><input type="text" class="form-control" value="${escapeHtml(p.desc)}" onchange="adminProductsCatalog[${idx}].desc=this.value" style="min-width:210px; font-size:0.8rem;"></td>
+      <td><input type="text" class="form-control" value="${escapeHtml(p.externalUrl || '')}" onchange="adminProductsCatalog[${idx}].externalUrl=this.value" style="min-width:160px; font-size:0.8rem;"></td>
+      <td><button type="button" class="btn btn-secondary" onclick="adminProductsCatalog.splice(${idx}, 1); renderAdminProductsTable();" style="padding:5px 10px; font-size:0.75rem; color:#f43f5e;">Delete</button></td>
+    </tr>
+  `).join('');
+};
+
+window.addAdminProductItem = function() {
+  window.adminProductsCatalog.push({
+    id: 'product-' + Date.now(),
+    name: 'New Product',
+    category: 'Software Product',
+    status: 'PLANNED',
+    accent: '#2563EB',
+    audience: 'Businesses',
+    purpose: 'Digital workflow solution',
+    platform: 'Web',
+    availability: 'Planned',
+    desc: 'Product description',
+    features: ['Core Feature'],
+    pageUrl: '/products.html',
+    externalUrl: '/products.html',
+    ctaLabel: 'Learn More'
+  });
+  window.renderAdminProductsTable();
+};
+
+window.loadAdminProductsCatalog = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_PRODUCTS_CATALOG')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (Array.isArray(parsed) && parsed.length) window.adminProductsCatalog = parsed;
+      }
+    } catch (e) {}
+  }
+  window.renderAdminProductsTable();
+};
+
+window.saveProductsCatalogToSupabase = async function() {
+  const statusEl = document.getElementById('admin-products-status');
+  if (!supabaseClient) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Supabase client not connected.'; }
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_PRODUCTS_CATALOG',
+      user_id: 'ADMIN',
+      user_name: 'Elite Admin',
+      language: 'json',
+      status: 'PUBLISHED',
+      line_count: window.adminProductsCatalog.length,
+      error_message: JSON.stringify(window.adminProductsCatalog)
+    }]);
+    if (error) throw error;
+    if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Products catalog published to Supabase.'; }
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Failed to publish: ' + err.message; }
+  }
+};
 

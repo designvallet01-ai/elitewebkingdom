@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Services &amp; Technology Solutions | Elite Web Kingdom</title>
+  <meta name="description" content="Technology solutions built for ambitious businesses. Explore 12 custom software, web, mobile, SaaS, AI, cloud, and consulting services by Elite Web Kingdom.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.elitewebkingdom.in/services">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.elitewebkingdom.in/services">
+  <meta property="og:title" content="Services & Technology Solutions | Elite Web Kingdom">
+  <meta property="og:description" content="From custom software engineering to enterprise digital platforms, we transform business requirements into reliable digital solutions.">
+  <meta property="og:image" content="https://www.elitewebkingdom.in/logo.jpeg">
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20.0">
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="services.html" class="nav-link active">Services</a></li>
+          <li><a href="index.html#products" class="nav-link">Products</a></li>
+          <li><a href="index.html#portfolio" class="nav-link">Portfolio</a></li>
+          <li><a href="careers.html" class="nav-link">Careers</a></li>
+          <li><a href="/compiler/" class="nav-link">Elite IDE <span class="nav-pill nav-pill-pro">LIVE</span></a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta" style="display:flex;align-items:center;gap:10px;">
+        <a href="#enquiry" class="btn btn-primary">Start Service Enquiry &rarr;</a>
+        <button type="button" id="services-mobile-toggle" aria-label="Toggle Menu" style="display:none;background:none;border:1px solid var(--border-light);border-radius:8px;padding:6px 10px;font-size:1.1rem;cursor:pointer;" onclick="document.getElementById('nav-menu').classList.toggle('active')">☰</button>
+      </div>
+      <style>@media(max-width:900px){#services-mobile-toggle{display:inline-flex!important;} #nav-menu.active{display:flex!important;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#fff;padding:16px 24px;border-bottom:1px solid var(--border-light);z-index:99;}}</style>
+    </div>
+  </header>
+
+  <main style="padding-top: 108px; padding-bottom: 72px;">
+    <!-- Hero -->
+    <section class="container" style="max-width: 1120px; margin-bottom: 56px;">
+      <nav aria-label="Breadcrumb" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+        <a href="index.html" style="color: var(--primary-blue); text-decoration:none;">Home</a> &rsaquo;
+        <span>Services</span>
+      </nav>
+      <span class="section-subtitle">COMPLETE SERVICES ECOSYSTEM</span>
+      <h1 style="font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 800; color: var(--text-dark); line-height: 1.15; margin: 10px 0 16px; max-width: 820px;">
+        Technology Solutions Built for <span class="gradient-text">Ambitious Businesses.</span>
+      </h1>
+      <p style="font-size: 1.08rem; color: var(--text-muted); max-width: 760px; line-height: 1.7; margin-bottom: 26px;">
+        From custom software engineering to enterprise digital platforms, we transform business requirements into reliable digital solutions.
+      </p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="#services-catalog" class="btn btn-primary">Browse 12 Services &rarr;</a>
+        <a href="#enquiry" class="btn btn-secondary">Submit Project Requirements</a>
+      </div>
+    </section>
+
+    <!-- 12 Services Grid -->
+    <section class="container" id="services-catalog" style="max-width: 1120px; margin-bottom: 64px;">
+      <div class="section-title-wrapper" style="text-align:left; margin-bottom:20px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;">
+        <div>
+          <span class="section-subtitle">Engineering Practices</span>
+          <h2 class="section-title" style="text-align:left;">Services Overview</h2>
+        </div>
+        <input type="search" id="services-public-search" class="form-control" placeholder="Search services..." style="max-width:260px;" oninput="filterPublicServices()">
+      </div>
+      <div id="services-category-pills" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;"></div>
+      <div id="services-catalog-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px;"></div>
+    </section>
+
+    <!-- Dynamic Service Detail Modal (supports custom/added services as well as static pages) -->
+    <div id="service-detail-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.7); z-index:1300; align-items:center; justify-content:center; padding:18px;">
+      <div style="background:#fff; border-radius:16px; max-width:620px; width:100%; padding:26px; box-shadow:0 24px 60px rgba(15,23,42,0.28); max-height:90vh; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div>
+            <span id="sdm-cat" style="font-size:0.72rem; font-weight:800; color:var(--primary-blue); text-transform:uppercase;"></span>
+            <h3 id="sdm-title" style="font-size:1.35rem; font-weight:800; color:var(--text-dark); margin:4px 0 8px;"></h3>
+          </div>
+          <button type="button" onclick="document.getElementById('service-detail-modal').style.display='none'" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+        </div>
+        <img id="sdm-img" src="" alt="" style="display:none; width:100%; max-height:220px; object-fit:cover; border-radius:10px; margin-bottom:14px;">
+        <p id="sdm-desc" style="font-size:0.94rem; color:var(--text-muted); line-height:1.65; margin-bottom:18px;"></p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a id="sdm-page-link" href="#" class="btn btn-secondary" style="font-size:0.85rem;">Open Dedicated Page &rarr;</a>
+          <button type="button" id="sdm-quote-btn" class="btn btn-primary" style="font-size:0.85rem;">Request a Quote</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Industry Solutions -->
+    <section class="section section-alt" id="industries" style="padding: 56px 0;">
+      <div class="container" style="max-width: 1120px;">
+        <span class="section-subtitle">Domain Alignment</span>
+        <h2 class="section-title" style="text-align:left; margin-bottom:10px;">Industry Solutions</h2>
+        <p style="color:var(--text-muted); max-width:740px; margin-bottom:26px;">We clearly distinguish sectors where we have delivered live systems from target industries where our architecture applies.</p>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Education</strong><span style="font-size:0.72rem; font-weight:700; color:#059669;">DELIVERED EXPERIENCE</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Coding lab IDEs, exam proctoring &amp; certificate verification.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Retail &amp; E-Commerce</strong><span style="font-size:0.72rem; font-weight:700; color:#059669;">DELIVERED EXPERIENCE</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Online storefronts, silk &amp; dairy D2C platforms, billing tools.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Agriculture &amp; Dairy</strong><span style="font-size:0.72rem; font-weight:700; color:#059669;">DELIVERED EXPERIENCE</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Farm operations web portals and local supply digital presence.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Startups &amp; SMBs</strong><span style="font-size:0.72rem; font-weight:700; color:#059669;">DELIVERED EXPERIENCE</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Custom MVPs, client portals, and workflow automation.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Healthcare</strong><span style="font-size:0.72rem; font-weight:700; color:#1D4ED8;">TARGET INDUSTRY</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Appointment scheduling, clinic portals, and encrypted records.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Manufacturing</strong><span style="font-size:0.72rem; font-weight:700; color:#1D4ED8;">TARGET INDUSTRY</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Inventory ledgers, vendor orders, and production tracking.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Finance</strong><span style="font-size:0.72rem; font-weight:700; color:#1D4ED8;">TARGET INDUSTRY</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">GST billing, ledger dashboards, and role-audited workflows.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Logistics</strong><span style="font-size:0.72rem; font-weight:700; color:#1D4ED8;">TARGET INDUSTRY</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Shipment tracking portals and dispatch status APIs.</p></div>
+          <div class="glass-card" style="padding:16px;"><strong style="display:block;">Professional Services</strong><span style="font-size:0.72rem; font-weight:700; color:#1D4ED8;">TARGET INDUSTRY</span><p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">Client onboarding, document vaults, and milestone portals.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Capabilities -->
+    <section class="container" id="tech-stack" style="max-width: 1120px; padding: 56px 20px;">
+      <span class="section-subtitle">Verified Engineering Stack</span>
+      <h2 class="section-title" style="text-align:left; margin-bottom:22px;">Technology Capabilities</h2>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:16px;">
+        <div class="glass-card" style="padding:20px;"><strong>Frontend</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:8px;">React, Next.js, HTML5, CSS3, JavaScript (ES6+)</p></div>
+        <div class="glass-card" style="padding:20px;"><strong>Backend</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:8px;">Node.js, Python, Java, REST &amp; Serverless APIs</p></div>
+        <div class="glass-card" style="padding:20px;"><strong>Database</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:8px;">PostgreSQL, Supabase, Row-Level Security</p></div>
+        <div class="glass-card" style="padding:20px;"><strong>Mobile</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:8px;">Android (Kotlin), Cross-Platform Web/App Hybrids</p></div>
+        <div class="glass-card" style="padding:20px;"><strong>Cloud &amp; Desktop</strong><p style="font-size:0.86rem; color:var(--text-muted); margin-top:8px;">Vercel, AWS, Cloudflare, Electron (macOS &amp; Windows)</p></div>
+      </div>
+    </section>
+
+    <!-- Smart Service Enquiry System -->
+    <section class="container" id="enquiry" style="max-width: 860px; padding-bottom: 56px;">
+      <div class="glass-card" style="padding: 32px;">
+        <span class="section-subtitle">Smart Project Scoping</span>
+        <h2 style="font-size: 1.65rem; font-weight: 800; color: var(--text-dark); margin: 8px 0 8px;">Service Enquiry &amp; Requirements Form</h2>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 22px;">Select your service to unlock tailored technical requirement fields.</p>
+
+        <form id="service-enquiry-form" style="display:grid; gap:16px;">
+          <input type="text" id="enq-hp" tabindex="-1" autocomplete="off" style="display:none;" aria-hidden="true">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div>
+              <label for="enq-name" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Full Name *</label>
+              <input type="text" id="enq-name" class="form-control" required placeholder="Your full name">
+            </div>
+            <div>
+              <label for="enq-email" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Business Email *</label>
+              <input type="email" id="enq-email" class="form-control" required placeholder="name@company.com">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+            <div>
+              <label for="enq-phone" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Phone Number *</label>
+              <input type="tel" id="enq-phone" class="form-control" required placeholder="+91 98765 43210">
+            </div>
+            <div>
+              <label for="enq-company" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Company Name</label>
+              <input type="text" id="enq-company" class="form-control" placeholder="Company or Organization">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+            <div>
+              <label for="enq-service" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Service Required *</label>
+              <select id="enq-service" class="form-control" required>
+                <option value="Custom Software Development">Custom Software Development</option>
+                <option value="Website Development">Website Development</option>
+                <option value="Mobile Application Development">Mobile Application Development</option>
+                <option value="SaaS Product Development">SaaS Product Development</option>
+                <option value="Enterprise Software Solutions">Enterprise Software Solutions</option>
+                <option value="AI Integration and Automation">AI Integration and Automation</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="Cloud Solutions and Deployment">Cloud Solutions and Deployment</option>
+                <option value="E-commerce Development">E-commerce Development</option>
+                <option value="API and System Integration">API and System Integration</option>
+                <option value="Maintenance and Technical Support">Maintenance and Technical Support</option>
+                <option value="IT Consulting">IT Consulting</option>
+              </select>
+            </div>
+            <div>
+              <label for="enq-budget" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Estimated Budget *</label>
+              <select id="enq-budget" class="form-control" required>
+                <option value="₹25,000 - ₹50,000">₹25,000 - ₹50,000</option>
+                <option value="₹50,000 - ₹1,50,000">₹50,000 - ₹1,50,000</option>
+                <option value="₹1,50,000 - ₹5,00,000">₹1,50,000 - ₹5,00,000</option>
+                <option value="₹5,00,000+ / Enterprise">₹5,00,000+ / Enterprise</option>
+              </select>
+            </div>
+            <div>
+              <label for="enq-timeline" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Expected Timeline *</label>
+              <select id="enq-timeline" class="form-control" required>
+                <option value="2-4 Weeks">2-4 Weeks</option>
+                <option value="1-2 Months">1-2 Months</option>
+                <option value="2-4 Months">2-4 Months</option>
+                <option value="Flexible / Phased">Flexible / Phased</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Smart Project Requirements -->
+          <div id="dynamic-requirements-box" style="padding:16px; border-radius:12px; background:rgba(37,99,235,0.04); border:1px solid rgba(37,99,235,0.16); display:grid; gap:12px;"></div>
+
+          <div>
+            <label for="enq-desc" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:6px;">Project Description *</label>
+            <textarea id="enq-desc" class="form-control" rows="4" required minlength="15" placeholder="Describe your goals, key workflows, and any reference links..."></textarea>
+          </div>
+          <button type="submit" id="enq-submit-btn" class="btn btn-primary" style="justify-self:start;">Submit Service Enquiry &rarr;</button>
+          <div id="enq-status" style="font-size:0.9rem; font-weight:600;"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="container" style="max-width: 860px;">
+      <h2 style="font-size:1.4rem; font-weight:800; color:var(--text-dark); margin-bottom:14px;">Services FAQs</h2>
+      <div style="display:grid; gap:12px;">
+        <details class="glass-card" style="padding:16px 20px;">
+          <summary style="font-weight:700; cursor:pointer;">How do I know which service fits my business requirement?</summary>
+          <p style="margin-top:10px; font-size:0.88rem; color:var(--text-muted);">Select the closest category in the enquiry form above or choose IT Consulting — our team will map the exact architecture during scoping.</p>
+        </details>
+        <details class="glass-card" style="padding:16px 20px;">
+          <summary style="font-weight:700; cursor:pointer;">Are estimates final?</summary>
+          <p style="margin-top:10px; font-size:0.88rem; color:var(--text-muted);">Calculator and budget selections are indicative starting ranges. Final pricing and timelines are confirmed after formal technical scoping.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-light); padding: 26px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+    <div class="container">&copy; 2026 Elite Web Kingdom. | <a href="index.html" style="color:var(--primary-blue);">Home</a> &bull; <a href="careers.html" style="color:var(--primary-blue);">Careers</a> &bull; <a href="privacy-policy.html" style="color:var(--primary-blue);">Privacy</a> &bull; <a href="terms.html" style="color:var(--primary-blue);">Terms</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const DEFAULT_SERVICES = [
+      { id: 'Custom Software Development', slug: '/software-development', cat: 'Engineering', desc: 'Tailored internal tools, workflow engines, and desktop/cloud applications.', available: true, showPrice: true },
+      { id: 'Website Development', slug: '/web-development', cat: 'Web', desc: 'High-speed, SEO-engineered corporate websites and web applications.', available: true, showPrice: true },
+      { id: 'Mobile Application Development', slug: '/mobile-app-development', cat: 'Mobile', desc: 'Android, iOS, and cross-platform mobile apps with cloud sync.', available: true, showPrice: true },
+      { id: 'SaaS Product Development', slug: '/saas-development', cat: 'SaaS', desc: 'Multi-tenant subscription platforms with billing and RBAC.', available: true, showPrice: true },
+      { id: 'Enterprise Software Solutions', slug: '/enterprise-solutions', cat: 'Enterprise', desc: 'ERP, CRM, inventory, and multi-branch operations software.', available: true, showPrice: false },
+      { id: 'AI Integration and Automation', slug: '/ai-integration', cat: 'AI', desc: 'Server-side LLM assistants, RAG search, and workflow automation.', available: true, showPrice: false },
+      { id: 'UI/UX Design', slug: '/ui-ux-design', cat: 'Design', desc: 'Design systems, responsive layouts, and conversion-focused prototypes.', available: true, showPrice: true },
+      { id: 'Cloud Solutions and Deployment', slug: '/cloud-solutions', cat: 'Cloud', desc: 'Serverless hosting, PostgreSQL scaling, CI/CD, and TLS security.', available: true, showPrice: true },
+      { id: 'E-commerce Development', slug: '/ecommerce-development', cat: 'Commerce', desc: 'Custom storefronts, checkout gateways, and order management.', available: true, showPrice: true },
+      { id: 'API and System Integration', slug: '/api-integration', cat: 'Integration', desc: 'REST APIs, webhooks, payment bridges, and database sync.', available: true, showPrice: true },
+      { id: 'Maintenance and Technical Support', slug: '/maintenance-support', cat: 'Support', desc: 'Ongoing audits, bug resolution, security patches, and updates.', available: true, showPrice: true },
+      { id: 'IT Consulting', slug: '/it-consulting', cat: 'Advisory', desc: 'Architecture reviews, stack selection, and digital roadmapping.', available: true, showPrice: false }
+    ];
+
+    const REQUIREMENTS_MAP = {
+      'Website Development': [
+        { key: 'Number of Pages', type: 'text', placeholder: 'e.g. 5-10 pages or dynamic portal' },
+        { key: 'Website Category', type: 'text', placeholder: 'e.g. Corporate, Portfolio, Educational, Landing' },
+        { key: 'Required Integrations', type: 'text', placeholder: 'e.g. WhatsApp, CRM, Analytics, Forms' }
+      ],
+      'Mobile Application Development': [
+        { key: 'Target Platforms', type: 'text', placeholder: 'Android / iOS / Cross-platform' },
+        { key: 'Backend Requirements', type: 'text', placeholder: 'e.g. Auth, Push Notifications, Real-time DB' }
+      ],
+      'Custom Software Development': [
+        { key: 'Business Workflow', type: 'text', placeholder: 'Core process to automate' },
+        { key: 'User Roles', type: 'text', placeholder: 'e.g. Admin, Staff, Manager, Client' },
+        { key: 'Required Modules', type: 'text', placeholder: 'e.g. Billing, Reports, Inventory' },
+        { key: 'Integration Requirements', type: 'text', placeholder: 'Existing tools or APIs to connect' }
+      ],
+      'SaaS Product Development': [
+        { key: 'Target Customers', type: 'text', placeholder: 'B2B / B2C / Institutions' },
+        { key: 'Subscription Model', type: 'text', placeholder: 'Monthly / Annual / Usage-based' },
+        { key: 'Multi-Tenancy Needs', type: 'text', placeholder: 'Workspace isolation / Custom domains' },
+        { key: 'Required Modules', type: 'text', placeholder: 'Billing, RBAC, Analytics, API' }
+      ]
+    };
+
+    const sb = window.supabase.createClient(
+      'https://jgvgqgbhzadxvcolgvly.supabase.co',
+      'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+    );
+
+    let loadedCatalog = DEFAULT_SERVICES;
+    let activeServiceCat = 'All';
+
+    function escHtml(v) {
+      return String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderPublicServices() {
+      const visible = loadedCatalog.filter(s => s.available !== false);
+      const cats = ['All', ...Array.from(new Set(visible.map(s => s.cat).filter(Boolean)))];
+      const pillsEl = document.getElementById('services-category-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = cats.map(c => `
+          <button type="button" onclick="setPublicServiceCat('${escHtml(c)}')" style="padding:6px 14px; border-radius:999px; font-size:0.8rem; font-weight:700; cursor:pointer; border:1px solid ${activeServiceCat === c ? 'var(--primary-blue)' : 'var(--border-light)'}; background:${activeServiceCat === c ? 'var(--primary-blue)' : '#fff'}; color:${activeServiceCat === c ? '#fff' : 'var(--text-dark)'};">${escHtml(c)}</button>
+        `).join('');
+      }
+
+      const q = (document.getElementById('services-public-search')?.value || '').trim().toLowerCase();
+      const filtered = visible.filter(s => {
+        if (activeServiceCat !== 'All' && s.cat !== activeServiceCat) return false;
+        if (q && !`${s.id} ${s.cat} ${s.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('services-catalog-grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="glass-card" style="padding:28px; text-align:center; grid-column:1/-1; color:var(--text-muted);">No published services match your filter.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((s) => {
+        const cleanSlug = String(s.slug || '').replace(/\.html$/, '');
+        const detailHref = STATIC_SERVICE_SLUGS.has(cleanSlug)
+          ? cleanSlug
+          : `/services/${encodeURIComponent(cleanSlug.replace(/^\/+|\/+$/g, ''))}`;
+        return `
+        <div class="glass-card" style="padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div>
+            ${s.imageUrl ? `<div style="aspect-ratio:16/10; width:100%; border-radius:10px; overflow:hidden; background:#f8fafc; border:1px solid var(--border-light); margin-bottom:12px;"><img src="${escHtml(s.imageUrl)}" alt="${escHtml(s.id)}" loading="lazy" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block;"></div>` : ''}
+            <span style="font-size:0.7rem; font-weight:800; color:var(--primary-blue); letter-spacing:0.04em; text-transform:uppercase;">${escHtml(s.cat)}</span>
+            <h3 style="font-size:1.06rem; font-weight:800; color:var(--text-dark); margin:6px 0 8px;">${escHtml(s.id)}</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">${escHtml(s.desc)}</p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border-light); padding-top:12px;">
+            <a href="${escHtml(detailHref)}" style="font-size:0.84rem; font-weight:700; color:var(--primary-blue); text-decoration:none;">View Details &rarr;</a>
+            <div style="display:flex; gap:6px;">
+              <button type="button" onclick="selectServiceForEnquiry('${escHtml(s.id)}')" style="background:var(--primary-blue); color:#fff; border:none; border-radius:8px; padding:6px 11px; font-size:0.76rem; font-weight:700; cursor:pointer;">Get Started</button>
+              <button type="button" onclick="selectServiceForEnquiry('${escHtml(s.id)}')" style="background:none; border:1px solid var(--border-light); border-radius:8px; padding:6px 10px; font-size:0.76rem; font-weight:600; cursor:pointer; color:var(--text-dark);">Request a Quote</button>
+            </div>
+          </div>
+        </div>
+      `; }).join('');
+
+      // Sync enquiry dropdown options with published services
+      const selEl = document.getElementById('enq-service');
+      if (selEl) {
+        const cur = selEl.value;
+        selEl.innerHTML = visible.map(s => `<option value="${escHtml(s.id)}">${escHtml(s.id)}</option>`).join('');
+        if (visible.some(s => s.id === cur)) selEl.value = cur;
+      }
+    }
+
+    window.setPublicServiceCat = function(c) { activeServiceCat = c; renderPublicServices(); };
+    window.filterPublicServices = function() { renderPublicServices(); };
+
+    const STATIC_SERVICE_SLUGS = new Set([
+      '/software-development', '/web-development', '/mobile-app-development', '/saas-development',
+      '/enterprise-solutions', '/ai-integration', '/ui-ux-design', '/cloud-solutions',
+      '/ecommerce-development', '/api-integration', '/maintenance-support', '/it-consulting'
+    ]);
+
+    window.openServiceDetailModal = function(serviceId) {
+      const s = loadedCatalog.find(x => x.id === serviceId || x.slug === serviceId);
+      if (!s || s.available === false) return;
+      document.getElementById('sdm-cat').textContent = s.cat || 'Service';
+      document.getElementById('sdm-title').textContent = s.id;
+      document.getElementById('sdm-desc').textContent = s.seoDesc || s.desc || '';
+      const img = document.getElementById('sdm-img');
+      if (s.imageUrl) {
+        img.src = s.imageUrl;
+        img.alt = s.id;
+        img.style.objectFit = 'contain';
+        img.style.background = '#f8fafc';
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+      const pageLink = document.getElementById('sdm-page-link');
+      const cleanSlug = String(s.slug || '').replace(/\.html$/, '');
+      if (STATIC_SERVICE_SLUGS.has(cleanSlug)) {
+        pageLink.href = cleanSlug + '.html';
+        pageLink.style.display = 'inline-flex';
+      } else {
+        pageLink.style.display = 'none';
+      }
+      document.getElementById('sdm-quote-btn').onclick = () => {
+        document.getElementById('service-detail-modal').style.display = 'none';
+        window.selectServiceForEnquiry(s.id);
+      };
+      document.getElementById('service-detail-modal').style.display = 'flex';
+    };
+
+    async function loadServicesCatalog() {
+      try {
+        const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_SERVICES_CATALOG').order('id', { ascending: false }).limit(1);
+        if (data && data[0]?.error_message) {
+          const parsed = JSON.parse(data[0].error_message);
+          if (Array.isArray(parsed) && parsed.length) loadedCatalog = parsed;
+        }
+      } catch {}
+      renderPublicServices();
+      const detailParam = new URLSearchParams(window.location.search).get('detail');
+      if (detailParam) window.openServiceDetailModal(detailParam);
+    }
+
+    function renderDynamicRequirements(serviceName) {
+      const box = document.getElementById('dynamic-requirements-box');
+      const fields = REQUIREMENTS_MAP[serviceName] || [
+        { key: 'Key Objectives', type: 'text', placeholder: 'Primary operational outcome expected' },
+        { key: 'Existing Systems', type: 'text', placeholder: 'Any current software, website, or API in use' }
+      ];
+      box.innerHTML = `<strong style="font-size:0.82rem; color:var(--primary-blue);">Smart Requirements for ${serviceName}</strong>` +
+        `<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">` +
+        fields.map((f, idx) => `
+          <div>
+            <label for="dyn-req-${idx}" style="display:block; font-size:0.78rem; font-weight:600; margin-bottom:4px;">${f.key}</label>
+            <input type="text" id="dyn-req-${idx}" data-req-key="${f.key}" class="form-control dyn-req-input" placeholder="${f.placeholder}">
+          </div>
+        `).join('') + `</div>`;
+    }
+
+    window.selectServiceForEnquiry = function(serviceName) {
+      const sel = document.getElementById('enq-service');
+      if (sel) {
+        sel.value = serviceName;
+        renderDynamicRequirements(serviceName);
+        document.getElementById('enquiry')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialService = params.get('service');
+    const sel = document.getElementById('enq-service');
+    if (initialService && Array.from(sel.options).some(o => o.value === initialService)) {
+      sel.value = initialService;
+    }
+    renderDynamicRequirements(sel.value);
+    sel.addEventListener('change', () => renderDynamicRequirements(sel.value));
+    loadServicesCatalog();
+
+    document.getElementById('service-enquiry-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (document.getElementById('enq-hp').value) return;
+      const btn = document.getElementById('enq-submit-btn');
+      const statusEl = document.getElementById('enq-status');
+      const requirements = {};
+      document.querySelectorAll('.dyn-req-input').forEach((inp) => {
+        if (inp.value.trim()) requirements[inp.dataset.reqKey] = inp.value.trim();
+      });
+
+      const payload = {
+        fullName: document.getElementById('enq-name').value.trim(),
+        email: document.getElementById('enq-email').value.trim(),
+        phone: document.getElementById('enq-phone').value.trim(),
+        company: document.getElementById('enq-company').value.trim(),
+        service: sel.value,
+        budget: document.getElementById('enq-budget').value,
+        timeline: document.getElementById('enq-timeline').value,
+        description: document.getElementById('enq-desc').value.trim(),
+        requirements
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      statusEl.textContent = '';
+
+      try {
+        const res = await fetch('/api/enquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('API unavailable');
+        const data = await res.json();
+        statusEl.style.color = '#059669';
+        statusEl.textContent = data.message || 'Enquiry submitted successfully.';
+        e.target.reset();
+        renderDynamicRequirements(sel.value);
+      } catch {
+        // Static hosting fallback: insert directly via Supabase SDK
+        try {
+          const reqLines = Object.entries(requirements).map(([k, v]) => `- ${k}: ${v}`).join('\n');
+          const { error } = await sb.from('leads').insert([{
+            name: payload.fullName,
+            email: payload.email,
+            phone: payload.phone,
+            category: `Service Enquiry: ${payload.service}`,
+            message: `Company: ${payload.company || 'N/A'}\nBudget: ${payload.budget} | Timeline: ${payload.timeline}\n${reqLines ? 'Requirements:\n' + reqLines + '\n' : ''}\n${payload.description}`,
+            status: 'New'
+          }]);
+          if (error) throw error;
+          statusEl.style.color = '#059669';
+          statusEl.textContent = 'Enquiry submitted successfully. Our engineering team will review it shortly.';
+          e.target.reset();
+          renderDynamicRequirements(sel.value);
+        } catch (err2) {
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = 'Submission failed. Please check your details or contact us at gowrinarayanaguduru@gmail.com.';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Service Enquiry →';
+      }
+    });
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>

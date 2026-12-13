@@ -84,6 +84,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const pageUrl = window.location.pathname || '/';
         const referrer = document.referrer ? document.referrer.substring(0, 200) : 'direct';
         const timestamp = new Date().toISOString();
+        const isAdminRoute = String(pageUrl || '').toLowerCase().startsWith('/admin');
+        const isLocalDev = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/i.test(hostname || '') || location.protocol === 'file:';
+
+        // Skip admin routes & localhost/dev traffic from public production visitor stats
+        if (isAdminRoute || isLocalDev) {
+          return;
+        }
+
+        // Prevent duplicate event counting on rapid refresh within 30s per page
+        try {
+          const pvKey = 'ewk_pv_' + pageUrl;
+          const lastPv = Number(sessionStorage.getItem(pvKey) || 0);
+          if (Date.now() - lastPv < 30000) return;
+          sessionStorage.setItem(pvKey, String(Date.now()));
+        } catch {}
 
         // Local cache for instant admin offline preview
         try {
@@ -1134,13 +1149,117 @@ function initCookieConsent() {
   }
 }
 
+function initEwkAiAssistant() {
+  // Handled by dedicated Phase 10 /ai-assistant.js module
+  return;
+}
+
+function initNavDropdownsAndActiveSpy() {
+  const dropdowns = document.querySelectorAll('.nav-dropdown');
+  dropdowns.forEach((dd) => {
+    const toggle = dd.querySelector('.nav-dropdown-toggle');
+    if (!toggle) return;
+    toggle.addEventListener('click', (e) => {
+      if (window.innerWidth <= 960) {
+        e.preventDefault();
+        const isOpen = dd.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      }
+    });
+    toggle.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        dd.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      dropdowns.forEach((dd) => {
+        dd.classList.remove('open');
+        dd.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
+
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-menu > li > a.nav-link[href^="#"]');
+  if ('IntersectionObserver' in window && sections.length && navLinks.length) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.getAttribute('id');
+        navLinks.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+        });
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    sections.forEach((sec) => observer.observe(sec));
+  }
+}
+
+async function syncHomepageServicesFromCatalog() {
+  const grid = document.querySelector('#services .services-grid');
+  if (!grid || !window.supabase) return;
+  try {
+    const sb = window.supabase.createClient(
+      'https://jgvgqgbhzadxvcolgvly.supabase.co',
+      'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+    );
+    const { data } = await sb
+      .from('compiler_telemetry')
+      .select('error_message')
+      .eq('session_id', 'ELITE_SERVICES_CATALOG')
+      .order('id', { ascending: false })
+      .limit(1);
+    if (!data || !data[0]?.error_message) return;
+    const parsed = JSON.parse(data[0].error_message);
+    if (!Array.isArray(parsed) || !parsed.length) return;
+
+    const visible = parsed.filter(s => s.available !== false);
+    const staticSlugs = new Set([
+      '/software-development', '/web-development', '/mobile-app-development', '/saas-development',
+      '/enterprise-solutions', '/ai-integration', '/ui-ux-design', '/cloud-solutions',
+      '/ecommerce-development', '/api-integration', '/maintenance-support', '/it-consulting'
+    ]);
+    const esc = (v) => String(v || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    grid.innerHTML = visible.map((s) => {
+      const cleanSlug = String(s.slug || '').replace(/\.html$/, '');
+      const detailHref = staticSlugs.has(cleanSlug)
+        ? cleanSlug + '.html'
+        : `/services.html?detail=${encodeURIComponent(s.slug || s.id)}`;
+      return `
+      <div class="service-card glass-card">
+        ${s.imageUrl ? `<div style="aspect-ratio:16/10; width:100%; border-radius:10px; overflow:hidden; background:#f8fafc; border:1px solid #e2e8f0; margin-bottom:12px;"><img src="${esc(s.imageUrl)}" alt="${esc(s.id)}" loading="lazy" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block;"></div>` : ''}
+        <span style="font-size:0.72rem; font-weight:800; color:var(--primary-blue); text-transform:uppercase;">${esc(s.cat)}</span>
+        <h3 style="margin:6px 0 8px;">${esc(s.id)}</h3>
+        <p>${esc(s.desc)}</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <a href="${esc(detailHref)}" class="service-link">View Details &rarr;</a>
+          <a href="/services.html?service=${encodeURIComponent(s.id)}#enquiry" class="service-link" style="color:var(--text-dark);">Request Quote</a>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (err) {
+    console.warn('Services sync skipped:', err.message);
+  }
+}
+
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     initEliteIdeLaunchSync();
     initCookieConsent();
+    initEwkAiAssistant();
+    initNavDropdownsAndActiveSpy();
+    syncHomepageServicesFromCatalog();
   });
 } else {
   initEliteIdeLaunchSync();
   initCookieConsent();
+  initEwkAiAssistant();
+  initNavDropdownsAndActiveSpy();
+  syncHomepageServicesFromCatalog();
 }
 

@@ -496,31 +496,52 @@
         <span class="logo-text">ELITE WEB KINGDOM</span>
       </a>
 
-      <nav>
+      <nav aria-label="Main navigation">
         <ul class="nav-menu" id="nav-menu">
-          <li><a href="#services" class="nav-link">Services</a></li>
-          <li><a href="#portfolio" class="nav-link">Portfolio</a></li>
-          <li><a href="#about" class="nav-link">Leadership</a></li>
-          <li>
-            <a href="/hackathon.html" class="nav-link" style="color: #fbbf24; font-weight: 700;">
-              <span>Hackathon</span>
-              <span class="nav-pill" style="background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-weight: 800; font-size: 0.65rem; padding: 2px 7px; border-radius: 4px; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);">🔥 ₹1,299</span>
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="/about.html" class="nav-link">About</a></li>
+          <li class="nav-dropdown">
+            <a href="#services" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+              <span>Services</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </a>
+            <div class="nav-dropdown-menu" role="menu">
+              <a href="/software-development" class="nav-dropdown-item" role="menuitem">Custom Software Development</a>
+              <a href="/web-development" class="nav-dropdown-item" role="menuitem">Web Development</a>
+              <a href="/mobile-app-development" class="nav-dropdown-item" role="menuitem">Mobile App Development</a>
+              <a href="/saas-development" class="nav-dropdown-item" role="menuitem">SaaS Development</a>
+              <a href="/enterprise-solutions" class="nav-dropdown-item" role="menuitem">Enterprise Solutions</a>
+              <a href="/ai-integration" class="nav-dropdown-item" role="menuitem">AI Integration</a>
+              <a href="/ui-ux-design" class="nav-dropdown-item" role="menuitem">UI/UX Design</a>
+              <a href="/cloud-solutions" class="nav-dropdown-item" role="menuitem">Cloud Solutions</a>
+              <a href="/services.html" class="nav-dropdown-item" role="menuitem" style="color:var(--primary-blue); border-top:1px solid var(--border-light); margin-top:4px; padding-top:10px;">View All 12 Services &rarr;</a>
+            </div>
           </li>
-          <li><a href="/compiler/" class="nav-link" title="Elite IDE - Professional Online Compiler & Developer Studio">Elite IDE <span class="nav-pill nav-pill-pro">PRO</span></a></li>
-          <li id="nav-item-ide-release"><a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" class="nav-link ide-official-nav-btn" title="Elite IDE Offline Studio" style="color: #4338CA; font-weight: 700;">
-            <span>Desktop IDE</span>
-            <span id="nav-ide-badge" class="nav-pill nav-pill-soon">SOON</span>
-          </a></li>
-          <li><a href="#track" class="nav-link">Tracker</a></li>
-          <li><a href="/verify-certificate.html" class="nav-link" title="Official Certificate Verification Portal">Verify <span class="nav-pill nav-pill-verify">CERT</span></a></li>
-          <li class="mobile-only-item"><a href="#contact" class="btn btn-primary mobile-cta-btn">Get Consultation ↗</a></li>
+          <li class="nav-dropdown">
+            <a href="#products" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+              <span>Products</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </a>
+            <div class="nav-dropdown-menu" role="menu">
+              <a href="/compiler/" class="nav-dropdown-item" role="menuitem"><span>Elite IDE (Live Web)</span><span class="nav-pill nav-pill-pro">LIVE</span></a>
+              <a href="/products/elite-ide.html" class="nav-dropdown-item" role="menuitem">Elite IDE Overview</a>
+              <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" class="nav-dropdown-item" role="menuitem"><span>Desktop IDE Offline</span><span id="nav-ide-badge" class="nav-pill nav-pill-soon">SOON</span></a>
+              <a href="/products/elite-billpro.html" class="nav-dropdown-item" role="menuitem">Elite BillPro</a>
+              <a href="/products/elite-campus-os.html" class="nav-dropdown-item" role="menuitem">Elite Campus OS</a>
+              <a href="/products/devil-os.html" class="nav-dropdown-item" role="menuitem">DEVIL OS</a>
+              <a href="/products.html" class="nav-dropdown-item" role="menuitem" style="color:var(--primary-blue); border-top:1px solid var(--border-light); margin-top:4px; padding-top:10px;">Compare All Products &rarr;</a>
+            </div>
+          </li>
+          <li><a href="/portfolio.html" class="nav-link">Portfolio</a></li>
+          <li><a href="/careers.html" class="nav-link">Careers</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+          <li class="mobile-only-item"><a href="#contact" class="btn btn-primary mobile-cta-btn">Start a Project &rarr;</a></li>
         </ul>
       </nav>
 
       <div class="nav-cta">
         <a href="#contact" class="btn btn-primary">
-          <span>Get Consultation</span>
+          <span>Start a Project</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
@@ -542,36 +563,26 @@
       <div class="hero-content reveal">
         <div class="hero-badge">
           <span class="badge-dot"></span>
-          <span>ENTERPRISE SOFTWARE ENGINEERING • LIMITED SLOTS</span>
+          <span>ELITE WEB KINGDOM • SOFTWARE &amp; DIGITAL SOLUTIONS</span>
         </div>
-        <h1 class="hero-title">Web & Software Development Company <span class="gradient-text">Building Digital Products
-            That Matter</span></h1>
-        <p class="hero-desc">Elite Web Kingdom builds professional websites, custom software, mobile apps, e-commerce
-          platforms, and digital solutions for businesses in India.</p>
+        <h1 class="hero-title">Engineering Ideas.<br><span class="gradient-text">Building Digital Empires.</span></h1>
+        <p class="hero-desc">We design, engineer and deliver digital solutions that help businesses innovate, operate and grow.</p>
 
         <div class="hero-btns">
-          <a href="/hackathon.html" class="btn btn-secondary" style="border-color: rgba(245, 158, 11, 0.6); color: #fbbf24; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);">
-            <span>🏆 National Hackathon 2026</span>
-            <span style="font-size: 0.72rem; background: linear-gradient(135deg, #f59e0b, #ef4444); color: #030712; padding: 2px 7px; border-radius: 4px; font-weight: 800;">₹1,299 / Team</span>
-          </a>
-          <a href="#contact" class="btn btn-primary">
-            Schedule Project Scope
+          <a href="#services" class="btn btn-primary">
+            Explore Our Services
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </a>
+          <a href="#products" class="btn btn-secondary">
+            Explore Our Products
+          </a>
           <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="hero-ide-download-btn" class="btn btn-ide">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span id="hero-ide-btn-text">Elite IDE Offline Studio</span>
             <span id="hero-ide-badge" class="nav-pill nav-pill-soon">SOON</span>
-          </a>
-          <a href="https://wa.me/919985369590" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-              <path
-                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.568-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 6.045L0 24l6.291-1.65a11.86 11.86 0 005.75 1.491h.005c6.554 0 11.89-5.335 11.893-11.893 0-3.174-1.238-6.158-3.487-8.407z" />
-            </svg>
-            WhatsApp Direct
           </a>
         </div>
 
@@ -656,6 +667,36 @@
     </div>
   </div>
 
+  <!-- COMPANY INTRODUCTION: TECHNOLOGY WITH PURPOSE -->
+  <section class="section" id="intro">
+    <div class="container intro-editorial-grid">
+      <div class="reveal">
+        <span class="section-subtitle">About Elite Web Kingdom</span>
+        <h2 class="section-title" style="text-align: left; margin-bottom: 16px;">Technology With Purpose.</h2>
+        <p style="font-size: 1.02rem; color: var(--text-muted); line-height: 1.75; margin-bottom: 14px;">
+          Elite Web Kingdom is an engineering-led software development and digital solutions company. We partner with startups, institutions, and growing enterprises to replace fragmented workflows with clean, maintainable, and secure software.
+        </p>
+        <p style="font-size: 0.96rem; color: var(--text-muted); line-height: 1.75;">
+          Whether we are architecting a custom client platform or building our own software products like Elite IDE, our focus stays grounded in real engineering discipline, clear communication, and long-term reliability.
+        </p>
+      </div>
+      <div class="glass-card reveal" style="padding: 26px; display: grid; gap: 14px;">
+        <div style="border-left: 3px solid var(--primary-blue); padding-left: 14px;">
+          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Custom-Engineered Architecture</strong>
+          <span style="font-size: 0.86rem; color: var(--text-muted);">Clean, modular codebases built for your exact operational rules — not bloated templates.</span>
+        </div>
+        <div style="border-left: 3px solid var(--tech-indigo); padding-left: 14px;">
+          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Transparent Product Lifecycle</strong>
+          <span style="font-size: 0.86rem; color: var(--text-muted);">Live project tracking, documented milestones, and direct access to engineering leadership.</span>
+        </div>
+        <div style="border-left: 3px solid var(--emerald-accent); padding-left: 14px;">
+          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Practical Innovation</strong>
+          <span style="font-size: 0.86rem; color: var(--text-muted);">From multi-language cloud compilers to GST and campus systems, we build tools people actually use.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- INSTANT COST ESTIMATOR WIDGET SECTION -->
   <section class="section" id="estimator">
     <div class="container">
@@ -669,13 +710,15 @@
           <div class="estimator-group">
             <label for="est-service">Select Service Category</label>
             <select id="est-service" class="form-control">
-              <option value="Web Development" data-price="25000" data-time="2-3 Weeks">Full Stack Web Architecture
+              <option value="Website Development" data-price="25000" data-time="2-3 Weeks">Website Development
               </option>
-              <option value="Android App Development" data-price="35000" data-time="3-4 Weeks">Native Android
-                Development</option>
-              <option value="Web & App Development" data-price="60000" data-time="4-6 Weeks">Web & Mobile App Hybrids
+              <option value="Mobile Application" data-price="35000" data-time="3-5 Weeks">Mobile Application
               </option>
-              <option value="iOS App Development" data-price="45000" data-time="3-5 Weeks">Native iOS Development
+              <option value="Custom Software" data-price="45000" data-time="4-6 Weeks">Custom Software
+              </option>
+              <option value="SaaS Platform" data-price="65000" data-time="6-8 Weeks">SaaS Platform
+              </option>
+              <option value="Enterprise Software" data-price="95000" data-time="8-12 Weeks">Enterprise Software
               </option>
             </select>
           </div>
@@ -718,6 +761,9 @@
             </button>
           </div>
         </div>
+        <p style="margin-top: 14px; font-size: 0.78rem; color: var(--text-subtle); text-align: center;">
+          * Indicative estimate only. Final investment and delivery schedule require formal technical scoping and confirmation.
+        </p>
       </div>
     </div>
   </section>
@@ -890,6 +936,154 @@
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </a>
+        </div>
+      </div>
+
+      <!-- Specialized Enterprise Capabilities Grid -->
+      <div class="specialized-services-wrap reveal" style="margin-top: 36px;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; text-align: center;">Specialized Engineering &amp; Consulting Capabilities</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+          <a href="/saas-development" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">SaaS Development &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Multi-tenant subscription platforms, billing, and RBAC.</span>
+          </a>
+          <a href="/enterprise-solutions" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">Enterprise Solutions &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">ERP, CRM, workflow automation, and legacy modernization.</span>
+          </a>
+          <a href="/ai-integration" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">AI Integration &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">LLM assistants, semantic search, and intelligent automation.</span>
+          </a>
+          <a href="/ui-ux-design" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">UI/UX Design &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Design systems, interactive prototypes, and user flows.</span>
+          </a>
+          <a href="/cloud-solutions" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">Cloud Solutions &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">AWS/Vercel architecture, CI/CD, and zero-trust security.</span>
+          </a>
+          <a href="/it-consulting" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">Digital Transformation &amp; IT Consulting &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Technical audits, roadmaps, and system architecture advisory.</span>
+          </a>
+          <a href="/api-integration" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">API &amp; System Integration &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">REST APIs, webhooks, payment bridges, and database sync.</span>
+          </a>
+          <a href="/maintenance-support" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">Maintenance &amp; Support &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Bug fixes, security hygiene, audits, and feature updates.</span>
+          </a>
+        </div>
+        <div style="text-align: center; margin-top: 22px;">
+          <a href="/services.html" class="btn btn-secondary">Explore All 12 Services &amp; Smart Scoping &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCT ECOSYSTEM SECTION -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-title-wrapper reveal">
+        <span class="section-subtitle">Proprietary Software Ecosystem</span>
+        <h2 class="section-title">Products Built by Elite Web Kingdom</h2>
+        <p class="section-desc" style="max-width: 720px; margin: 0 auto;">From live cloud developer tools to upcoming enterprise operating platforms — transparently categorized by release stage.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+        <!-- ELITE IDE -->
+        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #10B981;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">ELITE IDE</span>
+              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3);">LAUNCHED</span>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Multi-language online compiler and offline desktop studio supporting C, C++, Python, Java, Rust, SQL, and college lab workflows.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/compiler/" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.8rem;">Open Live IDE &rarr;</a>
+            <a href="/products/elite-ide.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">Details</a>
+          </div>
+        </div>
+
+        <!-- ELITE BILLPRO -->
+        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #2563EB;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">ELITE BILLPRO</span>
+              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); color: #1D4ED8; border: 1px solid rgba(37, 99, 235, 0.25);">IN DEVELOPMENT</span>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">GST-ready invoicing, inventory tracking, and multi-branch billing platform engineered for Indian SMEs and retail operations.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/products/elite-billpro.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">View Roadmap &rarr;</a>
+          </div>
+        </div>
+
+        <!-- ELITE CAMPUS OS -->
+        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #4F46E5;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">ELITE CAMPUS OS</span>
+              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(79, 70, 229, 0.12); color: #4338CA; border: 1px solid rgba(79, 70, 229, 0.25);">IN DEVELOPMENT</span>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Unified institutional platform for student lab assessments, attendance, proctored coding exams, and academic administration.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/products/elite-campus-os.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">View Architecture &rarr;</a>
+          </div>
+        </div>
+
+        <!-- DEVIL OS -->
+        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #64748B;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">DEVIL OS</span>
+              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(100, 116, 139, 0.12); color: #475569; border: 1px solid rgba(100, 116, 139, 0.25);">PLANNED</span>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Distributed Environment for Virtualized Intelligence and Logic Operating System — planned AI-powered business operating workspace.</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/products/devil-os.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">Explore Vision &rarr;</a>
+          </div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 24px;">
+        <a href="/products.html" class="btn btn-secondary">Compare All Products &amp; Roadmap &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY ELITE WEB KINGDOM SECTION -->
+  <section class="section section-alt" id="why-ewk">
+    <div class="container">
+      <div class="section-title-wrapper reveal">
+        <span class="section-subtitle">Engineering Standards</span>
+        <h2 class="section-title">Why Elite Web Kingdom</h2>
+        <p class="section-desc" style="max-width: 700px; margin: 0 auto;">Built on practical engineering, direct accountability, and software crafted for real-world operations.</p>
+      </div>
+      <div class="why-ewk-grid">
+        <div class="glass-card reveal" style="padding: 22px;">
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Engineering-Driven Development</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Every engagement starts with data modeling, security boundaries, and clean API contracts.</p>
+        </div>
+        <div class="glass-card reveal" style="padding: 22px;">
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Custom-Built Solutions</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Software designed around your workflows so your team never has to fight rigid off-the-shelf tools.</p>
+        </div>
+        <div class="glass-card reveal" style="padding: 22px;">
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Product Innovation</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">We actively build our own developer and enterprise products, bringing real product rigor to client work.</p>
+        </div>
+        <div class="glass-card reveal" style="padding: 22px;">
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Practical Problem Solving</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Focused on measurable speed, reliability, and usability over unnecessary complexity.</p>
+        </div>
+        <div class="glass-card reveal" style="padding: 22px;">
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Long-Term Partnerships</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Ongoing maintenance, security updates, and iterative scaling long after launch day.</p>
         </div>
       </div>
     </div>
@@ -1299,6 +1493,9 @@
           </a>
         </div>
       </div>
+      <div style="text-align: center; margin-top: 28px;">
+        <a href="/portfolio.html" class="btn btn-secondary">Explore Full Portfolio &amp; Case Studies &rarr;</a>
+      </div>
     </div>
   </section>
 
@@ -1310,33 +1507,41 @@
         <h2 class="section-title">How We Engineer Success</h2>
       </div>
 
-      <div class="process-grid">
+      <div class="process-grid-7">
         <div class="process-card glass-card reveal">
           <div class="process-step">01</div>
           <h3 class="process-title">Discover</h3>
-          <p class="process-desc">Comprehensive discovery, user stories, wireframe mapping, and technical architecture
-            planning.</p>
+          <p class="process-desc">Requirements gathering, stakeholder alignment, and operational audit.</p>
         </div>
-
         <div class="process-card glass-card reveal">
           <div class="process-step">02</div>
-          <h3 class="process-title">Design</h3>
-          <p class="process-desc">Drafting state-of-the-art UI mockups with bespoke design systems, fluid
-            micro-interactions, and responsive grids.</p>
+          <h3 class="process-title">Strategize</h3>
+          <p class="process-desc">System architecture, database schema design, and milestone roadmap.</p>
         </div>
-
         <div class="process-card glass-card reveal">
           <div class="process-step">03</div>
-          <h3 class="process-title">Develop</h3>
-          <p class="process-desc">Writing performant, clean ES6+ & React/Node code structures with A+ database security.
-          </p>
+          <h3 class="process-title">Design</h3>
+          <p class="process-desc">Clean design systems, accessible interfaces, and interactive prototypes.</p>
         </div>
-
         <div class="process-card glass-card reveal">
           <div class="process-step">04</div>
-          <h3 class="process-title">Launch</h3>
-          <p class="process-desc">Comprehensive QA auditing, speed optimization, DNS configuration, and live cloud
-            deployment.</p>
+          <h3 class="process-title">Develop</h3>
+          <p class="process-desc">Modular full-stack engineering with security and performance baked in.</p>
+        </div>
+        <div class="process-card glass-card reveal">
+          <div class="process-step">05</div>
+          <h3 class="process-title">Test</h3>
+          <p class="process-desc">Cross-device QA, edge-case verification, and security validation.</p>
+        </div>
+        <div class="process-card glass-card reveal">
+          <div class="process-step">06</div>
+          <h3 class="process-title">Deploy</h3>
+          <p class="process-desc">Zero-downtime cloud rollout, DNS, TLS, and monitoring setup.</p>
+        </div>
+        <div class="process-card glass-card reveal">
+          <div class="process-step">07</div>
+          <h3 class="process-title">Support</h3>
+          <p class="process-desc">Ongoing maintenance, optimization, and iterative feature growth.</p>
         </div>
       </div>
     </div>
@@ -1674,9 +1879,11 @@
         <h4 class="footer-title">Solutions &amp; Products</h4>
         <ul class="footer-links">
           <li><a href="#services" class="footer-link">Enterprise Services</a></li>
-          <li><a href="#portfolio" class="footer-link">Verified Case Studies</a></li>
-          <li><a href="#estimator" class="footer-link">Instant Cost Calculator</a></li>
-          <li><a href="/compiler/" class="footer-link">Elite IDE — Online Compiler ↗</a></li>
+          <li><a href="#products" class="footer-link">Product Ecosystem</a></li>
+          <li><a href="/products/elite-ide.html" class="footer-link">Elite IDE (Launched)</a></li>
+          <li><a href="/products/elite-billpro.html" class="footer-link">Elite BillPro</a></li>
+          <li><a href="/products/elite-campus-os.html" class="footer-link">Elite Campus OS</a></li>
+          <li><a href="/products/devil-os.html" class="footer-link">Devil OS</a></li>
           <li><a href="/store/" class="footer-link">Templates &amp; Free Downloads</a></li>
         </ul>
       </div>
@@ -1684,11 +1891,12 @@
       <div>
         <h4 class="footer-title">Company &amp; Portals</h4>
         <ul class="footer-links">
-          <li><a href="#about" class="footer-link">Executive Leadership</a></li>
+          <li><a href="/about.html" class="footer-link">About Us &amp; Leadership</a></li>
+          <li><a href="/careers.html" class="footer-link">Careers &amp; Internships</a></li>
           <li><a href="#track" class="footer-link">Project Status Tracker</a></li>
           <li><a href="/verify-certificate.html" class="footer-link" style="color: #fbbf24;">Verify Certificate Portal ↗</a></li>
-          <li><a href="https://wa.me/919985369590" target="_blank" rel="noopener noreferrer" class="footer-link">WhatsApp Direct</a></li>
-          <li><a href="mailto:gowrinarayanaguduru@gmail.com" class="footer-link">Direct Email</a></li>
+          <li><a href="/privacy-policy.html" class="footer-link">Privacy Policy</a></li>
+          <li><a href="/terms.html" class="footer-link">Terms &amp; Conditions</a></li>
           <li><a href="admin/index.html" class="footer-link">Admin Portal</a></li>
         </ul>
       </div>
@@ -1864,6 +2072,9 @@
 
   <!-- FLOATING ACTION BUTTONS -->
   <div class="floating-actions">
+    <button type="button" class="floating-btn" id="ewk-ai-toggle" aria-label="Open Elite Web Kingdom AI Assistant" title="EWK AI Assistant (Automated)" style="background: linear-gradient(135deg, #2563EB, #4F46E5); color: #fff; border: none; cursor: pointer;">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    </button>
     <a href="/compiler/"
       class="floating-btn floating-ide" aria-label="Open Elite IDE Online Compiler" title="Open Elite IDE Compiler">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1885,9 +2096,30 @@
     </button>
   </div>
 
+  <!-- EWK AI ASSISTANT DRAWER (Clearly automated, server-side API with grounded fallback) -->
+  <aside id="ewk-ai-drawer" aria-label="Elite Web Kingdom AI Assistant" style="display: none; position: fixed; bottom: 88px; right: 20px; width: min(360px, calc(100vw - 32px)); max-height: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18); z-index: 1200; flex-direction: column; overflow: hidden;">
+    <div style="padding: 12px 16px; background: #0f172a; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <strong style="font-size: 0.9rem; display: block;">EWK AI Assistant</strong>
+        <span style="font-size: 0.7rem; color: #94a3b8;">Automated Assistant &bull; Not Human</span>
+      </div>
+      <button type="button" id="ewk-ai-close" aria-label="Close AI Assistant" style="background: transparent; border: none; color: #cbd5e1; font-size: 1.3rem; cursor: pointer; line-height: 1;">&times;</button>
+    </div>
+    <div id="ewk-ai-messages" style="padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; font-size: 0.85rem; color: #0f172a;">
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 10px;">
+        Hi! I am the automated Elite Web Kingdom AI Assistant. Ask me about our Services, Products (Elite IDE, BillPro, Campus OS, Devil OS), Cost Estimates, Certificate Verification, or Careers.
+      </div>
+    </div>
+    <form id="ewk-ai-form" style="display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e2e8f0; background: #fff;">
+      <input type="text" id="ewk-ai-input" placeholder="Ask about services, products..." required maxlength="500" style="flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; outline: none;">
+      <button type="submit" style="padding: 8px 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">Send</button>
+    </form>
+  </aside>
+
   <!-- Supabase JS Client SDK & JavaScript Logic (Deferred for Instant First Paint & 0ms TBT) -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="script.js?v=26.0"></script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
 </body>
 
 </html>

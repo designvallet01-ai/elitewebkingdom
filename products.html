@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Products Ecosystem | Elite Web Kingdom</title>
+  <meta name="description" content="Innovation that powers what's next. Explore Elite IDE, Elite BillPro, Elite Campus OS, and DEVIL OS by Elite Web Kingdom.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.elitewebkingdom.in/products">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.elitewebkingdom.in/products">
+  <meta property="og:title" content="Products Ecosystem | Elite Web Kingdom">
+  <meta property="og:description" content="Discover digital products engineered to simplify workflows, empower businesses and transform how people build, manage and grow.">
+  <meta property="og:image" content="https://www.elitewebkingdom.in/compiler/og-image.png">
+  <link rel="icon" type="image/jpeg" href="logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=20.0">
+</head>
+<body>
+  <header id="header">
+    <div class="container navbar">
+      <a href="index.html" class="logo-container">
+        <div class="logo-img-wrapper"><img src="logo.jpeg" alt="Elite Web Kingdom" class="logo-img" width="36" height="36"></div>
+        <span class="logo-text">ELITE WEB KINGDOM</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="services.html" class="nav-link">Services</a></li>
+          <li><a href="products.html" class="nav-link active">Products</a></li>
+          <li><a href="index.html#portfolio" class="nav-link">Portfolio</a></li>
+          <li><a href="careers.html" class="nav-link">Careers</a></li>
+          <li><a href="/compiler/" class="nav-link">Elite IDE <span class="nav-pill nav-pill-pro">LIVE</span></a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-primary">Launch Elite IDE &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 108px; padding-bottom: 72px;">
+    <section class="container" style="max-width: 1120px; margin-bottom: 52px;">
+      <nav aria-label="Breadcrumb" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+        <a href="index.html" style="color: var(--primary-blue); text-decoration:none;">Home</a> &rsaquo;
+        <span>Products</span>
+      </nav>
+      <span class="section-subtitle">ELITE PRODUCTS ECOSYSTEM</span>
+      <h1 style="font-size: clamp(2.1rem, 4.2vw, 3.2rem); font-weight: 800; color: var(--text-dark); line-height: 1.15; margin: 10px 0 16px; max-width: 820px;">
+        Innovation That Powers <span class="gradient-text">What's Next.</span>
+      </h1>
+      <p style="font-size: 1.08rem; color: var(--text-muted); max-width: 760px; line-height: 1.7; margin-bottom: 28px;">
+        Discover digital products engineered to simplify workflows, empower businesses and transform how people build, manage and grow.
+      </p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="/products/elite-ide.html" class="btn btn-primary">Explore Elite IDE &rarr;</a>
+        <a href="#comparison" class="btn btn-secondary">Compare Products</a>
+      </div>
+    </section>
+
+    <!-- Dynamic Product Ecosystem Cards -->
+    <section class="container" style="max-width: 1120px; margin-bottom: 64px;">
+      <div id="products-ecosystem-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:20px;"></div>
+    </section>
+
+    <!-- Honest Product Comparison Matrix -->
+    <section class="section section-alt" id="comparison" style="padding: 56px 0;">
+      <div class="container" style="max-width: 1120px;">
+        <span class="section-subtitle">Transparent Roadmap</span>
+        <h2 class="section-title" style="text-align:left; margin-bottom:10px;">Product Comparison Matrix</h2>
+        <p style="color:var(--text-muted); margin-bottom:24px;">Accurate overview of category, audience, platform, and verified release status.</p>
+        <div class="glass-card" style="padding: 0; overflow-x: auto;">
+          <table style="width:100%; border-collapse:collapse; min-width:760px; font-size:0.88rem; text-align:left;">
+            <thead>
+              <tr style="background:rgba(15,23,42,0.04); border-bottom:1px solid var(--border-light);">
+                <th style="padding:14px 16px;">Product</th>
+                <th style="padding:14px 16px;">Category</th>
+                <th style="padding:14px 16px;">Target Audience</th>
+                <th style="padding:14px 16px;">Main Purpose</th>
+                <th style="padding:14px 16px;">Platform</th>
+                <th style="padding:14px 16px;">Availability</th>
+                <th style="padding:14px 16px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="products-comparison-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-light); padding: 26px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+    <div class="container">&copy; 2026 Elite Web Kingdom. | <a href="index.html" style="color:var(--primary-blue);">Home</a> &bull; <a href="services.html" style="color:var(--primary-blue);">Services</a> &bull; <a href="privacy-policy.html" style="color:var(--primary-blue);">Privacy</a> &bull; <a href="terms.html" style="color:var(--primary-blue);">Terms</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'elite-ide',
+        name: 'Elite IDE',
+        category: 'Developer Tools / Cloud & Offline IDE',
+        status: 'LAUNCHED',
+        accent: '#10B981',
+        audience: 'Students, Developers, Colleges',
+        purpose: 'Write, compile, test & debug code online and offline',
+        platform: 'Web Browser, macOS, Windows',
+        availability: 'Live Public Access',
+        desc: 'Modern cloud and offline development environment with interactive stdin, test-case judge, and college lab exam mode.',
+        features: ['Cloud & Offline Compilation', 'Interactive Terminal & Judge', 'College Exam Proctoring'],
+        pageUrl: '/products/elite-ide.html',
+        externalUrl: 'https://www.elitewebkingdom.in/compiler/',
+        ctaLabel: 'Launch IDE'
+      },
+      {
+        id: 'elite-billpro',
+        name: 'Elite BillPro',
+        category: 'Business Management / Billing & Accounting SaaS',
+        status: 'IN DEVELOPMENT',
+        accent: '#2563EB',
+        audience: 'SMEs, Retail, Wholesale Businesses',
+        purpose: 'Billing, GST invoicing, inventory & financial intelligence',
+        platform: 'Web SaaS (Planned Desktop Sync)',
+        availability: 'Early Access Waitlist',
+        desc: 'Configurable business platform for smart billing, invoicing, inventory, expense tracking, and financial reporting.',
+        features: ['Smart Billing & Invoicing', 'Inventory & Expense Tracking', 'Financial Reports & Analytics'],
+        pageUrl: '/products/elite-billpro.html',
+        externalUrl: '/products/elite-billpro.html',
+        ctaLabel: 'Explore Roadmap'
+      },
+      {
+        id: 'elite-campus-os',
+        name: 'Elite Campus OS',
+        category: 'Education Management Platform',
+        status: 'IN DEVELOPMENT',
+        accent: '#4F46E5',
+        audience: 'Schools, Colleges, Institutions',
+        purpose: 'Unified academic, attendance, fees & exam operations',
+        platform: 'Cloud Web Portal',
+        availability: 'Pilot Scoping',
+        desc: 'Unified digital ecosystem for student management, attendance, admissions, fees, examinations, and faculty portals.',
+        features: ['Student & Faculty Management', 'Attendance, Fees & Timetables', 'Examinations & Lab Integration'],
+        pageUrl: '/products/elite-campus-os.html',
+        externalUrl: '/products/elite-campus-os.html',
+        ctaLabel: 'Explore Architecture'
+      },
+      {
+        id: 'devil-os',
+        name: 'DEVIL OS',
+        category: 'AI-Powered Business Operating System',
+        status: 'PLANNED',
+        accent: '#64748B',
+        audience: 'Entrepreneurs & Organizations',
+        purpose: 'Distributed Environment for Virtualized Intelligence & Logic',
+        platform: 'Unified Cloud Workspace (Conceptual)',
+        availability: 'Conceptual / R&D',
+        desc: 'Distributed Environment for Virtualized Intelligence and Logic Operating System unifying CRM, billing, HR, projects, and AI workflows.',
+        features: ['Business Ops, CRM & Billing', 'HR, Projects & Communication', 'AI-Powered Unified Workspace'],
+        pageUrl: '/products/devil-os.html',
+        externalUrl: '/products/devil-os.html',
+        ctaLabel: 'Explore Vision'
+      }
+    ];
+
+    function statusBadgeStyle(status) {
+      const s = (status || '').toUpperCase();
+      if (s === 'LAUNCHED') return 'background:rgba(16,185,129,0.12); color:#059669; border:1px solid rgba(16,185,129,0.3);';
+      if (s === 'IN DEVELOPMENT') return 'background:rgba(37,99,235,0.12); color:#1D4ED8; border:1px solid rgba(37,99,235,0.25);';
+      return 'background:rgba(100,116,139,0.12); color:#475569; border:1px solid rgba(100,116,139,0.25);';
+    }
+
+    async function loadProducts() {
+      let products = DEFAULT_PRODUCTS;
+      try {
+        const sb = window.supabase.createClient(
+          'https://jgvgqgbhzadxvcolgvly.supabase.co',
+          'sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv'
+        );
+        const { data } = await sb.from('compiler_telemetry').select('error_message').eq('session_id', 'ELITE_PRODUCTS_CATALOG').order('id', { ascending: false }).limit(1);
+        if (data && data[0]?.error_message) {
+          const parsed = JSON.parse(data[0].error_message);
+          if (Array.isArray(parsed) && parsed.length) products = parsed;
+        }
+      } catch {}
+
+      document.getElementById('products-ecosystem-grid').innerHTML = products.map(p => `
+        <div class="glass-card" style="padding:24px; display:flex; flex-direction:column; justify-content:space-between; border-top: 3px solid ${p.accent || '#2563EB'};">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <strong style="font-size:1.2rem; color:var(--text-dark);">${p.name}</strong>
+              <span style="font-size:0.7rem; font-weight:800; padding:3px 9px; border-radius:999px; ${statusBadgeStyle(p.status)}">${p.status}</span>
+            </div>
+            <div style="font-size:0.76rem; font-weight:700; color:var(--primary-blue); margin-bottom:10px;">${p.category}</div>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6; margin-bottom:14px;">${p.desc}</p>
+            <ul style="padding-left:18px; font-size:0.82rem; color:var(--text-muted); margin-bottom:18px;">
+              ${(p.features || []).slice(0, 3).map(f => `<li style="margin-bottom:4px;">${f}</li>`).join('')}
+            </ul>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="${p.pageUrl || '/products/' + p.id + '.html'}" class="btn btn-secondary" style="padding:8px 14px; font-size:0.8rem;">Explore ${p.name}</a>
+            ${p.status === 'LAUNCHED' ? `<a href="${p.externalUrl}" class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;">${p.ctaLabel || 'Launch'} &rarr;</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('products-comparison-tbody').innerHTML = products.map(p => `
+        <tr style="border-bottom:1px solid var(--border-light);">
+          <td style="padding:14px 16px; font-weight:700; color:var(--text-dark);"><a href="${p.pageUrl || '#'}" style="color:inherit; text-decoration:none;">${p.name}</a></td>
+          <td style="padding:14px 16px; color:var(--text-muted);">${p.category}</td>
+          <td style="padding:14px 16px; color:var(--text-muted);">${p.audience || '-'}</td>
+          <td style="padding:14px 16px; color:var(--text-muted);">${p.purpose || '-'}</td>
+          <td style="padding:14px 16px; color:var(--text-muted);">${p.platform || '-'}</td>
+          <td style="padding:14px 16px; color:var(--text-muted);">${p.availability || '-'}</td>
+          <td style="padding:14px 16px;"><span style="font-size:0.7rem; font-weight:800; padding:3px 9px; border-radius:999px; ${statusBadgeStyle(p.status)}">${p.status}</span></td>
+        </tr>
+      `).join('');
+    }
+    loadProducts();
+  </script>
+  <script defer src="/ai-assistant.js?v=10.0"></script>
+</body>
+</html>
