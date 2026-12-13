@@ -55,6 +55,12 @@ export function resolveFile(urlPath) {
     if (fs.existsSync(det)) return { file: det, status: 200 };
   }
 
+  // 5. Dynamic certificate verification routes: /verify or /verify/<ID> -> /verify-certificate.html
+  if (/^\/verify(\/[^/]+)?\/?$/.test(cleanPath)) {
+    const ver = path.join(__dirname, 'verify-certificate.html');
+    if (fs.existsSync(ver)) return { file: ver, status: 200 };
+  }
+
   // 5. Genuine 404 fallback
   const notFound = path.join(__dirname, '404.html');
   return { file: fs.existsSync(notFound) ? notFound : null, status: 404 };

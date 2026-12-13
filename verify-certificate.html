@@ -1311,7 +1311,13 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
-      const queryId = urlParams.get('id') || urlParams.get('cert');
+      let queryId = urlParams.get('id') || urlParams.get('cert') || '';
+      if (!queryId) {
+        const pathMatch = window.location.pathname.match(/^\/verify\/([^/]+)\/?$/i);
+        if (pathMatch && pathMatch[1]) {
+          queryId = decodeURIComponent(pathMatch[1]);
+        }
+      }
       if (queryId) {
         const input = document.getElementById('cert-input-id');
         if (input) {
@@ -1342,35 +1348,56 @@
       }
 
       let matchedCert = null;
+      let computedStatus = 'INVALID';
 
-      // 1. Query Supabase
-      if (supabaseClient) {
+      // 1. Call secure rate-limited backend verification endpoint first
+      try {
+        const apiRes = await fetch(`/api/certificates-verify?id=${encodeURIComponent(targetId)}`);
+        if (apiRes.ok) {
+          const data = await apiRes.json();
+          if (data && data.certificate) {
+            matchedCert = data.certificate;
+            computedStatus = data.status || matchedCert.verification_status || 'VALID';
+          }
+        } else if (apiRes.status === 404) {
+          computedStatus = 'INVALID';
+        }
+      } catch {}
+
+      // 2. Fallback to Supabase selecting ONLY public non-PII columns
+      if (!matchedCert && supabaseClient) {
         try {
           const { data, error } = await supabaseClient
             .from('certificates')
-            .select('*')
+            .select('certificate_id,main_heading,recipient_name,award_category,achievement_description,performance_month,issue_date,issuer_name,signatory_name,signatory_role,status')
             .ilike('certificate_id', targetId)
             .limit(1);
 
           if (!error && data && data.length > 0) {
             matchedCert = data[0];
+            computedStatus = String(matchedCert.status || '').toLowerCase() === 'revoked' ? 'REVOKED' : 'VALID';
           }
         } catch (err) {
           console.warn("Supabase lookup error:", err);
         }
       }
 
-      // 2. Fallback to Local Storage
+      // 3. Fallback to Local Storage
       if (!matchedCert) {
         const localList = getStoredCertificates();
-        matchedCert = localList.find(c => 
+        matchedCert = localList.find(c =>
           c.certificate_id && c.certificate_id.trim().toLowerCase() === targetId.toLowerCase()
         );
+        if (matchedCert) {
+          if (String(matchedCert.status || '').toLowerCase() === 'revoked') computedStatus = 'REVOKED';
+          else if (matchedCert.expiry_date && new Date(matchedCert.expiry_date).getTime() < Date.now()) computedStatus = 'EXPIRED';
+          else computedStatus = 'VALID';
+        }
       }
 
-      // URL history
-      const newUrl = `${window.location.pathname}?id=${encodeURIComponent(targetId)}`;
-      window.history.replaceState({ id: targetId }, '', newUrl);
+      // Clean /verify/<ID> URL history
+      const cleanUrl = `/verify/${encodeURIComponent(targetId)}`;
+      window.history.replaceState({ id: targetId }, '', cleanUrl);
 
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -1380,11 +1407,33 @@
         `;
       }
 
-      if (matchedCert) {
-        renderVerifiedSuccess(matchedCert);
-      } else {
+      if (!matchedCert || computedStatus === 'INVALID') {
         renderNotVerified(targetId);
+      } else if (computedStatus === 'REVOKED' || computedStatus === 'EXPIRED') {
+        renderRevokedOrExpired(matchedCert, computedStatus);
+      } else {
+        renderVerifiedSuccess(matchedCert);
       }
+    }
+
+    function renderRevokedOrExpired(cert, statusLabel) {
+      const statusSection = document.getElementById('status-section');
+      const isRevoked = statusLabel === 'REVOKED';
+      statusSection.innerHTML = `
+        <div class="not-verified-card" style="border-color:${isRevoked ? '#dc2626' : '#d97706'};">
+          <div class="not-verified-icon" style="color:${isRevoked ? '#dc2626' : '#d97706'};">✕</div>
+          <h2 class="not-verified-title" style="color:${isRevoked ? '#dc2626' : '#d97706'};">
+            ${isRevoked ? 'REVOKED — Certificate Revoked by Administrator' : 'EXPIRED — Certificate Validity Ended'}
+          </h2>
+          <div class="not-verified-id-badge">${escapeHtml(cert.certificate_id)}</div>
+          <p class="not-verified-text">
+            Holder: <strong>${escapeHtml(cert.recipient_name)}</strong> &bull; Program: <strong>${escapeHtml(cert.program_name || cert.award_category)}</strong><br>
+            ${isRevoked ? 'This credential has been officially revoked and is no longer valid.' : 'This credential has passed its configured expiration date.'}<br>
+            <small>Verified at ${new Date().toLocaleString()} &bull; Contact: gowrinarayanaguduru@gmail.com</small>
+          </p>
+        </div>
+      `;
+      statusSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderNotVerified(enteredId) {
@@ -1408,7 +1457,7 @@
 
     function renderVerifiedSuccess(cert) {
       const statusSection = document.getElementById('status-section');
-      const shareUrl = `${window.location.origin}/verify-certificate.html?id=${encodeURIComponent(cert.certificate_id)}`;
+      const shareUrl = `https://www.elitewebkingdom.in/verify/${encodeURIComponent(cert.certificate_id)}`;
 
       // Hide bulky search hero so certificate takes full center stage
       const hero = document.querySelector('.hero-section');
@@ -1562,10 +1611,14 @@
 
                     <!-- Right: Executive Director Signatory -->
                     <div class="cert-footer-col" style="align-items: flex-end;">
-                      <div class="cert-signature-img">Bathala Harika</div>
-                      <div class="cert-sign-title">Bathala Harika</div>
-                      <div class="cert-sign-role">Executive Director</div>
-                      <div style="font-size: 0.72rem; color: #64748b; margin-top: 1px;">Elite Web Kingdom</div>
+                      <div class="cert-signature-img" style="display:flex;align-items:flex-end;justify-content:center;min-height:48px;">
+                        ${cert.signature_image
+                          ? `<img src="${escapeHtml(cert.signature_image)}" alt="Authorized Signature" style="max-height:48px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;">`
+                          : escapeHtml(cert.signatory_name || 'Bathala Harika')}
+                      </div>
+                      <div class="cert-sign-title">${escapeHtml(cert.signatory_name || 'Bathala Harika')}</div>
+                      <div class="cert-sign-role">${escapeHtml(cert.signatory_role || 'Executive Director')}</div>
+                      <div style="font-size: 0.72rem; color: #64748b; margin-top: 1px;">${escapeHtml(cert.issuer_name || 'Elite Web Kingdom')}</div>
                     </div>
                   </div>
                 </div>

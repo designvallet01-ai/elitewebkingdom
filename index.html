@@ -36,7 +36,7 @@
   <!-- Google Consent Mode v2 (Strict Privacy by Default) -->
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag() { dataLayer.push(arguments); }
     gtag('consent', 'default', {
       'analytics_storage': 'denied',
       'ad_storage': 'denied',
@@ -49,7 +49,7 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-EWK9985369"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-EWK9985369', {
       'send_page_view': true,
@@ -503,7 +503,9 @@
           <li class="nav-dropdown">
             <a href="#services" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
               <span>Services</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </a>
             <div class="nav-dropdown-menu" role="menu">
               <a href="/software-development" class="nav-dropdown-item" role="menuitem">Custom Software Development</a>
@@ -514,28 +516,38 @@
               <a href="/ai-integration" class="nav-dropdown-item" role="menuitem">AI Integration</a>
               <a href="/ui-ux-design" class="nav-dropdown-item" role="menuitem">UI/UX Design</a>
               <a href="/cloud-solutions" class="nav-dropdown-item" role="menuitem">Cloud Solutions</a>
-              <a href="/services.html" class="nav-dropdown-item" role="menuitem" style="color:var(--primary-blue); border-top:1px solid var(--border-light); margin-top:4px; padding-top:10px;">View All 12 Services &rarr;</a>
+              <a href="/services.html" class="nav-dropdown-item" role="menuitem"
+                style="color:var(--primary-blue); border-top:1px solid var(--border-light); margin-top:4px; padding-top:10px;">View
+                All 12 Services &rarr;</a>
             </div>
           </li>
           <li class="nav-dropdown">
             <a href="#products" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
               <span>Products</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </a>
             <div class="nav-dropdown-menu" role="menu">
-              <a href="/compiler/" class="nav-dropdown-item" role="menuitem"><span>Elite IDE (Live Web)</span><span class="nav-pill nav-pill-pro">LIVE</span></a>
+              <a href="/compiler/" class="nav-dropdown-item" role="menuitem"><span>Elite IDE (Live Web)</span><span
+                  class="nav-pill nav-pill-pro">LIVE</span></a>
               <a href="/products/elite-ide.html" class="nav-dropdown-item" role="menuitem">Elite IDE Overview</a>
-              <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" class="nav-dropdown-item" role="menuitem"><span>Desktop IDE Offline</span><span id="nav-ide-badge" class="nav-pill nav-pill-soon">SOON</span></a>
+              <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" class="nav-dropdown-item"
+                role="menuitem"><span>Desktop IDE Offline</span><span id="nav-ide-badge"
+                  class="nav-pill nav-pill-soon">SOON</span></a>
               <a href="/products/elite-billpro.html" class="nav-dropdown-item" role="menuitem">Elite BillPro</a>
               <a href="/products/elite-campus-os.html" class="nav-dropdown-item" role="menuitem">Elite Campus OS</a>
               <a href="/products/devil-os.html" class="nav-dropdown-item" role="menuitem">DEVIL OS</a>
-              <a href="/products.html" class="nav-dropdown-item" role="menuitem" style="color:var(--primary-blue); border-top:1px solid var(--border-light); margin-top:4px; padding-top:10px;">Compare All Products &rarr;</a>
+              <a href="/products.html" class="nav-dropdown-item" role="menuitem"
+                style="color:var(--primary-blue); border-top:1px solid var(--border-light); margin-top:4px; padding-top:10px;">Compare
+                All Products &rarr;</a>
             </div>
           </li>
           <li><a href="/portfolio.html" class="nav-link">Portfolio</a></li>
           <li><a href="/careers.html" class="nav-link">Careers</a></li>
           <li><a href="#contact" class="nav-link">Contact</a></li>
-          <li class="mobile-only-item"><a href="#contact" class="btn btn-primary mobile-cta-btn">Start a Project &rarr;</a></li>
+          <li class="mobile-only-item"><a href="#contact" class="btn btn-primary mobile-cta-btn">Start a Project
+              &rarr;</a></li>
         </ul>
       </nav>
 
@@ -566,7 +578,8 @@
           <span>ELITE WEB KINGDOM • SOFTWARE &amp; DIGITAL SOLUTIONS</span>
         </div>
         <h1 class="hero-title">Engineering Ideas.<br><span class="gradient-text">Building Digital Empires.</span></h1>
-        <p class="hero-desc">We design, engineer and deliver digital solutions that help businesses innovate, operate and grow.</p>
+        <p class="hero-desc">We design, engineer and deliver digital solutions that help businesses innovate, operate
+          and grow.</p>
 
         <div class="hero-btns">
           <a href="#services" class="btn btn-primary">
@@ -579,8 +592,13 @@
           <a href="#products" class="btn btn-secondary">
             Explore Our Products
           </a>
-          <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="hero-ide-download-btn" class="btn btn-ide">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="hero-ide-download-btn"
+            class="btn btn-ide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
             <span id="hero-ide-btn-text">Elite IDE Offline Studio</span>
             <span id="hero-ide-badge" class="nav-pill nav-pill-soon">SOON</span>
           </a>
@@ -659,10 +677,14 @@
       <span class="trust-label">Enterprise Engineering Standards</span>
       <div class="trust-badges">
         <span class="trust-badge-item"><span class="trust-badge-dot"></span>100% Proprietary IP</span>
-        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #10B981;"></span>Zero-Trust Cloud Security</span>
-        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #4F46E5;"></span>Sub-Second Load Speed</span>
-        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #06B6D4;"></span>Direct Founder Oversight</span>
-        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #F59E0B;"></span>SLA-Backed Delivery</span>
+        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #10B981;"></span>Zero-Trust
+          Cloud Security</span>
+        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #4F46E5;"></span>Sub-Second Load
+          Speed</span>
+        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #06B6D4;"></span>Direct Founder
+          Oversight</span>
+        <span class="trust-badge-item"><span class="trust-badge-dot" style="background: #F59E0B;"></span>SLA-Backed
+          Delivery</span>
       </div>
     </div>
   </div>
@@ -674,24 +696,32 @@
         <span class="section-subtitle">About Elite Web Kingdom</span>
         <h2 class="section-title" style="text-align: left; margin-bottom: 16px;">Technology With Purpose.</h2>
         <p style="font-size: 1.02rem; color: var(--text-muted); line-height: 1.75; margin-bottom: 14px;">
-          Elite Web Kingdom is an engineering-led software development and digital solutions company. We partner with startups, institutions, and growing enterprises to replace fragmented workflows with clean, maintainable, and secure software.
+          Elite Web Kingdom is an engineering-led software development and digital solutions company. We partner with
+          startups, institutions, and growing enterprises to replace fragmented workflows with clean, maintainable, and
+          secure software.
         </p>
         <p style="font-size: 0.96rem; color: var(--text-muted); line-height: 1.75;">
-          Whether we are architecting a custom client platform or building our own software products like Elite IDE, our focus stays grounded in real engineering discipline, clear communication, and long-term reliability.
+          Whether we are architecting a custom client platform or building our own software products like Elite IDE, our
+          focus stays grounded in real engineering discipline, clear communication, and long-term reliability.
         </p>
       </div>
       <div class="glass-card reveal" style="padding: 26px; display: grid; gap: 14px;">
         <div style="border-left: 3px solid var(--primary-blue); padding-left: 14px;">
-          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Custom-Engineered Architecture</strong>
-          <span style="font-size: 0.86rem; color: var(--text-muted);">Clean, modular codebases built for your exact operational rules — not bloated templates.</span>
+          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Custom-Engineered
+            Architecture</strong>
+          <span style="font-size: 0.86rem; color: var(--text-muted);">Clean, modular codebases built for your exact
+            operational rules — not bloated templates.</span>
         </div>
         <div style="border-left: 3px solid var(--tech-indigo); padding-left: 14px;">
-          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Transparent Product Lifecycle</strong>
-          <span style="font-size: 0.86rem; color: var(--text-muted);">Live project tracking, documented milestones, and direct access to engineering leadership.</span>
+          <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Transparent Product
+            Lifecycle</strong>
+          <span style="font-size: 0.86rem; color: var(--text-muted);">Live project tracking, documented milestones, and
+            direct access to engineering leadership.</span>
         </div>
         <div style="border-left: 3px solid var(--emerald-accent); padding-left: 14px;">
           <strong style="display: block; color: var(--text-dark); font-size: 0.96rem;">Practical Innovation</strong>
-          <span style="font-size: 0.86rem; color: var(--text-muted);">From multi-language cloud compilers to GST and campus systems, we build tools people actually use.</span>
+          <span style="font-size: 0.86rem; color: var(--text-muted);">From multi-language cloud compilers to GST and
+            campus systems, we build tools people actually use.</span>
         </div>
       </div>
     </div>
@@ -755,14 +785,19 @@
             <button type="button" class="btn btn-primary" id="est-apply-btn">
               Apply Estimate To Proposal
             </button>
-            <button type="button" class="btn btn-whatsapp" id="est-whatsapp-btn" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
-              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.568-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 6.045L0 24l6.291-1.65a11.86 11.86 0 005.75 1.491h.005c6.554 0 11.89-5.335 11.893-11.893 0-3.174-1.238-6.158-3.487-8.407z"/></svg>
+            <button type="button" class="btn btn-whatsapp" id="est-whatsapp-btn"
+              style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.568-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 6.045L0 24l6.291-1.65a11.86 11.86 0 005.75 1.491h.005c6.554 0 11.89-5.335 11.893-11.893 0-3.174-1.238-6.158-3.487-8.407z" />
+              </svg>
               <span>Instant WhatsApp Quote</span>
             </button>
           </div>
         </div>
         <p style="margin-top: 14px; font-size: 0.78rem; color: var(--text-subtle); text-align: center;">
-          * Indicative estimate only. Final investment and delivery schedule require formal technical scoping and confirmation.
+          * Indicative estimate only. Final investment and delivery schedule require formal technical scoping and
+          confirmation.
         </p>
       </div>
     </div>
@@ -828,7 +863,8 @@
             </svg>
           </div>
           <h3 class="service-title">Mobile App Development</h3>
-          <p class="service-desc">Native Android (Kotlin), native iOS (Swift), and Flutter cross-platform applications connecting to secure REST/GraphQL APIs.</p>
+          <p class="service-desc">Native Android (Kotlin), native iOS (Swift), and Flutter cross-platform applications
+            connecting to secure REST/GraphQL APIs.</p>
           <ul class="service-features-list">
             <li class="service-feature-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -868,7 +904,8 @@
             </svg>
           </div>
           <h3 class="service-title">Custom Software & Cloud</h3>
-          <p class="service-desc">Tailored ERP software, internal business automation engines, and scalable PostgreSQL/Supabase cloud backends.</p>
+          <p class="service-desc">Tailored ERP software, internal business automation engines, and scalable
+            PostgreSQL/Supabase cloud backends.</p>
           <ul class="service-features-list">
             <li class="service-feature-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -908,7 +945,8 @@
             </svg>
           </div>
           <h3 class="service-title">E-Commerce Development</h3>
-          <p class="service-desc">High-converting online stores, wholesale textile portals, and digital marketplaces equipped with instant UPI checkout.</p>
+          <p class="service-desc">High-converting online stores, wholesale textile portals, and digital marketplaces
+            equipped with instant UPI checkout.</p>
           <ul class="service-features-list">
             <li class="service-feature-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
@@ -941,39 +979,58 @@
 
       <!-- Specialized Enterprise Capabilities Grid -->
       <div class="specialized-services-wrap reveal" style="margin-top: 36px;">
-        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; text-align: center;">Specialized Engineering &amp; Consulting Capabilities</h3>
+        <h3
+          style="font-size: 1.05rem; font-weight: 700; color: var(--text-dark); margin-bottom: 16px; text-align: center;">
+          Specialized Engineering &amp; Consulting Capabilities</h3>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-          <a href="/saas-development" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/saas-development" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">SaaS Development &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">Multi-tenant subscription platforms, billing, and RBAC.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Multi-tenant subscription platforms, billing,
+              and RBAC.</span>
           </a>
-          <a href="/enterprise-solutions" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/enterprise-solutions" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">Enterprise Solutions &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">ERP, CRM, workflow automation, and legacy modernization.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">ERP, CRM, workflow automation, and legacy
+              modernization.</span>
           </a>
-          <a href="/ai-integration" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/ai-integration" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">AI Integration &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">LLM assistants, semantic search, and intelligent automation.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">LLM assistants, semantic search, and intelligent
+              automation.</span>
           </a>
-          <a href="/ui-ux-design" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/ui-ux-design" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">UI/UX Design &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">Design systems, interactive prototypes, and user flows.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Design systems, interactive prototypes, and user
+              flows.</span>
           </a>
-          <a href="/cloud-solutions" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/cloud-solutions" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">Cloud Solutions &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">AWS/Vercel architecture, CI/CD, and zero-trust security.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">AWS/Vercel architecture, CI/CD, and zero-trust
+              security.</span>
           </a>
-          <a href="/it-consulting" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
-            <strong style="color: var(--primary-blue); font-size: 0.96rem;">Digital Transformation &amp; IT Consulting &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">Technical audits, roadmaps, and system architecture advisory.</span>
+          <a href="/it-consulting" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+            <strong style="color: var(--primary-blue); font-size: 0.96rem;">Digital Transformation &amp; IT Consulting
+              &rarr;</strong>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Technical audits, roadmaps, and system
+              architecture advisory.</span>
           </a>
-          <a href="/api-integration" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/api-integration" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">API &amp; System Integration &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">REST APIs, webhooks, payment bridges, and database sync.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">REST APIs, webhooks, payment bridges, and
+              database sync.</span>
           </a>
-          <a href="/maintenance-support" class="glass-card" style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
+          <a href="/maintenance-support" class="glass-card"
+            style="padding: 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px;">
             <strong style="color: var(--primary-blue); font-size: 0.96rem;">Maintenance &amp; Support &rarr;</strong>
-            <span style="font-size: 0.82rem; color: var(--text-muted);">Bug fixes, security hygiene, audits, and feature updates.</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Bug fixes, security hygiene, audits, and feature
+              updates.</span>
           </a>
         </div>
         <div style="text-align: center; margin-top: 22px;">
@@ -989,64 +1046,84 @@
       <div class="section-title-wrapper reveal">
         <span class="section-subtitle">Proprietary Software Ecosystem</span>
         <h2 class="section-title">Products Built by Elite Web Kingdom</h2>
-        <p class="section-desc" style="max-width: 720px; margin: 0 auto;">From live cloud developer tools to upcoming enterprise operating platforms — transparently categorized by release stage.</p>
+        <p class="section-desc" style="max-width: 720px; margin: 0 auto;">From live cloud developer tools to upcoming
+          enterprise operating platforms — transparently categorized by release stage.</p>
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
         <!-- ELITE IDE -->
-        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #10B981;">
+        <div class="glass-card reveal"
+          style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #10B981;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
               <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">ELITE IDE</span>
-              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3);">LAUNCHED</span>
+              <span
+                style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3);">LAUNCHED</span>
             </div>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Multi-language online compiler and offline desktop studio supporting C, C++, Python, Java, Rust, SQL, and college lab workflows.</p>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Multi-language online compiler
+              and offline desktop studio supporting C, C++, Python, Java, Rust, SQL, and college lab workflows.</p>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="/compiler/" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.8rem;">Open Live IDE &rarr;</a>
-            <a href="/products/elite-ide.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">Details</a>
+            <a href="/compiler/" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.8rem;">Open Live IDE
+              &rarr;</a>
+            <a href="/products/elite-ide.html" class="btn btn-secondary"
+              style="padding: 8px 14px; font-size: 0.8rem;">Details</a>
           </div>
         </div>
 
         <!-- ELITE BILLPRO -->
-        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #2563EB;">
+        <div class="glass-card reveal"
+          style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #2563EB;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
               <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">ELITE BILLPRO</span>
-              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); color: #1D4ED8; border: 1px solid rgba(37, 99, 235, 0.25);">IN DEVELOPMENT</span>
+              <span
+                style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); color: #1D4ED8; border: 1px solid rgba(37, 99, 235, 0.25);">IN
+                DEVELOPMENT</span>
             </div>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">GST-ready invoicing, inventory tracking, and multi-branch billing platform engineered for Indian SMEs and retail operations.</p>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">GST-ready invoicing, inventory
+              tracking, and multi-branch billing platform engineered for Indian SMEs and retail operations.</p>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="/products/elite-billpro.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">View Roadmap &rarr;</a>
+            <a href="/products/elite-billpro.html" class="btn btn-secondary"
+              style="padding: 8px 14px; font-size: 0.8rem;">View Roadmap &rarr;</a>
           </div>
         </div>
 
         <!-- ELITE CAMPUS OS -->
-        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #4F46E5;">
+        <div class="glass-card reveal"
+          style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #4F46E5;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
               <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">ELITE CAMPUS OS</span>
-              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(79, 70, 229, 0.12); color: #4338CA; border: 1px solid rgba(79, 70, 229, 0.25);">IN DEVELOPMENT</span>
+              <span
+                style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(79, 70, 229, 0.12); color: #4338CA; border: 1px solid rgba(79, 70, 229, 0.25);">IN
+                DEVELOPMENT</span>
             </div>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Unified institutional platform for student lab assessments, attendance, proctored coding exams, and academic administration.</p>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Unified institutional platform
+              for student lab assessments, attendance, proctored coding exams, and academic administration.</p>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="/products/elite-campus-os.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">View Architecture &rarr;</a>
+            <a href="/products/elite-campus-os.html" class="btn btn-secondary"
+              style="padding: 8px 14px; font-size: 0.8rem;">View Architecture &rarr;</a>
           </div>
         </div>
 
         <!-- DEVIL OS -->
-        <div class="glass-card reveal" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #64748B;">
+        <div class="glass-card reveal"
+          style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-top: 3px solid #64748B;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
               <span style="font-weight: 800; font-size: 1.15rem; color: var(--text-dark);">DEVIL OS</span>
-              <span style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(100, 116, 139, 0.12); color: #475569; border: 1px solid rgba(100, 116, 139, 0.25);">PLANNED</span>
+              <span
+                style="font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(100, 116, 139, 0.12); color: #475569; border: 1px solid rgba(100, 116, 139, 0.25);">PLANNED</span>
             </div>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Distributed Environment for Virtualized Intelligence and Logic Operating System — planned AI-powered business operating workspace.</p>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">Distributed Environment for
+              Virtualized Intelligence and Logic Operating System — planned AI-powered business operating workspace.</p>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="/products/devil-os.html" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">Explore Vision &rarr;</a>
+            <a href="/products/devil-os.html" class="btn btn-secondary"
+              style="padding: 8px 14px; font-size: 0.8rem;">Explore Vision &rarr;</a>
           </div>
         </div>
       </div>
@@ -1062,28 +1139,39 @@
       <div class="section-title-wrapper reveal">
         <span class="section-subtitle">Engineering Standards</span>
         <h2 class="section-title">Why Elite Web Kingdom</h2>
-        <p class="section-desc" style="max-width: 700px; margin: 0 auto;">Built on practical engineering, direct accountability, and software crafted for real-world operations.</p>
+        <p class="section-desc" style="max-width: 700px; margin: 0 auto;">Built on practical engineering, direct
+          accountability, and software crafted for real-world operations.</p>
       </div>
       <div class="why-ewk-grid">
         <div class="glass-card reveal" style="padding: 22px;">
-          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Engineering-Driven Development</strong>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Every engagement starts with data modeling, security boundaries, and clean API contracts.</p>
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Engineering-Driven
+            Development</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Every engagement starts with data
+            modeling, security boundaries, and clean API contracts.</p>
         </div>
         <div class="glass-card reveal" style="padding: 22px;">
-          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Custom-Built Solutions</strong>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Software designed around your workflows so your team never has to fight rigid off-the-shelf tools.</p>
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Custom-Built
+            Solutions</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Software designed around your
+            workflows so your team never has to fight rigid off-the-shelf tools.</p>
         </div>
         <div class="glass-card reveal" style="padding: 22px;">
-          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Product Innovation</strong>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">We actively build our own developer and enterprise products, bringing real product rigor to client work.</p>
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Product
+            Innovation</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">We actively build our own developer
+            and enterprise products, bringing real product rigor to client work.</p>
         </div>
         <div class="glass-card reveal" style="padding: 22px;">
-          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Practical Problem Solving</strong>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Focused on measurable speed, reliability, and usability over unnecessary complexity.</p>
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Practical Problem
+            Solving</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Focused on measurable speed,
+            reliability, and usability over unnecessary complexity.</p>
         </div>
         <div class="glass-card reveal" style="padding: 22px;">
-          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Long-Term Partnerships</strong>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Ongoing maintenance, security updates, and iterative scaling long after launch day.</p>
+          <strong style="display:block; font-size:1rem; color:var(--text-dark); margin-bottom:6px;">Long-Term
+            Partnerships</strong>
+          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.6;">Ongoing maintenance, security updates,
+            and iterative scaling long after launch day.</p>
         </div>
       </div>
     </div>
@@ -1095,14 +1183,17 @@
       <div class="section-title-wrapper reveal" style="text-align: center; margin-bottom: 48px;">
         <span class="section-subtitle">EXECUTIVE LEADERSHIP &amp; GOVERNANCE</span>
         <h2 class="section-title">The Leadership Behind Elite Web Kingdom</h2>
-        <p class="section-desc" style="max-width: 760px; margin: 0 auto;">Pioneering enterprise software architecture, cutting-edge digital transformation, and strategic executive leadership to build powerful digital empires worldwide.</p>
+        <p class="section-desc" style="max-width: 760px; margin: 0 auto;">Pioneering enterprise software architecture,
+          cutting-edge digital transformation, and strategic executive leadership to build powerful digital empires
+          worldwide.</p>
       </div>
 
       <div class="about-grid">
         <div class="about-img-container reveal">
           <div class="about-img-frame">
-            <img src="developer.jpeg" alt="Gowri Narayana Guduru - Founder &amp; Lead System Architect of Elite Web Kingdom"
-              class="about-img" width="480" height="560" loading="lazy" decoding="async">
+            <img src="developer.jpeg"
+              alt="Gowri Narayana Guduru - Founder &amp; Lead System Architect of Elite Web Kingdom" class="about-img"
+              width="480" height="560" loading="lazy" decoding="async">
             <div class="about-img-overlay">
               <h3 class="about-caption-title founder-name">Gowri Narayana Guduru</h3>
               <p class="about-caption-subtitle">Founder &amp; Lead System Architect</p>
@@ -1118,7 +1209,8 @@
           <p class="about-desc">
             <strong class="founder-highlight">Gowri Narayana Guduru</strong> is the Founder and Principal System
             Architect behind <strong>Elite Web Kingdom</strong>. With specialized expertise spanning full-stack web
-            architecture, native Android (Kotlin) &amp; iOS (Swift) engineering, zero-trust cloud security, and real-time
+            architecture, native Android (Kotlin) &amp; iOS (Swift) engineering, zero-trust cloud security, and
+            real-time
             database management, Gowri Narayana Guduru designs high-speed software platforms engineered for market
             dominance.
           </p>
@@ -1193,7 +1285,8 @@
             <strong class="founder-highlight">Bathala Harika</strong> is the Executive Director behind
             <strong>Elite Web Kingdom</strong>. Guiding corporate governance, organizational scaling, enterprise client
             partnerships, and high-impact digital initiatives, Bathala Harika oversees institutional execution ensuring
-            world-class engineering standards, rapid project milestones, and enduring business success for clients globally.
+            world-class engineering standards, rapid project milestones, and enduring business success for clients
+            globally.
           </p>
 
           <div class="about-bullets">
@@ -1239,13 +1332,15 @@
           </div>
 
           <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-            <a href="https://wa.me/916281181593?text=Hello%20Executive%20Director%20Bathala%20Harika" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+            <a href="https://wa.me/916281181593?text=Hello%20Executive%20Director%20Bathala%20Harika" target="_blank"
+              rel="noopener noreferrer" class="btn btn-whatsapp">
               Connect with Executive Director on WhatsApp
             </a>
             <a href="mailto:harikabathala05@gmail.com" class="btn btn-secondary">
               harikabathala05@gmail.com ↗
             </a>
-            <a href="tel:6281181593" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+            <a href="tel:6281181593" class="btn btn-secondary"
+              style="display: inline-flex; align-items: center; gap: 6px;">
               📞 +91 6281181593
             </a>
           </div>
@@ -1288,9 +1383,13 @@
         <div class="portfolio-card portfolio-featured glass-card reveal" data-category="saas">
           <div class="portfolio-featured-grid">
             <div>
-              <span class="portfolio-cat" style="color: #4F46E5; font-weight: 800;">FLAGSHIP DEVELOPER PRODUCT / LIVE CLOUD IDE</span>
+              <span class="portfolio-cat" style="color: #4F46E5; font-weight: 800;">FLAGSHIP DEVELOPER PRODUCT / LIVE
+                CLOUD IDE</span>
               <h3 class="portfolio-title" style="font-size: 1.55rem;">Elite IDE &amp; Multi-Language Compiler</h3>
-              <p class="portfolio-description">India's full-featured in-browser compiler studio: real-time Live Co-Editing (?live=), X-Ray Step Tracer &amp; Output Diff, ISO Flowchart PNG/SVG Export, Instant SQL &amp; JDBC Sandboxes, AI Error Healer, Memory/Recursion Visualizers, TCS NQT Packs &amp; College Exam Kiosk.</p>
+              <p class="portfolio-description">India's full-featured in-browser compiler studio: real-time Live
+                Co-Editing (?live=), X-Ray Step Tracer &amp; Output Diff, ISO Flowchart PNG/SVG Export, Instant SQL
+                &amp; JDBC Sandboxes, AI Error Healer, Memory/Recursion Visualizers, TCS NQT Packs &amp; College Exam
+                Kiosk.</p>
               <div class="project-tech-tags">
                 <span class="project-tech-tag">116+ Languages</span>
                 <span class="project-tech-tag">Live Co-Edit</span>
@@ -1316,7 +1415,8 @@
               <div class="ide-offline-header">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span class="ide-offline-title">Elite IDE Offline Studio</span>
-                  <span id="card-ide-status-pill" class="ide-status-pill" style="color: #d97706; background: #FEF3C7; border-color: #FDE68A;">COMING SOON (DRAFT)</span>
+                  <span id="card-ide-status-pill" class="ide-status-pill"
+                    style="color: #d97706; background: #FEF3C7; border-color: #FDE68A;">COMING SOON (DRAFT)</span>
                 </div>
                 <a href="/compiler/" class="portfolio-link">
                   Launch Online IDE ⚡ ↗
@@ -1324,19 +1424,26 @@
               </div>
 
               <div id="card-ide-buttons-wrap" class="ide-dl-buttons-wrap">
-                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-mac-silicon" class="btn" style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
+                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-mac-silicon"
+                  class="btn"
+                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
                   <span>⏳ 🍎 Mac Silicon (Coming Soon)</span>
                 </a>
-                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-mac-intel" class="btn" style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
+                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-mac-intel"
+                  class="btn"
+                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
                   <span>⏳ 💻 Mac Intel (Coming Soon)</span>
                 </a>
-                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-windows" class="btn" style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
+                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-windows"
+                  class="btn"
+                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
                   <span>⏳ 🪟 Windows (Coming Soon)</span>
                 </a>
               </div>
 
               <p class="ide-offline-note">
-                Built-in native GCC, Clang, Python 3.12, interactive terminals &amp; AI Error Healer. 100% offline standalone execution.
+                Built-in native GCC, Clang, Python 3.12, interactive terminals &amp; AI Error Healer. 100% offline
+                standalone execution.
               </p>
             </div>
           </div>
@@ -1655,7 +1762,11 @@
             <span class="faq-icon">+</span>
           </summary>
           <p class="faq-answer">
-            <strong>Bathala Harika</strong> is the <strong>Executive Director</strong> of Elite Web Kingdom. She steers corporate governance, business operations, enterprise client relations, and digital transformation initiatives across our software engineering divisions. You can connect directly via phone/WhatsApp at <a href="https://wa.me/916281181593">+91 6281181593</a> or email <a href="mailto:harikabathala05@gmail.com">harikabathala05@gmail.com</a>.
+            <strong>Bathala Harika</strong> is the <strong>Executive Director</strong> of Elite Web Kingdom. She steers
+            corporate governance, business operations, enterprise client relations, and digital transformation
+            initiatives across our software engineering divisions. You can connect directly via phone/WhatsApp at <a
+              href="https://wa.me/916281181593">+91 6281181593</a> or email <a
+              href="mailto:harikabathala05@gmail.com">harikabathala05@gmail.com</a>.
           </p>
         </details>
 
@@ -1726,8 +1837,8 @@
             <span class="faq-icon">+</span>
           </summary>
           <p class="faq-answer">
-            You can reach out directly via WhatsApp or phone at <a href="https://wa.me/919985369590">+91 9985369590</a>, email <a
-              href="mailto:gowrinarayanaguduru@gmail.com">gowrinarayanaguduru@gmail.com</a>, or submit your
+            You can reach out directly via WhatsApp or phone at <a href="https://wa.me/919985369590">+91 9985369590</a>,
+            email <a href="mailto:gowrinarayanaguduru@gmail.com">gowrinarayanaguduru@gmail.com</a>, or submit your
             project requirements through the consultation form below.
           </p>
         </details>
@@ -1749,7 +1860,8 @@
           <div class="contact-intro">
             <div class="contact-sla-badge">⚡ Avg. Response Time: Under 2 Hours</div>
             <h3>Let's Engineer Together</h3>
-            <p>Ready to elevate your business software? Connect directly with Founder &amp; Lead Developer Gowri Narayana
+            <p>Ready to elevate your business software? Connect directly with Founder &amp; Lead Developer Gowri
+              Narayana
               Guduru.</p>
           </div>
 
@@ -1894,7 +2006,8 @@
           <li><a href="/about.html" class="footer-link">About Us &amp; Leadership</a></li>
           <li><a href="/careers.html" class="footer-link">Careers &amp; Internships</a></li>
           <li><a href="#track" class="footer-link">Project Status Tracker</a></li>
-          <li><a href="/verify-certificate.html" class="footer-link" style="color: #fbbf24;">Verify Certificate Portal ↗</a></li>
+          <li><a href="/verify-certificate.html" class="footer-link" style="color: #fbbf24;">Verify Certificate Portal
+              ↗</a></li>
           <li><a href="/privacy-policy.html" class="footer-link">Privacy Policy</a></li>
           <li><a href="/terms.html" class="footer-link">Terms &amp; Conditions</a></li>
           <li><a href="admin/index.html" class="footer-link">Admin Portal</a></li>
@@ -1918,7 +2031,8 @@
     </div>
 
     <div class="container footer-bottom">
-      <p>&copy; 2026 Elite Web Kingdom. Founder &amp; Principal Architect: Gowri Narayana Guduru | Executive Director: Bathala Harika.</p>
+      <p>&copy; 2026 Elite Web Kingdom. Founder &amp; Principal Architect: Gowri Narayana Guduru | Executive Director:
+        Bathala Harika.</p>
       <div class="contact-socials">
         <a href="https://github.com/designvallet01-ai" target="_blank" rel="noopener noreferrer" class="social-btn"
           aria-label="GitHub"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
@@ -1935,18 +2049,26 @@
   </footer>
 
   <!-- ELITE IDE OFFICIAL DOWNLOAD / LAUNCHPAD MODAL -->
-  <div id="ide-coming-soon-modal" class="ide-modal-overlay" onclick="if(event.target === this) closeIdeComingSoonModal()">
+  <div id="ide-coming-soon-modal" class="ide-modal-overlay"
+    onclick="if(event.target === this) closeIdeComingSoonModal()">
     <div class="ide-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="ide-modal-title">
-      <button onclick="closeIdeComingSoonModal()" class="ide-modal-close" aria-label="Close download modal">&times;</button>
-      
+      <button onclick="closeIdeComingSoonModal()" class="ide-modal-close"
+        aria-label="Close download modal">&times;</button>
+
       <!-- Modal Header -->
       <div class="ide-modal-header">
         <div class="ide-modal-logo">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
         </div>
         <div>
           <div class="ide-modal-badges">
-            <span id="modal-ide-status-badge" class="ide-modal-status-badge" style="color: #f59e0b; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35);">PRE-LAUNCH / COMING SOON</span>
+            <span id="modal-ide-status-badge" class="ide-modal-status-badge"
+              style="color: #f59e0b; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35);">PRE-LAUNCH
+              / COMING SOON</span>
             <span class="ide-modal-version-badge">v2.0.0</span>
           </div>
           <h3 id="ide-modal-title" class="ide-modal-title">Elite IDE (Offline Studio)</h3>
@@ -1954,26 +2076,42 @@
       </div>
 
       <!-- Launch notice when in draft -->
-      <div id="modal-ide-launch-notice" class="ide-modal-notice" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: #fcd34d;">
-        <strong>⚡ Founder Launch Control Notice:</strong> Elite IDE Offline Studio is in final staging. Direct downloads unlock immediately upon Founder Admin Launch.
+      <div id="modal-ide-launch-notice" class="ide-modal-notice"
+        style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: #fcd34d;">
+        <strong>⚡ Founder Launch Control Notice:</strong> Elite IDE Offline Studio is in final staging. Direct downloads
+        unlock immediately upon Founder Admin Launch.
       </div>
 
       <p class="ide-modal-desc">
-        100% Offline Multi-Language Developer Studio by <strong>Elite Web Kingdom</strong>. Built-in native toolchains, interactive terminals, and zero-internet execution.
+        100% Offline Multi-Language Developer Studio by <strong>Elite Web Kingdom</strong>. Built-in native toolchains,
+        interactive terminals, and zero-internet execution.
       </p>
 
       <!-- Included Offline Capabilities -->
       <div class="ide-modal-features">
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>GCC &amp; Clang</span>
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>Python 3.12</span>
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>AI Error Healer</span>
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>Zero Internet Needed</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>GCC &amp; Clang</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>Python 3.12</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>AI Error Healer</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>Zero Internet Needed</span>
       </div>
 
       <!-- System Architecture Detection Banner -->
       <div id="ide-detected-system-banner" class="ide-detected-banner">
         <span style="font-size: 1.05rem;">⚡</span>
-        <div id="ide-detected-system-text"><strong>Detected System: macOS</strong> — Select the matching chip architecture below.</div>
+        <div id="ide-detected-system-text"><strong>Detected System: macOS</strong> — Select the matching chip
+          architecture below.</div>
       </div>
 
       <!-- Platform Selection Cards -->
@@ -1983,7 +2121,10 @@
         <div id="card-dl-mac-silicon" class="ide-os-card ide-os-recommended">
           <div class="ide-os-info">
             <div class="ide-os-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.35"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.35" />
+              </svg>
             </div>
             <div>
               <div class="ide-os-title-row">
@@ -1993,7 +2134,9 @@
               <span class="ide-os-meta">For Mac 2020+ (arm64) • .dmg (130 MB)</span>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="triggerIdeDownload('macSilicon')" id="modal-btn-mac-silicon" class="ide-os-action" style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
+          <a href="javascript:void(0)" onclick="triggerIdeDownload('macSilicon')" id="modal-btn-mac-silicon"
+            class="ide-os-action"
+            style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
             ⏳ Coming Soon
           </a>
         </div>
@@ -2002,7 +2145,19 @@
         <div id="card-dl-mac-intel" class="ide-os-card">
           <div class="ide-os-info">
             <div class="ide-os-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line>
+                <line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line>
+                <line x1="15" y1="20" x2="15" y2="23"></line>
+                <line x1="20" y1="9" x2="23" y2="9"></line>
+                <line x1="20" y1="14" x2="23" y2="14"></line>
+                <line x1="1" y1="9" x2="4" y2="9"></line>
+                <line x1="1" y1="14" x2="4" y2="14"></line>
+              </svg>
             </div>
             <div>
               <div class="ide-os-title-row">
@@ -2012,7 +2167,9 @@
               <span class="ide-os-meta">For Intel Macs (i3 / i5 / i7 / i9) • .dmg (134 MB)</span>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="triggerIdeDownload('macIntel')" id="modal-btn-mac-intel" class="ide-os-action" style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
+          <a href="javascript:void(0)" onclick="triggerIdeDownload('macIntel')" id="modal-btn-mac-intel"
+            class="ide-os-action"
+            style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
             ⏳ Coming Soon
           </a>
         </div>
@@ -2021,7 +2178,10 @@
         <div id="card-dl-windows" class="ide-os-card">
           <div class="ide-os-info">
             <div class="ide-os-icon">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
+              </svg>
             </div>
             <div>
               <div class="ide-os-title-row">
@@ -2031,7 +2191,9 @@
               <span class="ide-os-meta">Standalone Portable &amp; Installer • .exe (173 MB)</span>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="triggerIdeDownload('windows')" id="modal-btn-windows" class="ide-os-action" style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
+          <a href="javascript:void(0)" onclick="triggerIdeDownload('windows')" id="modal-btn-windows"
+            class="ide-os-action"
+            style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
             ⏳ Coming Soon
           </a>
         </div>
@@ -2046,10 +2208,14 @@
         <p class="ide-modal-footnote">
           All packages run 100% offline with zero external dependencies required after installation.
         </p>
-        <div style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); text-align: left; font-size: 0.76rem; color: #e2e8f0; line-height: 1.5;">
+        <div
+          style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); text-align: left; font-size: 0.76rem; color: #e2e8f0; line-height: 1.5;">
           <strong style="color: #fbbf24;">ℹ️ First-Time Open Guide:</strong><br>
-          • <strong>macOS:</strong> If Mac says <em>"Apple could not verify"</em>, click <strong>Done</strong> (not Move to Trash), then open <strong>System Settings → Privacy &amp; Security</strong> → click <strong>Open Anyway</strong>.<br>
-          • <strong>Windows:</strong> If SmartScreen appears, click <strong>More info</strong> → <strong>Run anyway</strong>.
+          • <strong>macOS:</strong> If Mac says <em>"Apple could not verify"</em>, click <strong>Done</strong> (not Move
+          to Trash), then open <strong>System Settings → Privacy &amp; Security</strong> → click <strong>Open
+            Anyway</strong>.<br>
+          • <strong>Windows:</strong> If SmartScreen appears, click <strong>More info</strong> → <strong>Run
+            anyway</strong>.
         </div>
       </div>
 
@@ -2061,7 +2227,9 @@
     <div class="container cookie-banner-content">
       <div class="cookie-banner-text">
         <span class="cookie-icon">🍪</span>
-        <p>We use essential cookies and anonymous analytics to improve your experience and measure site performance. Choice is respected by Google Consent Mode. Read our <a href="/privacy-policy" class="cookie-link">Privacy Policy</a>.</p>
+        <p>We use essential cookies and anonymous analytics to improve your experience and measure site performance.
+          Choice is respected by Google Consent Mode. Read our <a href="/privacy-policy" class="cookie-link">Privacy
+            Policy</a>.</p>
       </div>
       <div class="cookie-banner-actions">
         <button type="button" id="cookie-reject-btn" class="btn btn-cookie-reject">Decline</button>
@@ -2072,12 +2240,18 @@
 
   <!-- FLOATING ACTION BUTTONS -->
   <div class="floating-actions">
-    <button type="button" class="floating-btn" id="ewk-ai-toggle" aria-label="Open Elite Web Kingdom AI Assistant" title="EWK AI Assistant (Automated)" style="background: linear-gradient(135deg, #2563EB, #4F46E5); color: #fff; border: none; cursor: pointer;">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    <button type="button" class="floating-btn" id="ewk-ai-toggle" aria-label="Open Elite Web Kingdom AI Assistant"
+      title="EWK AI Assistant (Automated)"
+      style="background: linear-gradient(135deg, #2563EB, #4F46E5); color: #fff; border: none; cursor: pointer;">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
     </button>
-    <a href="/compiler/"
-      class="floating-btn floating-ide" aria-label="Open Elite IDE Online Compiler" title="Open Elite IDE Compiler">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <a href="/compiler/" class="floating-btn floating-ide" aria-label="Open Elite IDE Online Compiler"
+      title="Open Elite IDE Compiler">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
         <polyline points="16 18 22 12 16 6"></polyline>
         <polyline points="8 6 2 12 8 18"></polyline>
       </svg>
@@ -2097,22 +2271,30 @@
   </div>
 
   <!-- EWK AI ASSISTANT DRAWER (Clearly automated, server-side API with grounded fallback) -->
-  <aside id="ewk-ai-drawer" aria-label="Elite Web Kingdom AI Assistant" style="display: none; position: fixed; bottom: 88px; right: 20px; width: min(360px, calc(100vw - 32px)); max-height: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18); z-index: 1200; flex-direction: column; overflow: hidden;">
-    <div style="padding: 12px 16px; background: #0f172a; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+  <aside id="ewk-ai-drawer" aria-label="Elite Web Kingdom AI Assistant"
+    style="display: none; position: fixed; bottom: 88px; right: 20px; width: min(360px, calc(100vw - 32px)); max-height: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18); z-index: 1200; flex-direction: column; overflow: hidden;">
+    <div
+      style="padding: 12px 16px; background: #0f172a; color: #fff; display: flex; justify-content: space-between; align-items: center;">
       <div>
         <strong style="font-size: 0.9rem; display: block;">EWK AI Assistant</strong>
         <span style="font-size: 0.7rem; color: #94a3b8;">Automated Assistant &bull; Not Human</span>
       </div>
-      <button type="button" id="ewk-ai-close" aria-label="Close AI Assistant" style="background: transparent; border: none; color: #cbd5e1; font-size: 1.3rem; cursor: pointer; line-height: 1;">&times;</button>
+      <button type="button" id="ewk-ai-close" aria-label="Close AI Assistant"
+        style="background: transparent; border: none; color: #cbd5e1; font-size: 1.3rem; cursor: pointer; line-height: 1;">&times;</button>
     </div>
-    <div id="ewk-ai-messages" style="padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; font-size: 0.85rem; color: #0f172a;">
+    <div id="ewk-ai-messages"
+      style="padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; font-size: 0.85rem; color: #0f172a;">
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 10px;">
-        Hi! I am the automated Elite Web Kingdom AI Assistant. Ask me about our Services, Products (Elite IDE, BillPro, Campus OS, Devil OS), Cost Estimates, Certificate Verification, or Careers.
+        Hi! I am the automated Elite Web Kingdom AI Assistant. Ask me about our Services, Products (Elite IDE, BillPro,
+        Campus OS, Devil OS), Cost Estimates, Certificate Verification, or Careers.
       </div>
     </div>
-    <form id="ewk-ai-form" style="display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e2e8f0; background: #fff;">
-      <input type="text" id="ewk-ai-input" placeholder="Ask about services, products..." required maxlength="500" style="flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; outline: none;">
-      <button type="submit" style="padding: 8px 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">Send</button>
+    <form id="ewk-ai-form"
+      style="display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e2e8f0; background: #fff;">
+      <input type="text" id="ewk-ai-input" placeholder="Ask about services, products..." required maxlength="500"
+        style="flex: 1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.84rem; outline: none;">
+      <button type="submit"
+        style="padding: 8px 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">Send</button>
     </form>
   </aside>
 

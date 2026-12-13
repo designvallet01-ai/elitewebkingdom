@@ -5029,25 +5029,37 @@ window.loadCertificates = async function() {
   }
 
   window.allCertificates = certs;
+  if (typeof window.loadAdminSignatories === 'function') {
+    window.loadAdminSignatories();
+  }
 
-  // Update KPI counters
+  // Update 7 Real-Data KPI counters
   const totalCountEl = document.getElementById('admin-cert-total-count');
   const sidebarCountEl = document.getElementById('sidebar-certificates-count');
-  const topCountEl = document.getElementById('admin-cert-top-performers-count');
   const monthCountEl = document.getElementById('admin-cert-month-count');
+  const validCountEl = document.getElementById('admin-cert-valid-count');
+  const revokedCountEl = document.getElementById('admin-cert-revoked-count');
+  const waDelivEl = document.getElementById('admin-cert-wa-delivered');
+  const waFailEl = document.getElementById('admin-cert-wa-failed');
+  const verifyVisitsEl = document.getElementById('admin-cert-verify-visits');
 
   if (totalCountEl) totalCountEl.textContent = certs.length;
   if (sidebarCountEl) sidebarCountEl.textContent = certs.length;
 
-  if (topCountEl) {
-    const topCount = certs.filter(c => (c.award_category || '').toLowerCase().includes('top performer')).length;
-    topCountEl.textContent = topCount;
-  }
-
   if (monthCountEl) {
-    const currentMonthStr = 'October 2026';
-    const monthCount = certs.filter(c => (c.performance_month || '').toLowerCase() === currentMonthStr.toLowerCase() || (c.issue_date || '').startsWith('2026-10')).length;
-    monthCountEl.textContent = monthCount;
+    const ym = new Date().toISOString().slice(0, 7);
+    monthCountEl.textContent = certs.filter(c => String(c.issue_date || c.created_at || '').startsWith(ym)).length;
+  }
+  if (validCountEl) validCountEl.textContent = certs.filter(c => String(c.status || 'Verified').toLowerCase() !== 'revoked').length;
+  if (revokedCountEl) revokedCountEl.textContent = certs.filter(c => String(c.status || '').toLowerCase() === 'revoked').length;
+  if (waDelivEl) waDelivEl.textContent = certs.filter(c => c.whatsapp_status === 'Delivered').length;
+  if (waFailEl) waFailEl.textContent = certs.filter(c => c.whatsapp_status === 'Failed').length;
+
+  if (verifyVisitsEl && supabaseClient) {
+    try {
+      const { count } = await supabaseClient.from('compiler_telemetry').select('*', { count: 'exact', head: true }).eq('session_id', 'ELITE_CERT_VERIFY_VISITS');
+      verifyVisitsEl.textContent = count || 0;
+    } catch { verifyVisitsEl.textContent = '0'; }
   }
 
   // Pre-fill default form fields if empty
@@ -5064,49 +5076,204 @@ window.loadCertificates = async function() {
   window.filterCertificatesTable();
 };
 
-// 2. Generate Unique Verifiable ID
+// 2. Generate Non-Predictable Unique Verifiable ID
 window.generateCertificateId = function() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const prefix = `EIDE-${year}-${month}-`;
-
-  // Find existing sequence numbers for this prefix
-  let maxSeq = 0;
-  const list = window.allCertificates || getStoredCertificates();
-  list.forEach(c => {
-    if (c.certificate_id && c.certificate_id.startsWith(prefix)) {
-      const parts = c.certificate_id.split('-');
-      const num = parseInt(parts[parts.length - 1], 10);
-      if (!isNaN(num) && num > maxSeq) {
-        maxSeq = num;
-      }
-    }
-  });
-
-  const nextSeq = String(maxSeq + 1).padStart(4, '0');
-  return `${prefix}${nextSeq}`;
+  const year = new Date().getFullYear();
+  let hex = '';
+  if (window.crypto && window.crypto.getRandomValues) {
+    const buf = new Uint8Array(4);
+    window.crypto.getRandomValues(buf);
+    hex = Array.from(buf).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  } else {
+    hex = Math.random().toString(36).substring(2, 10).toUpperCase();
+  }
+  return `ELITE-${year}-${hex}`;
 };
 
 window.generateAndSetCertId = function() {
   const input = document.getElementById('cert-form-id');
-  if (input) {
-    input.value = window.generateCertificateId();
-  }
+  if (input) input.value = window.generateCertificateId();
+};
+
+window.syncCertHeadingFromTemplate = function(tplId) {
+  const map = {
+    internship: 'Certificate of Internship',
+    course_completion: 'Certificate of Course Completion',
+    participation: 'Certificate of Participation',
+    achievement: 'Certificate of Achievement',
+    appreciation: 'Certificate of Appreciation',
+    excellence: 'Certificate of Excellence',
+    training: 'Certificate of Technical Training',
+    custom: 'Official Certificate'
+  };
+  const headingEl = document.getElementById('cert-form-heading');
+  if (headingEl && map[tplId]) headingEl.value = map[tplId];
 };
 
 // 3. Description Templates
 window.applyCertDescTemplate = function(templateType) {
   const textarea = document.getElementById('cert-form-desc');
   if (!textarea) return;
-
-  if (templateType === 'top_performer') {
-    textarea.value = "Recognized for exceptional engineering leadership, delivering high-impact code across core platforms, optimizing real-time execution velocity, and exemplary peer mentorship.";
+  if (templateType === 'internship') {
+    textarea.value = "for successfully completing an engineering internship with Elite Web Kingdom, demonstrating strong software development skills, teamwork, and project execution.";
+  } else if (templateType === 'top_performer') {
+    textarea.value = "in recognition of exceptional engineering leadership, high-impact software delivery, and consistent problem-solving excellence.";
   } else if (templateType === 'coding_excellence') {
-    textarea.value = "Awarded for stellar algorithmic precision, maintaining 100% test coverage, zero-defect code delivery, and outstanding problem-solving in high-performance computing.";
-  } else if (templateType === 'architecture') {
-    textarea.value = "Honored for pioneering architecture contributions to the Elite Web Kingdom and Elite IDE distributed infrastructure, cloud database resilience, and high-concurrency microservices.";
+    textarea.value = "awarded for algorithmic precision, clean engineering practices, and demonstrated technical excellence through Elite Web Kingdom.";
   }
+};
+
+window.previewDraftCertificate = function() {
+  const certObj = {
+    certificate_id: (document.getElementById('cert-form-id')?.value || window.generateCertificateId()).trim().toUpperCase(),
+    main_heading: document.getElementById('cert-form-heading')?.value.trim() || 'Certificate of Achievement',
+    recipient_name: document.getElementById('cert-form-name')?.value.trim() || 'Recipient Name',
+    award_category: document.getElementById('cert-form-category')?.value.trim() || 'Achievement',
+    program_name: document.getElementById('cert-form-program')?.value.trim() || '',
+    achievement_description: document.getElementById('cert-form-desc')?.value.trim() || 'For demonstrated excellence.',
+    performance_month: document.getElementById('cert-form-month')?.value.trim() || '',
+    issue_date: document.getElementById('cert-form-issue-date')?.value || new Date().toISOString().split('T')[0],
+    signatory_name: document.getElementById('cert-form-signatory')?.value.trim() || 'Bathala Harika',
+    signatory_role: document.getElementById('cert-form-signatory-role')?.value.trim() || 'Executive Director',
+    signature_image: document.getElementById('cert-form-sig-img')?.value.trim() || '',
+    issuer_name: 'Elite Web Kingdom',
+    status: 'Verified'
+  };
+  window._draftPreviewCert = certObj;
+  window.openCertPreviewModal(certObj.certificate_id, certObj);
+};
+
+window.buildCertWhatsAppMessage = function(c) {
+  const vUrl = c.verification_url || `https://www.elitewebkingdom.in/verify/${encodeURIComponent(c.certificate_id)}`;
+  return [
+    `Hello ${c.recipient_name}! 🎉`,
+    '',
+    'Congratulations!',
+    '',
+    `Elite Web Kingdom is pleased to inform you that your ${c.main_heading || c.award_category} for ${c.program_name || c.award_category} has been officially issued.`,
+    '',
+    `Your Certificate ID: ${c.certificate_id}`,
+    '',
+    'You can access and verify your certificate using the link below:',
+    '',
+    vUrl,
+    '',
+    'Your certificate is also available as a PDF.',
+    '',
+    'Thank you for being a part of Elite Web Kingdom.',
+    '',
+    'Building Digital Empires.',
+    'Team Elite Web Kingdom',
+    'https://www.elitewebkingdom.in/'
+  ].join('\n');
+};
+
+window.sendCertificateWhatsApp = async function(certId, forceResend = false) {
+  const c = (window.allCertificates || []).find(x => x.certificate_id === certId);
+  if (!c) return;
+  const rawPhone = String(c.recipient_whatsapp || '').replace(/[^\d]/g, '');
+  if (rawPhone.length < 10) {
+    window.showAdminToast('No valid WhatsApp number on this certificate.', 'error');
+    return;
+  }
+  const vUrl = c.verification_url || `https://www.elitewebkingdom.in/verify/${encodeURIComponent(c.certificate_id)}`;
+
+  try {
+    const { data: sessData } = supabaseClient ? await supabaseClient.auth.getSession() : { data: null };
+    const token = sessData?.session?.access_token || '';
+    if (token) {
+      const apiRes = await fetch('/api/certificates-whatsapp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          certificateId: c.certificate_id,
+          recipientName: c.recipient_name,
+          recipientWhatsapp: rawPhone,
+          certificateType: c.main_heading || c.award_category,
+          programName: c.program_name || c.award_category,
+          verificationUrl: vUrl,
+          forceResend
+        })
+      });
+      if (apiRes.ok) {
+        const resJson = await apiRes.json();
+        c.whatsapp_status = resJson.whatsappStatus || 'Manual Review Required';
+        persistCertificates(window.allCertificates);
+        window.filterCertificatesTable();
+        if (resJson.mode === 'cloud_api') {
+          window.showAdminToast(`WhatsApp delivered to ${c.recipient_name}!`, 'success');
+          return;
+        }
+        if (resJson.waMeUrl) {
+          window.open(resJson.waMeUrl, '_blank', 'noopener,noreferrer');
+          window.showAdminToast('WhatsApp Cloud API not configured — opened wa.me for manual review.', 'info');
+          return;
+        }
+      }
+    }
+  } catch {}
+
+  const msg = window.buildCertWhatsAppMessage(c);
+  const waUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
+  c.whatsapp_status = 'Manual Review Required';
+  persistCertificates(window.allCertificates);
+  window.filterCertificatesTable();
+  window.open(waUrl, '_blank', 'noopener,noreferrer');
+  window.showAdminToast('Opened wa.me fallback for manual WhatsApp delivery.', 'info');
+};
+
+window.importCertificatesCSV = function(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const lines = String(reader.result || '').split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) return;
+    let added = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+      if (!cols[0]) continue;
+      const certId = window.generateCertificateId();
+      const rec = {
+        id: `cert-${Date.now()}-${i}`,
+        certificate_id: certId,
+        recipient_name: cols[0],
+        recipient_email: cols[1] || '',
+        recipient_whatsapp: cols[2] || '',
+        main_heading: cols[3] || 'Certificate of Achievement',
+        award_category: cols[4] || 'Achievement',
+        program_name: cols[5] || cols[4] || 'Elite Web Kingdom Program',
+        achievement_description: cols[6] || 'In recognition of successful completion and demonstrated excellence.',
+        performance_month: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+        issue_date: cols[7] || new Date().toISOString().split('T')[0],
+        issuer_name: 'Elite Web Kingdom',
+        signatory_name: 'Bathala Harika',
+        signatory_role: 'Executive Director',
+        status: 'Verified',
+        whatsapp_status: 'Pending',
+        verification_url: `https://www.elitewebkingdom.in/verify/${encodeURIComponent(certId)}`,
+        created_at: new Date().toISOString()
+      };
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('certificates').insert([{
+            id: rec.id, certificate_id: rec.certificate_id, main_heading: rec.main_heading,
+            recipient_name: rec.recipient_name, award_category: rec.award_category,
+            achievement_description: rec.achievement_description, performance_month: rec.performance_month,
+            issue_date: rec.issue_date, issuer_name: rec.issuer_name, signatory_name: rec.signatory_name,
+            signatory_role: rec.signatory_role, status: rec.status
+          }]);
+        } catch {}
+      }
+      window.allCertificates.unshift(rec);
+      added++;
+    }
+    input.value = '';
+    persistCertificates(window.allCertificates);
+    window.loadCertificates();
+    window.showAdminToast(`Bulk imported ${added} certificates.`, 'success');
+  };
+  reader.readAsText(file);
 };
 
 // 4. Toggle Registration Form
@@ -5129,93 +5296,151 @@ window.toggleCertForm = function() {
 window.handleCertificateRegister = async function(e) {
   if (e) e.preventDefault();
 
-  const headingEl = document.getElementById('cert-form-heading');
-  const nameEl = document.getElementById('cert-form-name');
-  const categoryEl = document.getElementById('cert-form-category');
-  const monthEl = document.getElementById('cert-form-month');
-  const issueDateEl = document.getElementById('cert-form-issue-date');
-  const certIdEl = document.getElementById('cert-form-id');
-  const descEl = document.getElementById('cert-form-desc');
+  const existingId = document.getElementById('cert-edit-existing-id')?.value || '';
+  const tplId = document.getElementById('cert-form-template')?.value || 'achievement';
+  const heading = document.getElementById('cert-form-heading')?.value.trim() || 'Certificate of Achievement';
+  const name = document.getElementById('cert-form-name')?.value.trim();
+  const email = document.getElementById('cert-form-email')?.value.trim() || '';
+  const whatsapp = document.getElementById('cert-form-whatsapp')?.value.trim() || '';
+  const category = document.getElementById('cert-form-category')?.value.trim() || 'Top Performer';
+  const program = document.getElementById('cert-form-program')?.value.trim() || category;
+  const startDate = document.getElementById('cert-form-start-date')?.value || null;
+  const compDate = document.getElementById('cert-form-comp-date')?.value || null;
+  const issueDate = document.getElementById('cert-form-issue-date')?.value.trim() || new Date().toISOString().split('T')[0];
+  const expiryDate = document.getElementById('cert-form-expiry-date')?.value || null;
+  const grade = document.getElementById('cert-form-grade')?.value.trim() || '';
+  const signatory = document.getElementById('cert-form-signatory')?.value.trim() || 'Bathala Harika';
+  const signatoryRole = document.getElementById('cert-form-signatory-role')?.value.trim() || 'Executive Director';
+  const sigImg = document.getElementById('cert-form-sig-img')?.value.trim() || '';
+  const month = new Date(issueDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const certId = (document.getElementById('cert-form-id')?.value.trim() || window.generateCertificateId()).toUpperCase();
+  const desc = document.getElementById('cert-form-desc')?.value.trim();
+  const fbEl = document.getElementById('cert-issue-feedback');
   const submitBtn = document.getElementById('btn-submit-cert');
 
-  const heading = headingEl?.value.trim() || 'Certificate of Achievement';
-  const name = nameEl?.value.trim();
-  const category = categoryEl?.value.trim() || 'Top Performer';
-  const month = monthEl?.value.trim() || 'October 2026';
-  const issueDate = issueDateEl?.value.trim() || new Date().toISOString().split('T')[0];
-  const certId = (certIdEl?.value.trim() || window.generateCertificateId()).toUpperCase();
-  const desc = descEl?.value.trim();
-
   if (!name || !desc || !certId) {
-    alert("Please fill in all required fields (Recipient Name, Certificate ID, and Achievement Description).");
+    if (fbEl) { fbEl.style.color = '#dc2626'; fbEl.textContent = 'Recipient Name, Certificate ID, and Description are required.'; }
     return;
   }
 
-  // Check ID collision
-  const existing = window.allCertificates.find(c => c.certificate_id.toLowerCase() === certId.toLowerCase());
-  if (existing) {
-    alert(`Certificate ID '${certId}' is already registered for ${existing.recipient_name}. Please generate a new unique ID.`);
+  if (!existingId && window.allCertificates.some(c => c.certificate_id.toLowerCase() === certId.toLowerCase())) {
+    if (fbEl) { fbEl.style.color = '#dc2626'; fbEl.textContent = `Certificate ID '${certId}' already exists.`; }
     return;
   }
 
-  if (submitBtn) {
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Registering Credential...";
-  }
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Issuing Certificate...'; }
 
+  const verificationUrl = `https://www.elitewebkingdom.in/verify/${encodeURIComponent(certId)}`;
   const newCert = {
-    id: `cert-${Date.now()}`,
+    id: existingId || `cert-${Date.now()}`,
     certificate_id: certId,
+    template_id: tplId,
     main_heading: heading,
     recipient_name: name,
+    recipient_email: email,
+    recipient_whatsapp: whatsapp,
     award_category: category,
+    program_name: program,
+    start_date: startDate,
+    completion_date: compDate,
+    issue_date: issueDate,
+    expiry_date: expiryDate,
+    grade_or_marks: grade,
     achievement_description: desc,
     performance_month: month,
-    issue_date: issueDate,
-    issuer_name: "Elite Web Kingdom & Elite IDE",
-    signatory_name: "Bathala Harika",
-    signatory_role: "Executive Director",
-    status: "Verified",
+    issuer_name: 'Elite Web Kingdom',
+    signatory_name: signatory,
+    signatory_role: signatoryRole,
+    signature_image: sigImg,
+    verification_url: verificationUrl,
+    whatsapp_status: whatsapp ? 'Pending' : 'Not Provided',
+    status: 'Verified',
     created_at: new Date().toISOString()
   };
 
-  // 1. Insert to Supabase
   if (supabaseClient) {
     try {
-      const { error } = await supabaseClient
-        .from('certificates')
-        .insert([newCert]);
-      if (error) {
-        console.warn("Supabase insert warning (falling back to local persistence):", error);
+      const coreRow = {
+        id: newCert.id, certificate_id: newCert.certificate_id, main_heading: newCert.main_heading,
+        recipient_name: newCert.recipient_name, award_category: newCert.award_category,
+        achievement_description: newCert.achievement_description, performance_month: newCert.performance_month,
+        issue_date: newCert.issue_date, issuer_name: newCert.issuer_name,
+        signatory_name: newCert.signatory_name, signatory_role: newCert.signatory_role, status: newCert.status
+      };
+      if (existingId) {
+        await supabaseClient.from('certificates').update(coreRow).eq('certificate_id', certId);
+      } else {
+        await supabaseClient.from('certificates').insert([coreRow]);
       }
     } catch (err) {
-      console.warn("Supabase insert error:", err);
+      console.warn('Supabase certificate save warning:', err);
     }
   }
 
-  // 2. Add to active array and persist locally
-  window.allCertificates.unshift(newCert);
+  if (existingId) {
+    const idx = window.allCertificates.findIndex(c => c.certificate_id === certId);
+    if (idx >= 0) window.allCertificates[idx] = { ...window.allCertificates[idx], ...newCert };
+  } else {
+    window.allCertificates.unshift(newCert);
+  }
   persistCertificates(window.allCertificates);
 
-  // 3. Reset form
-  if (nameEl) nameEl.value = '';
-  if (descEl) descEl.value = '';
-  if (certIdEl) certIdEl.value = window.generateCertificateId();
-
-  if (submitBtn) {
-    submitBtn.disabled = false;
-    submitBtn.textContent = "🛡️ Register & Issue Official Certificate";
+  if (typeof window.recordAdminAuditLog === 'function') {
+    await window.recordAdminAuditLog(existingId ? 'edit' : 'create', 'certificates', certId, `${existingId ? 'Reissued/Edited' : 'Issued'} certificate for ${name}`);
   }
 
-  // 4. Reload table & stats
+  document.getElementById('cert-edit-existing-id').value = '';
+  document.getElementById('cert-form-name').value = '';
+  document.getElementById('cert-form-email').value = '';
+  document.getElementById('cert-form-whatsapp').value = '';
+  document.getElementById('cert-form-desc').value = '';
+  document.getElementById('cert-form-id').value = window.generateCertificateId();
+
+  if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Issue Certificate & Send WhatsApp'; }
+  if (fbEl) { fbEl.style.color = '#16a34a'; fbEl.textContent = `Certificate ${certId} issued!`; }
+
+  await window.loadCertificates();
+  if (whatsapp) await window.sendCertificateWhatsApp(certId);
+};
+
+window.toggleRevokeCertificate = async function(certId) {
+  const c = (window.allCertificates || []).find(x => x.certificate_id === certId);
+  if (!c) return;
+  const nextStatus = String(c.status || 'Verified').toLowerCase() === 'revoked' ? 'Verified' : 'Revoked';
+  const ok = await window.confirmAdminAction(
+    nextStatus === 'Revoked' ? 'Revoke Certificate' : 'Reactivate Certificate',
+    `Set Certificate ${certId} (${c.recipient_name}) to ${nextStatus.toUpperCase()}?`
+  );
+  if (!ok) return;
+  c.status = nextStatus;
+  if (supabaseClient) {
+    try { await supabaseClient.from('certificates').update({ status: nextStatus }).eq('certificate_id', certId); } catch {}
+  }
+  persistCertificates(window.allCertificates);
+  if (typeof window.recordAdminAuditLog === 'function') {
+    await window.recordAdminAuditLog('edit', 'certificates', certId, `Changed status to ${nextStatus}`);
+  }
   window.loadCertificates();
+  window.showAdminToast(`Certificate ${certId} marked ${nextStatus}.`, nextStatus === 'Revoked' ? 'error' : 'success');
+};
 
-  // 5. Success toast and confirm
-  const verifyUrl = `${window.location.origin}/verify-certificate.html?id=${encodeURIComponent(certId)}`;
-  const openNow = confirm(`🎉 Certificate Registered Successfully!\n\nID: ${certId}\nRecipient: ${name}\nCategory: ${category}\n\nWould you like to open the official verification page in a new window now?`);
-  if (openNow) {
-    window.open(verifyUrl, '_blank');
-  }
+window.editCertificateMetadata = function(certId) {
+  const c = (window.allCertificates || []).find(x => x.certificate_id === certId);
+  if (!c) return;
+  const card = document.getElementById('cert-registration-card');
+  if (card) card.style.display = 'block';
+  document.getElementById('cert-edit-existing-id').value = c.id || certId;
+  document.getElementById('cert-form-template').value = c.template_id || 'achievement';
+  document.getElementById('cert-form-heading').value = c.main_heading || '';
+  document.getElementById('cert-form-name').value = c.recipient_name || '';
+  document.getElementById('cert-form-email').value = c.recipient_email || '';
+  document.getElementById('cert-form-whatsapp').value = c.recipient_whatsapp || '';
+  document.getElementById('cert-form-category').value = c.award_category || 'Top Performer';
+  document.getElementById('cert-form-program').value = c.program_name || '';
+  document.getElementById('cert-form-issue-date').value = c.issue_date || '';
+  document.getElementById('cert-form-id').value = c.certificate_id;
+  document.getElementById('cert-form-desc').value = c.achievement_description || '';
+  card?.scrollIntoView({ behavior: 'smooth' });
 };
 
 // 6. Delete / Revoke Certificate
@@ -5311,53 +5536,43 @@ window.filterCertificatesTable = function() {
   }
 
   tbody.innerHTML = filtered.map(c => {
-    const isTop = (c.award_category || '').toLowerCase().includes('top performer');
-    const badgeColor = isTop ? '#fbbf24' : '#38bdf8';
-    const badgeBg = isTop ? 'rgba(245, 158, 11, 0.15)' : 'rgba(56, 189, 248, 0.15)';
+    const isRevoked = String(c.status || '').toLowerCase() === 'revoked';
+    const waStatus = c.whatsapp_status || 'Pending';
 
     return `
       <tr>
         <td>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <code style="font-family: var(--font-mono, monospace); font-weight: 700; color: var(--cyan-primary); font-size: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <code style="font-family: var(--font-mono); font-weight: 700; color: var(--accent); font-size: 0.82rem;">
               ${escapeHtml(c.certificate_id)}
             </code>
-            <button class="action-icon-btn" onclick="copyCertDirectLink('${escapeHtml(c.certificate_id)}')" title="Copy Verification Link" style="padding: 2px 6px; font-size: 0.72rem;">
-              📋
-            </button>
+            <button type="button" class="action-icon-btn" onclick="copyCertDirectLink('${escapeHtml(c.certificate_id)}')" title="Copy Verification URL">📋</button>
           </div>
         </td>
         <td>
-          <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${escapeHtml(c.recipient_name)}</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(c.issuer_name || 'Elite Web Kingdom')}</div>
+          <div style="font-weight: 700; color: var(--text-main); font-size: 0.9rem;">${escapeHtml(c.recipient_name)}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(c.program_name || c.issuer_name || 'Elite Web Kingdom')}</div>
         </td>
         <td>
-          <div style="font-size: 0.85rem; font-weight: 600; color: #e2e8f0;">${escapeHtml(c.main_heading || 'Certificate of Achievement')}</div>
-          <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; background: ${badgeBg}; color: ${badgeColor}; margin-top: 3px;">
-            ${escapeHtml(c.award_category)}
+          <div style="font-size: 0.84rem; font-weight: 600; color: var(--text-main);">${escapeHtml(c.main_heading || 'Certificate of Achievement')}</div>
+          <span class="badge" style="margin-top:3px;">${escapeHtml(c.award_category)}</span>
+        </td>
+        <td style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(c.performance_month)}</td>
+        <td style="font-size: 0.82rem; font-family: var(--font-mono); color: var(--text-muted);">${escapeHtml(c.issue_date)}</td>
+        <td>
+          <span class="badge" style="background:${isRevoked ? 'var(--error-soft)' : 'var(--success-soft)'}; color:${isRevoked ? 'var(--error)' : 'var(--success)'};">
+            ${isRevoked ? '✕ REVOKED' : '✓ VALID'}
           </span>
-        </td>
-        <td style="font-size: 0.85rem; color: #cbd5e1;">${escapeHtml(c.performance_month)}</td>
-        <td style="font-size: 0.82rem; font-family: var(--font-mono, monospace); color: var(--text-muted);">${escapeHtml(c.issue_date)}</td>
-        <td>
-          <span class="badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; font-size: 0.72rem; padding: 3px 8px;">
-            ✓ ${escapeHtml(c.status || 'Verified')}
-          </span>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">WA: ${escapeHtml(waStatus)}</div>
         </td>
         <td>
-          <div style="display: flex; gap: 6px; align-items: center;">
-            <a href="../verify-certificate.html?id=${encodeURIComponent(c.certificate_id)}" target="_blank" class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem; border-color: rgba(0, 242, 254, 0.4); color: var(--cyan-primary);" title="Open Public Verifier">
-              👁️ Verify
-            </a>
-            <button class="btn btn-secondary" onclick="openCertPreviewModal('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.75rem; border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;" title="Preview Certificate">
-              🖨️ View
-            </button>
-            <button class="btn btn-secondary" onclick="downloadAdminRowCert('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.75rem; border-color: rgba(16, 185, 129, 0.4); color: #34d399;" title="Download Official Certificate PNG">
-              📥 Download
-            </button>
-            <button class="btn btn-secondary" onclick="deleteCertificate('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.75rem; border-color: rgba(244, 63, 94, 0.4); color: #f43f5e;" title="Delete / Revoke">
-              🗑️
-            </button>
+          <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+            <a href="/verify/${encodeURIComponent(c.certificate_id)}" target="_blank" class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.74rem;">Verify</a>
+            <button type="button" class="btn btn-secondary" onclick="openCertPreviewModal('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.74rem;">Preview</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadAdminRowCert('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.74rem;">PDF/PNG</button>
+            <button type="button" class="btn btn-secondary" onclick="sendCertificateWhatsApp('${escapeHtml(c.certificate_id)}', true)" style="padding: 4px 8px; font-size: 0.74rem;">WhatsApp</button>
+            <button type="button" class="btn btn-secondary" onclick="editCertificateMetadata('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.74rem;">Edit</button>
+            <button type="button" class="btn btn-secondary" onclick="toggleRevokeCertificate('${escapeHtml(c.certificate_id)}')" style="padding: 4px 8px; font-size: 0.74rem; color: ${isRevoked ? 'var(--success)' : 'var(--error)'};">${isRevoked ? 'Restore' : 'Revoke'}</button>
           </div>
         </td>
       </tr>
@@ -5531,19 +5746,22 @@ function generateAdminLuxuryCertHtml(cert, canvasId, qrContainerId) {
             <span style="font-size: 0.64rem; color: #b45309; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;">Official Seal</span>
           </div>
 
-          <!-- Right: Signatory Bathala Harika - Executive Director -->
+          <!-- Right: Authorized Signatory & Snapshot Signature -->
           <div style="display: flex; flex-direction: column; align-items: flex-end; flex: 1;">
-            <div style="font-family: 'Alex Brush', cursive; font-size: 2.5rem; color: #0f2b48; letter-spacing: 1px; border-bottom: 1.5px solid #c59b27; padding: 0 16px 2px; margin-bottom: 2px; line-height: 1;">
-              Bathala Harika
+            <div style="min-height: 54px; display: flex; align-items: flex-end; justify-content: flex-end; border-bottom: 1.5px solid #c59b27; padding: 0 12px 4px; margin-bottom: 4px; min-width: 170px;">
+              ${cert.signature_image
+                ? `<img src="${escapeHtml(cert.signature_image)}" alt="Authorized Signature" style="max-height: 50px; max-width: 185px; width: auto; height: auto; object-fit: contain; display: block;">`
+                : `<span style="font-family: 'Alex Brush', cursive; font-size: 2.2rem; color: #0f2b48; line-height: 1;">${escapeHtml(cert.signatory_name || 'Bathala Harika')}</span>`
+              }
             </div>
             <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a;">
-              Bathala Harika
+              ${escapeHtml(cert.signatory_name || 'Bathala Harika')}
             </div>
             <div style="font-size: 0.74rem; color: #b45309; font-weight: 700; letter-spacing: 0.5px;">
-              Executive Director
+              ${escapeHtml(cert.signatory_role || 'Executive Director')}
             </div>
             <div style="font-size: 0.72rem; color: #64748b; margin-top: 1px;">
-              Elite Web Kingdom
+              ${escapeHtml(cert.issuer_name || 'Elite Web Kingdom')}
             </div>
           </div>
         </div>
@@ -5587,8 +5805,8 @@ function renderAdminCertQR(text, containerId) {
 }
 
 // 10. Certificate Preview Modal
-window.openCertPreviewModal = function(certId) {
-  const cert = (window.allCertificates || []).find(c => c.certificate_id === certId);
+window.openCertPreviewModal = function(certId, draftCert = null) {
+  const cert = draftCert || (window.allCertificates || []).find(c => c.certificate_id === certId);
   if (!cert) return;
 
   window.activePreviewCert = cert;
@@ -5598,7 +5816,7 @@ window.openCertPreviewModal = function(certId) {
   if (!modal || !modalBody) return;
 
   modalBody.innerHTML = generateAdminLuxuryCertHtml(cert, 'admin-active-cert-canvas', 'admin-modal-qr-container');
-  const verifyUrl = `${window.location.origin}/verify-certificate.html?id=${encodeURIComponent(cert.certificate_id)}`;
+  const verifyUrl = `https://www.elitewebkingdom.in/verify/${encodeURIComponent(cert.certificate_id)}`;
   renderAdminCertQR(verifyUrl, 'admin-modal-qr-container');
   modal.style.display = 'flex';
 };
@@ -5738,9 +5956,9 @@ window.openCertDirectVerifier = function() {
 };
 
 window.copyCertDirectLink = function(certId) {
-  const url = `${window.location.origin}/verify-certificate.html?id=${encodeURIComponent(certId)}`;
+  const url = `${window.location.origin}/verify/${encodeURIComponent(certId)}`;
   navigator.clipboard.writeText(url).then(() => {
-    alert(`Verification link copied to clipboard:\n${url}`);
+    if (typeof window.showAdminToast === 'function') window.showAdminToast(`Copied: ${url}`, 'success');
   }).catch(() => {
     prompt("Copy this verification URL:", url);
   });
@@ -7294,6 +7512,211 @@ window.saveCompanyIdentityToSupabase = async function() {
   }
 };
 
+
+// ==========================================================================
+// AUTHORIZED SIGNATURE MANAGEMENT & MULTI-SIGNATORY SUPPORT
+// ==========================================================================
+window.adminSignatories = [
+  {
+    id: 'sig-harika',
+    signatoryName: 'Bathala Harika',
+    designation: 'Executive Director',
+    organizationName: 'Elite Web Kingdom',
+    signatureDataUrl: '/admin/default-signature.png',
+    isActive: true
+  }
+];
+window.activeSignatoryId = 'sig-harika';
+
+window.loadAdminSignatories = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_CERT_SIGNATORIES')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (Array.isArray(parsed) && parsed.length) window.adminSignatories = parsed;
+      }
+    } catch {}
+  } else {
+    try {
+      const local = JSON.parse(localStorage.getItem('ewk_cert_signatories') || 'null');
+      if (Array.isArray(local) && local.length) window.adminSignatories = local;
+    } catch {}
+  }
+  window.renderSignatorySelectors();
+};
+
+window.renderSignatorySelectors = function() {
+  const mgmtSel = document.getElementById('sig-mgmt-select');
+  const formSel = document.getElementById('cert-form-signatory-select');
+  const list = window.adminSignatories || [];
+
+  if (mgmtSel) {
+    mgmtSel.innerHTML = list.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.signatoryName)} — ${escapeHtml(s.designation)} (${s.isActive ? 'Active' : 'Inactive'})</option>`).join('');
+    if (!list.some(s => s.id === window.activeSignatoryId) && list[0]) {
+      window.activeSignatoryId = list[0].id;
+    }
+    mgmtSel.value = window.activeSignatoryId;
+    window.selectSignatoryProfile(window.activeSignatoryId);
+  }
+
+  if (formSel) {
+    const activeList = list.filter(s => s.isActive);
+    const source = activeList.length ? activeList : list;
+    formSel.innerHTML = source.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.signatoryName)} (${escapeHtml(s.designation)})</option>`).join('');
+    if (source[0]) window.applySelectedSignatoryToForm(source[0].id);
+  }
+};
+
+window.selectSignatoryProfile = function(sigId) {
+  window.activeSignatoryId = sigId;
+  const s = (window.adminSignatories || []).find(x => x.id === sigId);
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('sig-mgmt-name', s.signatoryName || '');
+  setV('sig-mgmt-role', s.designation || '');
+  setV('sig-mgmt-org', s.organizationName || 'Elite Web Kingdom');
+  setV('sig-mgmt-active', s.isActive ? 'true' : 'false');
+
+  const prev = document.getElementById('sig-mgmt-preview-img');
+  const emptyNote = document.getElementById('sig-mgmt-empty-note');
+  if (prev && emptyNote) {
+    if (s.signatureDataUrl) {
+      prev.src = s.signatureDataUrl;
+      prev.style.display = 'block';
+      emptyNote.style.display = 'none';
+    } else {
+      prev.src = '';
+      prev.style.display = 'none';
+      emptyNote.style.display = 'block';
+    }
+  }
+};
+
+window.applySelectedSignatoryToForm = function(sigId) {
+  const s = (window.adminSignatories || []).find(x => x.id === sigId);
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('cert-form-signatory', s.signatoryName || '');
+  setV('cert-form-signatory-role', s.designation || '');
+  setV('cert-form-sig-img', s.isActive && s.signatureDataUrl ? s.signatureDataUrl : '');
+};
+
+window.createNewSignatoryProfile = function() {
+  const id = 'sig-' + Date.now();
+  window.adminSignatories.push({
+    id,
+    signatoryName: 'New Signatory',
+    designation: 'Director',
+    organizationName: 'Elite Web Kingdom',
+    signatureDataUrl: '',
+    isActive: true
+  });
+  window.activeSignatoryId = id;
+  window.renderSignatorySelectors();
+};
+
+window.handleAdminSignatureFile = function(input) {
+  const file = input?.files?.[0];
+  const statusEl = document.getElementById('sig-mgmt-status');
+  if (!file) return;
+  if (!/\.(png|jpe?g)$/i.test(file.name) || !['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Only PNG, JPG, or JPEG signature images allowed.'; }
+    input.value = '';
+    return;
+  }
+  if (file.size > 1.5 * 1024 * 1024) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Signature image must be under 1.5 MB.'; }
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+    if (s) {
+      s.signatureDataUrl = String(reader.result || '');
+      s._pendingFileMeta = { fileName: file.name, mimeType: file.type };
+      window.selectSignatoryProfile(s.id);
+      if (statusEl) { statusEl.style.color = '#2563eb'; statusEl.textContent = 'Preview ready — click "Save Changes" to persist.'; }
+    }
+    input.value = '';
+  };
+  reader.readAsDataURL(file);
+};
+
+window.deleteActiveSignatureImage = async function() {
+  const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+  if (!s) return;
+  const ok = await window.confirmAdminAction('Delete Signature Image', `Remove signature image for ${s.signatoryName}? Previously issued certificates will keep their original signature.`);
+  if (!ok) return;
+  s.signatureDataUrl = '';
+  window.selectSignatoryProfile(s.id);
+  await window.saveAdminSignatoryChanges('delete');
+};
+
+window.saveAdminSignatoryChanges = async function(actionType = 'save') {
+  const statusEl = document.getElementById('sig-mgmt-status');
+  const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+  if (!s) return;
+
+  s.signatoryName = (document.getElementById('sig-mgmt-name')?.value || '').trim() || s.signatoryName;
+  s.designation = (document.getElementById('sig-mgmt-role')?.value || '').trim() || s.designation;
+  s.organizationName = (document.getElementById('sig-mgmt-org')?.value || 'Elite Web Kingdom').trim();
+  s.isActive = document.getElementById('sig-mgmt-active')?.value !== 'false';
+  s.updatedAt = new Date().toISOString();
+
+  localStorage.setItem('ewk_cert_signatories', JSON.stringify(window.adminSignatories));
+
+  try {
+    const { data: sessData } = supabaseClient ? await supabaseClient.auth.getSession() : { data: null };
+    const token = sessData?.session?.access_token || '';
+    if (token) {
+      const apiRes = await fetch('/api/certificates-signature', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          action: actionType,
+          signatories: window.adminSignatories,
+          fileName: s._pendingFileMeta?.fileName,
+          mimeType: s._pendingFileMeta?.mimeType,
+          dataUrl: s.signatureDataUrl?.startsWith('data:') ? s.signatureDataUrl : '',
+          summary: `${actionType === 'delete' ? 'Deleted signature for' : 'Saved signatory'} ${s.signatoryName}`
+        })
+      });
+      if (!apiRes.ok) {
+        const errJ = await apiRes.json().catch(() => ({}));
+        throw new Error(errJ.error || 'Server rejected signature update.');
+      }
+    } else if (supabaseClient) {
+      const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+        session_id: 'ELITE_CERT_SIGNATORIES',
+        user_id: 'ADMIN',
+        user_name: 'Elite Admin',
+        language: 'json',
+        status: 'SAVED',
+        line_count: window.adminSignatories.length,
+        error_message: JSON.stringify(window.adminSignatories)
+      }]);
+      if (error) throw error;
+      if (typeof window.recordAdminAuditLog === 'function') {
+        await window.recordAdminAuditLog(actionType === 'delete' ? 'delete' : 'edit', 'authorized_signatories', s.id, `${actionType} signature for ${s.signatoryName}`);
+      }
+    }
+    delete s._pendingFileMeta;
+    window.renderSignatorySelectors();
+    if (statusEl) { statusEl.style.color = '#16a34a'; statusEl.textContent = 'Signatory & signature saved securely.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast('Authorized signature saved.', 'success');
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = err.message || 'Failed to save signature.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast(err.message || 'Save failed.', 'error');
+  }
+};
+
 // PORTFOLIO & CASE STUDIES CMS (PHASE 05)
 // ==========================================================================
 window.adminPortfolioCatalog = [
@@ -7381,6 +7804,211 @@ window.savePortfolioCatalogToSupabase = async function() {
     if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Portfolio catalog published to Supabase.'; }
   } catch (err) {
     if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Failed to publish: ' + err.message; }
+  }
+};
+
+
+// ==========================================================================
+// AUTHORIZED SIGNATURE MANAGEMENT & MULTI-SIGNATORY SUPPORT
+// ==========================================================================
+window.adminSignatories = [
+  {
+    id: 'sig-harika',
+    signatoryName: 'Bathala Harika',
+    designation: 'Executive Director',
+    organizationName: 'Elite Web Kingdom',
+    signatureDataUrl: '/admin/default-signature.png',
+    isActive: true
+  }
+];
+window.activeSignatoryId = 'sig-harika';
+
+window.loadAdminSignatories = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_CERT_SIGNATORIES')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (Array.isArray(parsed) && parsed.length) window.adminSignatories = parsed;
+      }
+    } catch {}
+  } else {
+    try {
+      const local = JSON.parse(localStorage.getItem('ewk_cert_signatories') || 'null');
+      if (Array.isArray(local) && local.length) window.adminSignatories = local;
+    } catch {}
+  }
+  window.renderSignatorySelectors();
+};
+
+window.renderSignatorySelectors = function() {
+  const mgmtSel = document.getElementById('sig-mgmt-select');
+  const formSel = document.getElementById('cert-form-signatory-select');
+  const list = window.adminSignatories || [];
+
+  if (mgmtSel) {
+    mgmtSel.innerHTML = list.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.signatoryName)} — ${escapeHtml(s.designation)} (${s.isActive ? 'Active' : 'Inactive'})</option>`).join('');
+    if (!list.some(s => s.id === window.activeSignatoryId) && list[0]) {
+      window.activeSignatoryId = list[0].id;
+    }
+    mgmtSel.value = window.activeSignatoryId;
+    window.selectSignatoryProfile(window.activeSignatoryId);
+  }
+
+  if (formSel) {
+    const activeList = list.filter(s => s.isActive);
+    const source = activeList.length ? activeList : list;
+    formSel.innerHTML = source.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.signatoryName)} (${escapeHtml(s.designation)})</option>`).join('');
+    if (source[0]) window.applySelectedSignatoryToForm(source[0].id);
+  }
+};
+
+window.selectSignatoryProfile = function(sigId) {
+  window.activeSignatoryId = sigId;
+  const s = (window.adminSignatories || []).find(x => x.id === sigId);
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('sig-mgmt-name', s.signatoryName || '');
+  setV('sig-mgmt-role', s.designation || '');
+  setV('sig-mgmt-org', s.organizationName || 'Elite Web Kingdom');
+  setV('sig-mgmt-active', s.isActive ? 'true' : 'false');
+
+  const prev = document.getElementById('sig-mgmt-preview-img');
+  const emptyNote = document.getElementById('sig-mgmt-empty-note');
+  if (prev && emptyNote) {
+    if (s.signatureDataUrl) {
+      prev.src = s.signatureDataUrl;
+      prev.style.display = 'block';
+      emptyNote.style.display = 'none';
+    } else {
+      prev.src = '';
+      prev.style.display = 'none';
+      emptyNote.style.display = 'block';
+    }
+  }
+};
+
+window.applySelectedSignatoryToForm = function(sigId) {
+  const s = (window.adminSignatories || []).find(x => x.id === sigId);
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('cert-form-signatory', s.signatoryName || '');
+  setV('cert-form-signatory-role', s.designation || '');
+  setV('cert-form-sig-img', s.isActive && s.signatureDataUrl ? s.signatureDataUrl : '');
+};
+
+window.createNewSignatoryProfile = function() {
+  const id = 'sig-' + Date.now();
+  window.adminSignatories.push({
+    id,
+    signatoryName: 'New Signatory',
+    designation: 'Director',
+    organizationName: 'Elite Web Kingdom',
+    signatureDataUrl: '',
+    isActive: true
+  });
+  window.activeSignatoryId = id;
+  window.renderSignatorySelectors();
+};
+
+window.handleAdminSignatureFile = function(input) {
+  const file = input?.files?.[0];
+  const statusEl = document.getElementById('sig-mgmt-status');
+  if (!file) return;
+  if (!/\.(png|jpe?g)$/i.test(file.name) || !['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Only PNG, JPG, or JPEG signature images allowed.'; }
+    input.value = '';
+    return;
+  }
+  if (file.size > 1.5 * 1024 * 1024) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Signature image must be under 1.5 MB.'; }
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+    if (s) {
+      s.signatureDataUrl = String(reader.result || '');
+      s._pendingFileMeta = { fileName: file.name, mimeType: file.type };
+      window.selectSignatoryProfile(s.id);
+      if (statusEl) { statusEl.style.color = '#2563eb'; statusEl.textContent = 'Preview ready — click "Save Changes" to persist.'; }
+    }
+    input.value = '';
+  };
+  reader.readAsDataURL(file);
+};
+
+window.deleteActiveSignatureImage = async function() {
+  const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+  if (!s) return;
+  const ok = await window.confirmAdminAction('Delete Signature Image', `Remove signature image for ${s.signatoryName}? Previously issued certificates will keep their original signature.`);
+  if (!ok) return;
+  s.signatureDataUrl = '';
+  window.selectSignatoryProfile(s.id);
+  await window.saveAdminSignatoryChanges('delete');
+};
+
+window.saveAdminSignatoryChanges = async function(actionType = 'save') {
+  const statusEl = document.getElementById('sig-mgmt-status');
+  const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+  if (!s) return;
+
+  s.signatoryName = (document.getElementById('sig-mgmt-name')?.value || '').trim() || s.signatoryName;
+  s.designation = (document.getElementById('sig-mgmt-role')?.value || '').trim() || s.designation;
+  s.organizationName = (document.getElementById('sig-mgmt-org')?.value || 'Elite Web Kingdom').trim();
+  s.isActive = document.getElementById('sig-mgmt-active')?.value !== 'false';
+  s.updatedAt = new Date().toISOString();
+
+  localStorage.setItem('ewk_cert_signatories', JSON.stringify(window.adminSignatories));
+
+  try {
+    const { data: sessData } = supabaseClient ? await supabaseClient.auth.getSession() : { data: null };
+    const token = sessData?.session?.access_token || '';
+    if (token) {
+      const apiRes = await fetch('/api/certificates-signature', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          action: actionType,
+          signatories: window.adminSignatories,
+          fileName: s._pendingFileMeta?.fileName,
+          mimeType: s._pendingFileMeta?.mimeType,
+          dataUrl: s.signatureDataUrl?.startsWith('data:') ? s.signatureDataUrl : '',
+          summary: `${actionType === 'delete' ? 'Deleted signature for' : 'Saved signatory'} ${s.signatoryName}`
+        })
+      });
+      if (!apiRes.ok) {
+        const errJ = await apiRes.json().catch(() => ({}));
+        throw new Error(errJ.error || 'Server rejected signature update.');
+      }
+    } else if (supabaseClient) {
+      const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+        session_id: 'ELITE_CERT_SIGNATORIES',
+        user_id: 'ADMIN',
+        user_name: 'Elite Admin',
+        language: 'json',
+        status: 'SAVED',
+        line_count: window.adminSignatories.length,
+        error_message: JSON.stringify(window.adminSignatories)
+      }]);
+      if (error) throw error;
+      if (typeof window.recordAdminAuditLog === 'function') {
+        await window.recordAdminAuditLog(actionType === 'delete' ? 'delete' : 'edit', 'authorized_signatories', s.id, `${actionType} signature for ${s.signatoryName}`);
+      }
+    }
+    delete s._pendingFileMeta;
+    window.renderSignatorySelectors();
+    if (statusEl) { statusEl.style.color = '#16a34a'; statusEl.textContent = 'Signatory & signature saved securely.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast('Authorized signature saved.', 'success');
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = err.message || 'Failed to save signature.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast(err.message || 'Save failed.', 'error');
   }
 };
 
@@ -7475,6 +8103,210 @@ window.saveProductsCatalogToSupabase = async function() {
     if (statusEl) { statusEl.style.color = '#10b981'; statusEl.textContent = 'Products catalog published to Supabase.'; }
   } catch (err) {
     if (statusEl) { statusEl.style.color = '#ef4444'; statusEl.textContent = 'Failed to publish: ' + err.message; }
+  }
+};
+
+// ==========================================================================
+// AUTHORIZED SIGNATURE MANAGEMENT & MULTI-SIGNATORY SUPPORT
+// ==========================================================================
+window.adminSignatories = [
+  {
+    id: 'sig-harika',
+    signatoryName: 'Bathala Harika',
+    designation: 'Executive Director',
+    organizationName: 'Elite Web Kingdom',
+    signatureDataUrl: '/admin/default-signature.png',
+    isActive: true
+  }
+];
+window.activeSignatoryId = 'sig-harika';
+
+window.loadAdminSignatories = async function() {
+  if (supabaseClient) {
+    try {
+      const { data } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('error_message')
+        .eq('session_id', 'ELITE_CERT_SIGNATORIES')
+        .order('id', { ascending: false })
+        .limit(1);
+      if (data && data[0]?.error_message) {
+        const parsed = JSON.parse(data[0].error_message);
+        if (Array.isArray(parsed) && parsed.length) window.adminSignatories = parsed;
+      }
+    } catch {}
+  } else {
+    try {
+      const local = JSON.parse(localStorage.getItem('ewk_cert_signatories') || 'null');
+      if (Array.isArray(local) && local.length) window.adminSignatories = local;
+    } catch {}
+  }
+  window.renderSignatorySelectors();
+};
+
+window.renderSignatorySelectors = function() {
+  const mgmtSel = document.getElementById('sig-mgmt-select');
+  const formSel = document.getElementById('cert-form-signatory-select');
+  const list = window.adminSignatories || [];
+
+  if (mgmtSel) {
+    mgmtSel.innerHTML = list.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.signatoryName)} — ${escapeHtml(s.designation)} (${s.isActive ? 'Active' : 'Inactive'})</option>`).join('');
+    if (!list.some(s => s.id === window.activeSignatoryId) && list[0]) {
+      window.activeSignatoryId = list[0].id;
+    }
+    mgmtSel.value = window.activeSignatoryId;
+    window.selectSignatoryProfile(window.activeSignatoryId);
+  }
+
+  if (formSel) {
+    const activeList = list.filter(s => s.isActive);
+    const source = activeList.length ? activeList : list;
+    formSel.innerHTML = source.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.signatoryName)} (${escapeHtml(s.designation)})</option>`).join('');
+    if (source[0]) window.applySelectedSignatoryToForm(source[0].id);
+  }
+};
+
+window.selectSignatoryProfile = function(sigId) {
+  window.activeSignatoryId = sigId;
+  const s = (window.adminSignatories || []).find(x => x.id === sigId);
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('sig-mgmt-name', s.signatoryName || '');
+  setV('sig-mgmt-role', s.designation || '');
+  setV('sig-mgmt-org', s.organizationName || 'Elite Web Kingdom');
+  setV('sig-mgmt-active', s.isActive ? 'true' : 'false');
+
+  const prev = document.getElementById('sig-mgmt-preview-img');
+  const emptyNote = document.getElementById('sig-mgmt-empty-note');
+  if (prev && emptyNote) {
+    if (s.signatureDataUrl) {
+      prev.src = s.signatureDataUrl;
+      prev.style.display = 'block';
+      emptyNote.style.display = 'none';
+    } else {
+      prev.src = '';
+      prev.style.display = 'none';
+      emptyNote.style.display = 'block';
+    }
+  }
+};
+
+window.applySelectedSignatoryToForm = function(sigId) {
+  const s = (window.adminSignatories || []).find(x => x.id === sigId);
+  if (!s) return;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('cert-form-signatory', s.signatoryName || '');
+  setV('cert-form-signatory-role', s.designation || '');
+  setV('cert-form-sig-img', s.isActive && s.signatureDataUrl ? s.signatureDataUrl : '');
+};
+
+window.createNewSignatoryProfile = function() {
+  const id = 'sig-' + Date.now();
+  window.adminSignatories.push({
+    id,
+    signatoryName: 'New Signatory',
+    designation: 'Director',
+    organizationName: 'Elite Web Kingdom',
+    signatureDataUrl: '',
+    isActive: true
+  });
+  window.activeSignatoryId = id;
+  window.renderSignatorySelectors();
+};
+
+window.handleAdminSignatureFile = function(input) {
+  const file = input?.files?.[0];
+  const statusEl = document.getElementById('sig-mgmt-status');
+  if (!file) return;
+  if (!/\.(png|jpe?g)$/i.test(file.name) || !['image/png', 'image/jpeg', 'image/jpg'].includes(file.type)) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Only PNG, JPG, or JPEG signature images allowed.'; }
+    input.value = '';
+    return;
+  }
+  if (file.size > 1.5 * 1024 * 1024) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = 'Signature image must be under 1.5 MB.'; }
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+    if (s) {
+      s.signatureDataUrl = String(reader.result || '');
+      s._pendingFileMeta = { fileName: file.name, mimeType: file.type };
+      window.selectSignatoryProfile(s.id);
+      if (statusEl) { statusEl.style.color = '#2563eb'; statusEl.textContent = 'Preview ready — click "Save Changes" to persist.'; }
+    }
+    input.value = '';
+  };
+  reader.readAsDataURL(file);
+};
+
+window.deleteActiveSignatureImage = async function() {
+  const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+  if (!s) return;
+  const ok = await window.confirmAdminAction('Delete Signature Image', `Remove signature image for ${s.signatoryName}? Previously issued certificates will keep their original signature.`);
+  if (!ok) return;
+  s.signatureDataUrl = '';
+  window.selectSignatoryProfile(s.id);
+  await window.saveAdminSignatoryChanges('delete');
+};
+
+window.saveAdminSignatoryChanges = async function(actionType = 'save') {
+  const statusEl = document.getElementById('sig-mgmt-status');
+  const s = (window.adminSignatories || []).find(x => x.id === window.activeSignatoryId);
+  if (!s) return;
+
+  s.signatoryName = (document.getElementById('sig-mgmt-name')?.value || '').trim() || s.signatoryName;
+  s.designation = (document.getElementById('sig-mgmt-role')?.value || '').trim() || s.designation;
+  s.organizationName = (document.getElementById('sig-mgmt-org')?.value || 'Elite Web Kingdom').trim();
+  s.isActive = document.getElementById('sig-mgmt-active')?.value !== 'false';
+  s.updatedAt = new Date().toISOString();
+
+  localStorage.setItem('ewk_cert_signatories', JSON.stringify(window.adminSignatories));
+
+  try {
+    const { data: sessData } = supabaseClient ? await supabaseClient.auth.getSession() : { data: null };
+    const token = sessData?.session?.access_token || '';
+    if (token) {
+      const apiRes = await fetch('/api/certificates-signature', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          action: actionType,
+          signatories: window.adminSignatories,
+          fileName: s._pendingFileMeta?.fileName,
+          mimeType: s._pendingFileMeta?.mimeType,
+          dataUrl: s.signatureDataUrl?.startsWith('data:') ? s.signatureDataUrl : '',
+          summary: `${actionType === 'delete' ? 'Deleted signature for' : 'Saved signatory'} ${s.signatoryName}`
+        })
+      });
+      if (!apiRes.ok) {
+        const errJ = await apiRes.json().catch(() => ({}));
+        throw new Error(errJ.error || 'Server rejected signature update.');
+      }
+    } else if (supabaseClient) {
+      const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+        session_id: 'ELITE_CERT_SIGNATORIES',
+        user_id: 'ADMIN',
+        user_name: 'Elite Admin',
+        language: 'json',
+        status: 'SAVED',
+        line_count: window.adminSignatories.length,
+        error_message: JSON.stringify(window.adminSignatories)
+      }]);
+      if (error) throw error;
+      if (typeof window.recordAdminAuditLog === 'function') {
+        await window.recordAdminAuditLog(actionType === 'delete' ? 'delete' : 'edit', 'authorized_signatories', s.id, `${actionType} signature for ${s.signatoryName}`);
+      }
+    }
+    delete s._pendingFileMeta;
+    window.renderSignatorySelectors();
+    if (statusEl) { statusEl.style.color = '#16a34a'; statusEl.textContent = 'Signatory & signature saved securely.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast('Authorized signature saved.', 'success');
+  } catch (err) {
+    if (statusEl) { statusEl.style.color = '#dc2626'; statusEl.textContent = err.message || 'Failed to save signature.'; }
+    if (typeof window.showAdminToast === 'function') window.showAdminToast(err.message || 'Save failed.', 'error');
   }
 };
 

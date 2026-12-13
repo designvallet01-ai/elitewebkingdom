@@ -1202,6 +1202,68 @@
             </form>
           </div>
 
+          <!-- AUTHORIZED SIGNATURE MANAGEMENT CARD -->
+          <div class="admin-card glass-card" id="cert-signature-mgmt-card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+              <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Authorized Signature Management</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">Upload transparent PNG, JPG, or JPEG signatures for authorized signatories. Previously issued certificates retain their original snapshot.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <select id="sig-mgmt-select" class="form-control" onchange="selectSignatoryProfile(this.value)" style="width: auto; min-width: 210px;"></select>
+                <button type="button" class="btn btn-secondary" onclick="createNewSignatoryProfile()">+ Add Signatory</button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: start;">
+              <div>
+                <label class="form-label">Current Signature Preview (Transparent PNG Supported)</label>
+                <div style="min-height: 120px; border: 1px dashed var(--border-strong); border-radius: 10px; background-color: #ffffff; background-image: linear-gradient(45deg, #f1f5f9 25%, transparent 25%), linear-gradient(-45deg, #f1f5f9 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f1f5f9 75%), linear-gradient(-45deg, transparent 75%, #f1f5f9 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; display: flex; align-items: center; justify-content: center; padding: 14px; margin-bottom: 10px;">
+                  <img id="sig-mgmt-preview-img" src="/admin/default-signature.png" alt="Authorized Signature Preview" style="max-height: 84px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block;">
+                  <span id="sig-mgmt-empty-note" style="display: none; font-size: 0.82rem; color: #64748b;">No signature image uploaded</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                    📤 Upload / Replace Signature
+                    <input type="file" id="sig-mgmt-file" accept="image/png,image/jpeg,image/jpg" style="display: none;" onchange="handleAdminSignatureFile(this)">
+                  </label>
+                  <button type="button" class="btn btn-secondary" onclick="deleteActiveSignatureImage()" style="color: var(--error);">Delete Signature</button>
+                </div>
+                <small style="display: block; color: var(--text-muted); margin-top: 6px;">Accepted: PNG (preferred transparent), JPG, JPEG &bull; Max 1.5 MB</small>
+              </div>
+
+              <div style="display: grid; gap: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="sig-mgmt-name">Signatory Full Name *</label>
+                    <input type="text" id="sig-mgmt-name" class="form-control" value="Bathala Harika" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="sig-mgmt-role">Official Designation *</label>
+                    <input type="text" id="sig-mgmt-role" class="form-control" value="Executive Director" required>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="sig-mgmt-org">Organization Name *</label>
+                    <input type="text" id="sig-mgmt-org" class="form-control" value="Elite Web Kingdom" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="sig-mgmt-active">Signature Status</label>
+                    <select id="sig-mgmt-active" class="form-control">
+                      <option value="true">Active (Use in Certificates)</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px;">
+                  <span id="sig-mgmt-status" style="font-size: 0.83rem; font-weight: 600;"></span>
+                  <button type="button" class="btn btn-primary" onclick="saveAdminSignatoryChanges()">Save Changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- ACTIVE CLIENT PROJECTS TABLE -->
           <div class="admin-card glass-card" style="padding: 24px;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
@@ -1509,180 +1571,256 @@
           </div>
         </div>
 
-        <!-- PANEL: CERTIFICATES & TOP PERFORMER REGISTRY -->
+        <!-- PANEL: CERTIFICATES & DYNAMIC VERIFICATION HUB -->
         <div id="tab-certificates" class="tab-panel" style="display: none;">
           <div class="admin-section-header">
             <div>
-              <h2 class="admin-section-title">🎖️ Developer Certificates & Top Performer Hub</h2>
-              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Register, issue, verify, and export official credentials for top performers and coding excellence.</p>
+              <h2 class="admin-section-title">Enterprise Certificate Management &amp; Verification Hub</h2>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Issue, preview, export PDF, track WhatsApp delivery, and manage QR-verified credentials.</p>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-primary" onclick="toggleCertForm()" id="btn-toggle-cert-form" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; font-weight: 700; border: none; box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);">
+              <button type="button" class="btn btn-primary" onclick="toggleCertForm()" id="btn-toggle-cert-form">
                 + Issue New Certificate
               </button>
-              <a href="../verify-certificate.html" target="_blank" class="btn btn-secondary" style="border-color: rgba(0, 242, 254, 0.4); color: var(--cyan-primary); display: inline-flex; align-items: center; gap: 6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                <span>↗ Open Public Verifier</span>
+              <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                📤 Bulk CSV Import
+                <input type="file" id="cert-csv-import" accept=".csv" style="display: none;" onchange="importCertificatesCSV(this)">
+              </label>
+              <a href="/verify" target="_blank" class="btn btn-secondary">
+                ↗ Open Public Verifier
               </a>
-              <button class="btn btn-secondary" onclick="exportCertificatesCSV()" style="border-color: rgba(16, 185, 129, 0.4); color: #10b981; display: inline-flex; align-items: center; gap: 6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>📥 Export Filtered CSV</span>
+              <button type="button" class="btn btn-secondary" onclick="exportCertificatesCSV()">
+                📥 Export CSV
               </button>
             </div>
           </div>
 
-          <!-- Certificates KPI Stats Grid -->
+          <!-- Certificates KPI Stats Grid (7 Real-Data Metrics) -->
           <div class="admin-stats-grid">
             <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Total Issued Credentials</span>
-                <span class="stat-card-val" id="admin-cert-total-count" style="color: #fbbf24;">0</span>
-              </div>
-              <div class="stat-card-icon" style="color: #fbbf24; background: rgba(245, 158, 11, 0.1);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-              </div>
+              <div><span class="stat-card-lbl">Total Issued</span><span class="stat-card-val" id="admin-cert-total-count">0</span></div>
             </div>
-
             <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Top Performers Recognized</span>
-                <span class="stat-card-val" id="admin-cert-top-performers-count" style="color: var(--cyan-primary);">0</span>
-              </div>
-              <div class="stat-card-icon" style="color: var(--cyan-primary); background: rgba(0, 242, 254, 0.1);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              </div>
+              <div><span class="stat-card-lbl">Issued This Month</span><span class="stat-card-val" id="admin-cert-month-count">0</span></div>
             </div>
-
             <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">This Month Awards</span>
-                <span class="stat-card-val" id="admin-cert-month-count" style="color: #34d399;">0</span>
-              </div>
-              <div class="stat-card-icon" style="color: #34d399; background: rgba(16, 185, 129, 0.1);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              </div>
+              <div><span class="stat-card-lbl">Valid Certificates</span><span class="stat-card-val" id="admin-cert-valid-count" style="color: var(--success);">0</span></div>
             </div>
-
             <div class="admin-stat-card glass-card">
-              <div>
-                <span class="stat-card-lbl">Public Verification Status</span>
-                <span class="stat-card-val" style="color: #60a5fa; font-size: 1.15rem; font-weight: 700;">100% Authentic</span>
-              </div>
-              <div class="stat-card-icon" style="color: #60a5fa; background: rgba(96, 165, 250, 0.1);">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              </div>
+              <div><span class="stat-card-lbl">Revoked</span><span class="stat-card-val" id="admin-cert-revoked-count" style="color: var(--error);">0</span></div>
             </div>
+            <div class="admin-stat-card glass-card">
+              <div><span class="stat-card-lbl">WhatsApp Delivered</span><span class="stat-card-val" id="admin-cert-wa-delivered" style="color: var(--success);">0</span></div>
+            </div>
+            <div class="admin-stat-card glass-card">
+              <div><span class="stat-card-lbl">WhatsApp Failures</span><span class="stat-card-val" id="admin-cert-wa-failed" style="color: var(--warning);">0</span></div>
+            </div>
+            <div class="admin-stat-card glass-card">
+              <div><span class="stat-card-lbl">Verification Visits</span><span class="stat-card-val" id="admin-cert-verify-visits">0</span></div>
+            </div>
+            <span id="admin-cert-top-performers-count" style="display:none;">0</span>
           </div>
 
-          <!-- REGISTRATION FORM CARD (Collapsible / Expandable) -->
-          <div class="admin-card glass-card" id="cert-registration-card" style="margin-bottom: 24px; border: 1px solid rgba(245, 158, 11, 0.35); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(245, 158, 11, 0.08);">
+          <!-- CERTIFICATE ISSUANCE FORM CARD -->
+          <div class="admin-card glass-card" id="cert-registration-card" style="margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.4rem;">🛡️</span>
-                <div>
-                  <h3 style="font-size: 1.15rem; font-weight: 700; color: #fbbf24;">Register & Issue Official Certificate</h3>
-                  <p style="font-size: 0.8rem; color: var(--text-muted);">Fill in developer performance details to register credential in the Central Verification Registry.</p>
-                </div>
+              <div>
+                <h3 id="cert-form-mode-title" style="font-size: 1.1rem; font-weight: 700;">Issue Official Certificate</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">Generate a unique non-predictable Certificate ID, QR code, A4 PDF, and trigger WhatsApp delivery.</p>
               </div>
-              <button type="button" class="btn btn-secondary" onclick="toggleCertForm()" style="padding: 4px 12px; font-size: 0.75rem;">Close Form</button>
+              <button type="button" class="btn btn-secondary" onclick="toggleCertForm()">Close</button>
             </div>
 
-            <form id="register-cert-form" onsubmit="handleCertificateRegister(event)" style="display: flex; flex-direction: column; gap: 18px;">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <!-- Main Heading -->
-                <div class="form-group">
-                  <label for="cert-form-heading" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0; display: block; margin-bottom: 6px;">
-                    Certificate Heading / Title *
-                  </label>
-                  <select id="cert-form-heading" class="form-control" required style="background: rgba(3,7,18,0.7); color: #fff;">
-                    <option value="Certificate of Achievement" selected>Certificate of Achievement</option>
-                    <option value="Certificate of Excellence">Certificate of Excellence</option>
-                    <option value="Certificate of Coding Mastery">Certificate of Coding Mastery</option>
-                    <option value="Certificate of Appreciation">Certificate of Appreciation</option>
-                    <option value="Certificate of Internship & Training">Certificate of Internship & Training</option>
-                    <option value="Certificate of Technical Leadership">Certificate of Technical Leadership</option>
+            <form id="register-cert-form" onsubmit="handleCertificateRegister(event)" style="display: grid; gap: 16px;">
+              <input type="hidden" id="cert-edit-existing-id" value="">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                <div>
+                  <label class="form-label" for="cert-form-template">Certificate Template (8 Types) *</label>
+                  <select id="cert-form-template" class="form-control" onchange="syncCertHeadingFromTemplate(this.value)" required>
+                    <option value="internship">1. Internship Certificate</option>
+                    <option value="course_completion">2. Course Completion Certificate</option>
+                    <option value="participation">3. Participation Certificate</option>
+                    <option value="achievement" selected>4. Achievement Certificate</option>
+                    <option value="appreciation">5. Appreciation Certificate</option>
+                    <option value="excellence">6. Excellence Certificate</option>
+                    <option value="training">7. Training Certificate</option>
+                    <option value="custom">8. Custom Certificate</option>
                   </select>
                 </div>
-
-                <!-- Recipient Full Name -->
-                <div class="form-group">
-                  <label for="cert-form-name" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0; display: block; margin-bottom: 6px;">
-                    Recipient's Full Name (Developer) *
-                  </label>
-                  <input type="text" id="cert-form-name" class="form-control" placeholder="e.g. Gowri Narayana Guduru" required style="background: rgba(3,7,18,0.7); color: #fff;">
+                <div>
+                  <label class="form-label" for="cert-form-heading">Certificate Title *</label>
+                  <input type="text" id="cert-form-heading" class="form-control" value="Certificate of Achievement" required>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-name">Recipient Full Name *</label>
+                  <input type="text" id="cert-form-name" class="form-control" placeholder="e.g. Gowri Narayana Guduru" required>
                 </div>
               </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
-                <!-- Award Category -->
-                <div class="form-group">
-                  <label for="cert-form-category" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0; display: block; margin-bottom: 6px;">
-                    Award Category *
-                  </label>
-                  <select id="cert-form-category" class="form-control" required style="background: rgba(3,7,18,0.7); color: #fff;">
-                    <option value="Top Performer" selected>Top Performer</option>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                <div>
+                  <label class="form-label" for="cert-form-email">Recipient Email *</label>
+                  <input type="email" id="cert-form-email" class="form-control" placeholder="recipient@example.com" required>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-whatsapp">WhatsApp Number (with Country Code) *</label>
+                  <input type="tel" id="cert-form-whatsapp" class="form-control" placeholder="+919876543210" required>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-category">Certificate Category *</label>
+                  <select id="cert-form-category" class="form-control" required>
+                    <option value="Internship">Internship</option>
+                    <option value="Course Completion">Course Completion</option>
+                    <option value="Participation">Participation</option>
+                    <option value="Top Performer" selected>Achievement / Top Performer</option>
+                    <option value="Appreciation">Appreciation</option>
                     <option value="Coding Excellence">Coding Excellence</option>
-                    <option value="Hackathon Champion">Hackathon Champion</option>
-                    <option value="Outstanding Architecture Contributor">Outstanding Architecture Contributor</option>
-                    <option value="Full-Stack Prodigy">Full-Stack Prodigy</option>
-                    <option value="Bug Hunter Supreme">Bug Hunter Supreme</option>
-                    <option value="Best Capstone Project">Best Capstone Project</option>
+                    <option value="Technical Training">Technical Training</option>
                   </select>
                 </div>
-
-                <!-- Performance Month -->
-                <div class="form-group">
-                  <label for="cert-form-month" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0; display: block; margin-bottom: 6px;">
-                    Performance Month *
-                  </label>
-                  <input type="text" id="cert-form-month" class="form-control" value="October 2026" placeholder="e.g. October 2026" required style="background: rgba(3,7,18,0.7); color: #fff;">
-                </div>
-
-                <!-- Issue Date -->
-                <div class="form-group">
-                  <label for="cert-form-issue-date" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0; display: block; margin-bottom: 6px;">
-                    Issue Date *
-                  </label>
-                  <input type="date" id="cert-form-issue-date" class="form-control" required style="background: rgba(3,7,18,0.7); color: #fff; color-scheme: dark;">
+                <div>
+                  <label class="form-label" for="cert-form-program">Course / Event / Program Name *</label>
+                  <input type="text" id="cert-form-program" class="form-control" placeholder="e.g. Full-Stack Engineering Internship" required>
                 </div>
               </div>
 
-              <!-- Certificate ID Row with Auto-Generate -->
-              <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                  <label for="cert-form-id" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0;">
-                    Certificate ID (Unique Verifiable ID) *
-                  </label>
-                  <button type="button" class="btn btn-secondary" onclick="generateAndSetCertId()" style="padding: 3px 10px; font-size: 0.75rem; border-color: rgba(245, 158, 11, 0.4); color: #fbbf24;">
-                    ⚡ Auto-Generate ID
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px;">
+                <div>
+                  <label class="form-label" for="cert-form-start-date">Start Date</label>
+                  <input type="date" id="cert-form-start-date" class="form-control">
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-comp-date">Completion Date</label>
+                  <input type="date" id="cert-form-comp-date" class="form-control">
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-issue-date">Issue Date *</label>
+                  <input type="date" id="cert-form-issue-date" class="form-control" required>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-expiry-date">Expiry Date (Optional)</label>
+                  <input type="date" id="cert-form-expiry-date" class="form-control">
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-grade">Grade / Marks (Optional)</label>
+                  <input type="text" id="cert-form-grade" class="form-control" placeholder="e.g. A+ / 96%">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                <div>
+                  <label class="form-label" for="cert-form-signatory-select">Select Signatory Profile</label>
+                  <select id="cert-form-signatory-select" class="form-control" onchange="applySelectedSignatoryToForm(this.value)"></select>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-signatory">Authorized Signatory *</label>
+                  <input type="text" id="cert-form-signatory" class="form-control" value="Bathala Harika" required>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-signatory-role">Signatory Designation *</label>
+                  <input type="text" id="cert-form-signatory-role" class="form-control" value="Executive Director" required>
+                </div>
+                <div>
+                  <label class="form-label" for="cert-form-sig-img">Signature Image (Snapshot)</label>
+                  <input type="text" id="cert-form-sig-img" class="form-control" value="/admin/default-signature.png" placeholder="Auto-filled from active signatory">
+                </div>
+                <input type="hidden" id="cert-form-month" value="December 2026">
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; flex-wrap: wrap;">
+                  <label class="form-label" for="cert-form-id" style="margin: 0;">Unique Certificate ID *</label>
+                  <button type="button" class="btn btn-secondary" onclick="generateAndSetCertId()" style="padding: 4px 10px; font-size: 0.76rem;">
+                    ⚡ Generate Non-Predictable ID
                   </button>
                 </div>
-                <input type="text" id="cert-form-id" class="form-control" placeholder="e.g. EIDE-2026-10-0001" style="font-family: var(--font-mono, monospace); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; background: rgba(3,7,18,0.7); color: var(--cyan-primary);" required>
+                <input type="text" id="cert-form-id" class="form-control" placeholder="ELITE-2026-A9F4C2" style="font-family: var(--font-mono); font-weight: 700; text-transform: uppercase;" required>
               </div>
 
-              <!-- Achievement Description -->
-              <div class="form-group">
+              <div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
-                  <label for="cert-form-desc" style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0;">
-                    Achievement Description (Reason for Selection) *
-                  </label>
-                  <div style="display: flex; gap: 6px;">
-                    <button type="button" class="btn btn-secondary" onclick="applyCertDescTemplate('top_performer')" style="padding: 2px 8px; font-size: 0.72rem;">Template: Top Performer</button>
-                    <button type="button" class="btn btn-secondary" onclick="applyCertDescTemplate('coding_excellence')" style="padding: 2px 8px; font-size: 0.72rem;">Template: Coding Excellence</button>
-                    <button type="button" class="btn btn-secondary" onclick="applyCertDescTemplate('architecture')" style="padding: 2px 8px; font-size: 0.72rem;">Template: Architecture</button>
+                  <label class="form-label" for="cert-form-desc" style="margin: 0;">Certificate Description *</label>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-secondary" onclick="applyCertDescTemplate('internship')" style="padding: 3px 8px; font-size: 0.72rem;">Internship</button>
+                    <button type="button" class="btn btn-secondary" onclick="applyCertDescTemplate('top_performer')" style="padding: 3px 8px; font-size: 0.72rem;">Achievement</button>
+                    <button type="button" class="btn btn-secondary" onclick="applyCertDescTemplate('coding_excellence')" style="padding: 3px 8px; font-size: 0.72rem;">Coding Excellence</button>
                   </div>
                 </div>
-                <textarea id="cert-form-desc" class="form-control" rows="3" placeholder="Explain the recipient's stellar achievement, code contributions, problem-solving skills, and why they were awarded this distinction." required style="background: rgba(3,7,18,0.7); color: #fff; line-height: 1.5; font-size: 0.9rem;"></textarea>
+                <textarea id="cert-form-desc" class="form-control" rows="3" placeholder="Official citation describing the recipient's achievement, internship, or course completion..." required></textarea>
               </div>
 
-              <!-- Submit Buttons -->
-              <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px;">
+              <div id="cert-issue-feedback" style="font-size: 0.85rem; font-weight: 600;"></div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
                 <button type="button" class="btn btn-secondary" onclick="toggleCertForm()">Cancel</button>
-                <button type="submit" class="btn btn-primary" id="btn-submit-cert" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; font-weight: 800; border: none; padding: 10px 24px;">
-                  🛡️ Register & Issue Official Certificate
+                <button type="button" class="btn btn-secondary" onclick="previewDraftCertificate()">👁️ Preview Before Issuing</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-cert">
+                  Issue Certificate &amp; Send WhatsApp
                 </button>
               </div>
             </form>
+          </div>
+
+          <!-- AUTHORIZED SIGNATURE MANAGEMENT CARD -->
+          <div class="admin-card glass-card" id="cert-signature-mgmt-card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+              <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Authorized Signature Management</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">Upload transparent PNG, JPG, or JPEG signatures for authorized signatories. Previously issued certificates retain their original snapshot.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <select id="sig-mgmt-select" class="form-control" onchange="selectSignatoryProfile(this.value)" style="width: auto; min-width: 210px;"></select>
+                <button type="button" class="btn btn-secondary" onclick="createNewSignatoryProfile()">+ Add Signatory</button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: start;">
+              <div>
+                <label class="form-label">Current Signature Preview (Transparent PNG Supported)</label>
+                <div style="min-height: 120px; border: 1px dashed var(--border-strong); border-radius: 10px; background-color: #ffffff; background-image: linear-gradient(45deg, #f1f5f9 25%, transparent 25%), linear-gradient(-45deg, #f1f5f9 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f1f5f9 75%), linear-gradient(-45deg, transparent 75%, #f1f5f9 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; display: flex; align-items: center; justify-content: center; padding: 14px; margin-bottom: 10px;">
+                  <img id="sig-mgmt-preview-img" src="/admin/default-signature.png" alt="Authorized Signature Preview" style="max-height: 84px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block;">
+                  <span id="sig-mgmt-empty-note" style="display: none; font-size: 0.82rem; color: #64748b;">No signature image uploaded</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                    📤 Upload / Replace Signature
+                    <input type="file" id="sig-mgmt-file" accept="image/png,image/jpeg,image/jpg" style="display: none;" onchange="handleAdminSignatureFile(this)">
+                  </label>
+                  <button type="button" class="btn btn-secondary" onclick="deleteActiveSignatureImage()" style="color: var(--error);">Delete Signature</button>
+                </div>
+                <small style="display: block; color: var(--text-muted); margin-top: 6px;">Accepted: PNG (preferred transparent), JPG, JPEG &bull; Max 1.5 MB</small>
+              </div>
+
+              <div style="display: grid; gap: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="sig-mgmt-name">Signatory Full Name *</label>
+                    <input type="text" id="sig-mgmt-name" class="form-control" value="Bathala Harika" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="sig-mgmt-role">Official Designation *</label>
+                    <input type="text" id="sig-mgmt-role" class="form-control" value="Executive Director" required>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="sig-mgmt-org">Organization Name *</label>
+                    <input type="text" id="sig-mgmt-org" class="form-control" value="Elite Web Kingdom" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="sig-mgmt-active">Signature Status</label>
+                    <select id="sig-mgmt-active" class="form-control">
+                      <option value="true">Active (Use in Certificates)</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px;">
+                  <span id="sig-mgmt-status" style="font-size: 0.83rem; font-weight: 600;"></span>
+                  <button type="button" class="btn btn-primary" onclick="saveAdminSignatoryChanges()">Save Changes</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- CERTIFICATES DIRECTORY CARD -->
@@ -2201,6 +2339,68 @@
                 <span id="ai-cfg-save-status" style="font-size:0.84rem; color:var(--cyan-primary);"></span>
               </div>
             </form>
+          </div>
+
+          <!-- AUTHORIZED SIGNATURE MANAGEMENT CARD -->
+          <div class="admin-card glass-card" id="cert-signature-mgmt-card" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+              <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Authorized Signature Management</h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted);">Upload transparent PNG, JPG, or JPEG signatures for authorized signatories. Previously issued certificates retain their original snapshot.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                <select id="sig-mgmt-select" class="form-control" onchange="selectSignatoryProfile(this.value)" style="width: auto; min-width: 210px;"></select>
+                <button type="button" class="btn btn-secondary" onclick="createNewSignatoryProfile()">+ Add Signatory</button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: start;">
+              <div>
+                <label class="form-label">Current Signature Preview (Transparent PNG Supported)</label>
+                <div style="min-height: 120px; border: 1px dashed var(--border-strong); border-radius: 10px; background-color: #ffffff; background-image: linear-gradient(45deg, #f1f5f9 25%, transparent 25%), linear-gradient(-45deg, #f1f5f9 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f1f5f9 75%), linear-gradient(-45deg, transparent 75%, #f1f5f9 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; display: flex; align-items: center; justify-content: center; padding: 14px; margin-bottom: 10px;">
+                  <img id="sig-mgmt-preview-img" src="/admin/default-signature.png" alt="Authorized Signature Preview" style="max-height: 84px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block;">
+                  <span id="sig-mgmt-empty-note" style="display: none; font-size: 0.82rem; color: #64748b;">No signature image uploaded</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <label class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                    📤 Upload / Replace Signature
+                    <input type="file" id="sig-mgmt-file" accept="image/png,image/jpeg,image/jpg" style="display: none;" onchange="handleAdminSignatureFile(this)">
+                  </label>
+                  <button type="button" class="btn btn-secondary" onclick="deleteActiveSignatureImage()" style="color: var(--error);">Delete Signature</button>
+                </div>
+                <small style="display: block; color: var(--text-muted); margin-top: 6px;">Accepted: PNG (preferred transparent), JPG, JPEG &bull; Max 1.5 MB</small>
+              </div>
+
+              <div style="display: grid; gap: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="sig-mgmt-name">Signatory Full Name *</label>
+                    <input type="text" id="sig-mgmt-name" class="form-control" value="Bathala Harika" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="sig-mgmt-role">Official Designation *</label>
+                    <input type="text" id="sig-mgmt-role" class="form-control" value="Executive Director" required>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div>
+                    <label class="form-label" for="sig-mgmt-org">Organization Name *</label>
+                    <input type="text" id="sig-mgmt-org" class="form-control" value="Elite Web Kingdom" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="sig-mgmt-active">Signature Status</label>
+                    <select id="sig-mgmt-active" class="form-control">
+                      <option value="true">Active (Use in Certificates)</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px;">
+                  <span id="sig-mgmt-status" style="font-size: 0.83rem; font-weight: 600;"></span>
+                  <button type="button" class="btn btn-primary" onclick="saveAdminSignatoryChanges()">Save Changes</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="admin-card glass-card">
