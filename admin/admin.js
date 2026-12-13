@@ -5016,7 +5016,20 @@ window.loadCertificates = async function() {
         .order('created_at', { ascending: false });
 
       if (!error && Array.isArray(data) && data.length > 0) {
-        certs = data;
+        const localByCertId = new Map(getStoredCertificates().map(x => [String(x.certificate_id || '').toUpperCase(), x]));
+        certs = data.map(row => {
+          const loc = localByCertId.get(String(row.certificate_id || '').toUpperCase()) || {};
+          return {
+            ...loc,
+            ...row,
+            recipient_whatsapp: row.recipient_whatsapp || loc.recipient_whatsapp || '',
+            recipient_email: row.recipient_email || loc.recipient_email || '',
+            program_name: row.program_name || loc.program_name || '',
+            signature_image: row.signature_image || loc.signature_image || '',
+            whatsapp_status: row.whatsapp_status || loc.whatsapp_status || 'Pending',
+            verification_url: row.verification_url || loc.verification_url || `https://www.elitewebkingdom.in/verify/${encodeURIComponent(row.certificate_id)}`
+          };
+        });
         persistCertificates(certs);
       }
     } catch (err) {
@@ -5171,11 +5184,19 @@ window.buildCertWhatsAppMessage = function(c) {
 window.sendCertificateWhatsApp = async function(certId, forceResend = false) {
   const c = (window.allCertificates || []).find(x => x.certificate_id === certId);
   if (!c) return;
-  const rawPhone = String(c.recipient_whatsapp || '').replace(/[^\d]/g, '');
+  let rawPhone = String(c.recipient_whatsapp || '').replace(/[^\d]/g, '');
   if (rawPhone.length < 10) {
-    window.showAdminToast('No valid WhatsApp number on this certificate.', 'error');
-    return;
+    const entered = window.prompt('Enter recipient WhatsApp number with country code (e.g. +919876543210):', c.recipient_whatsapp || '+91');
+    if (!entered) return;
+    c.recipient_whatsapp = entered.trim();
+    rawPhone = c.recipient_whatsapp.replace(/[^\d]/g, '');
+    if (rawPhone.length < 10) {
+      window.showAdminToast('Please enter a valid 10+ digit WhatsApp number.', 'error');
+      return;
+    }
+    persistCertificates(window.allCertificates);
   }
+  if (rawPhone.length === 10) rawPhone = '91' + rawPhone;
   const vUrl = c.verification_url || `https://www.elitewebkingdom.in/verify/${encodeURIComponent(c.certificate_id)}`;
 
   try {
@@ -5367,7 +5388,15 @@ window.handleCertificateRegister = async function(e) {
         issue_date: newCert.issue_date, issuer_name: newCert.issuer_name,
         signatory_name: newCert.signatory_name, signatory_role: newCert.signatory_role, status: newCert.status
       };
-      const fullRow = { ...coreRow, signature_image: newCert.signature_image || '/admin/default-signature.png' };
+      const fullRow = {
+        ...coreRow,
+        recipient_email: newCert.recipient_email,
+        recipient_whatsapp: newCert.recipient_whatsapp,
+        program_name: newCert.program_name,
+        verification_url: newCert.verification_url,
+        whatsapp_status: newCert.whatsapp_status,
+        signature_image: newCert.signature_image || '/admin/default-signature.png'
+      };
       if (existingId) {
         const { error: upErr } = await supabaseClient.from('certificates').update(fullRow).eq('certificate_id', certId);
         if (upErr) await supabaseClient.from('certificates').update(coreRow).eq('certificate_id', certId);
