@@ -3,587 +3,362 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Team Portal | Elite Web Kingdom Workspace</title>
-  
-  <!-- SEO & Favicon -->
-  <meta name="description" content="Elite Web Kingdom Team Workspace Portal - Secure team member access, assigned work management, Kanban sprints, daily standup logger, and enterprise IT collaboration. Led by Founder Gowri Narayana Guduru and Executive Director Bathala Harika.">
-  <meta name="keywords" content="Elite Web Kingdom Team, Bathala Harika, Bathala Harika Executive Director, Gowri Narayana Guduru, Team Portal Workspace">
   <meta name="robots" content="noindex, nofollow">
+  <title>Team Portal | Elite Web Kingdom Corporate Workspace</title>
   <link rel="icon" type="image/jpeg" href="/logo.jpeg">
-
-  <!-- Google Fonts: Luxury Serif, Calligraphy Script, Ornate Headings -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700;800;900&family=Cinzel+Decorative:wght@700;900&family=Great+Vibes&family=Herr+Von+Muellerhoff&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400;1,600;1,700&display=swap" rel="stylesheet">
-
-  <!-- CSS Stylesheets -->
-  <link rel="stylesheet" href="/team/team.css?v=3.0">
-
-  <!-- Supabase JS Client, QRCode, html2canvas & jsPDF SDK -->
+  <link rel="stylesheet" href="/team/team.css?v=4.0">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 
-  <!-- AMBIENT BACKGROUND & SPOTLIGHT -->
-  <div class="ambient-background">
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
-    <div class="ambient-orb orb-3"></div>
-    <div class="grid-overlay"></div>
-  </div>
-
-  <!-- ==========================================
-       LOGIN VIEW
-       ========================================== -->
+  <!-- LOGIN VIEW -->
   <div class="team-login-container" id="login-container">
-    <div class="team-login-card glass-card">
+    <div class="team-login-card">
       <div class="team-login-header">
-        <img src="../logo.jpeg" alt="Elite Web Kingdom Logo" class="team-login-logo">
-        <h2 class="team-login-title">Team Portal Login</h2>
-        <p class="team-login-subtitle">Sign in to access your assigned work & team dashboard</p>
+        <img src="/logo.jpeg" alt="Elite Web Kingdom" class="team-login-logo">
+        <h1 class="team-login-title">Elite Team Workspace</h1>
+        <p class="team-login-subtitle">Building Digital Empires &bull; Sign in with your Team ID</p>
       </div>
 
-      <form id="team-login-form" style="display: flex; flex-direction: column; gap: 18px;">
+      <form id="team-login-form" style="display: flex; flex-direction: column; gap: 16px;">
         <div class="form-group">
-          <label for="team-id">Team ID Card Number</label>
-          <input type="text" id="team-id" class="form-control" placeholder="e.g. EWK-1001" required>
+          <label for="team-id">Team ID or Official Email</label>
+          <input type="text" id="team-id" class="form-control" placeholder="e.g. EWK-FD-001" required>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
           <input type="password" id="password" class="form-control" placeholder="••••••••" required>
         </div>
-
-        <div class="form-status error" id="login-error" style="display: none; padding: 12px; border-radius: var(--radius-sm); font-size: 0.85rem; background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.3); color: #f43f5e;"></div>
-
-        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
-          <span>Authenticate & Access Workspace</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
+        <div id="login-error" style="display: none; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; background: var(--error-soft); color: var(--error); font-weight: 600;"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Workspace &rarr;</button>
       </form>
 
-      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--glass-border); text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-        <p>🔒 Team member accounts and passwords are managed by the System Admin in the Admin Portal.</p>
+      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.8rem; color: var(--text-muted);">
+        Team accounts &amp; role permissions are governed by Elite Web Kingdom RBAC.
       </div>
     </div>
   </div>
 
-  <!-- ==========================================
-       TEAM DASHBOARD VIEW
-       ========================================== -->
+  <!-- WORKSPACE SHELL -->
   <div class="team-dashboard" id="dashboard-container" style="display: none;">
     <!-- HEADER -->
     <header class="team-header">
-      <a href="/" class="logo-container">
-        <img src="/logo.jpeg" alt="Elite Web Kingdom Logo" class="logo-img">
-        <span class="logo-text">ELITE WORKSPACE</span>
-        <span class="badge-portal">TEAM PORTAL</span>
-        <span class="badge-portal" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);">⚡ SUPABASE SYNCED</span>
-      </a>
+      <div class="team-header-left">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTeamSidebar()" aria-label="Toggle Sidebar">☰</button>
+        <a href="/" class="logo-container">
+          <img src="/logo.jpeg" alt="Elite Web Kingdom" class="logo-img">
+          <span class="logo-text">Elite Workspace</span>
+        </a>
+        <span id="team-breadcrumb" class="team-breadcrumb">Workspace &rsaquo; Overview</span>
+      </div>
 
-      <div class="user-profile-widget">
-        <div class="status-indicator">
-          <span class="status-dot"></span>
-          <span id="user-status-text">Active Online</span>
-        </div>
-        <div class="user-info">
-          <div class="user-name" id="display-user-name">Gowri Narayana</div>
-          <div class="user-role" id="display-user-role">System Architect</div>
-        </div>
-        <div class="user-avatar" id="display-user-avatar">GN</div>
-        <button id="logout-btn" class="btn btn-secondary btn-sm" title="Log Out">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <div class="team-header-right">
+        <input type="search" id="team-global-search" class="form-control" placeholder="Search team, tasks, projects..." oninput="runTeamGlobalSearch(this.value)" style="width: 220px; min-height: 34px; padding: 5px 11px; font-size: 0.82rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('notifications')" title="Notifications">
+          🔔 <span id="header-notif-count">0</span>
         </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTeamTheme()" title="Toggle Light/Dark Theme">🌓</button>
+
+        <div class="user-profile-widget">
+          <div class="user-info">
+            <div class="user-name" id="display-user-name">Team Member</div>
+            <div class="user-role" id="display-user-role">Staff</div>
+          </div>
+          <div class="user-avatar" id="display-user-avatar" onclick="toggleProfileDropdown()">TM</div>
+          <div class="profile-dropdown" id="profile-dropdown">
+            <button type="button" onclick="toggleProfileDropdown(); switchTab('profile')">My Profile</button>
+            <button type="button" onclick="toggleProfileDropdown(); switchTab('settings')">Account Settings</button>
+            <button type="button" id="logout-btn" style="color: var(--error);">Sign Out</button>
+          </div>
+        </div>
       </div>
     </header>
 
-    <!-- MAIN BODY -->
     <div class="team-main">
       <!-- SIDEBAR -->
-      <aside class="team-sidebar">
-        <a href="#overview" class="sidebar-link active" onclick="switchTab('overview')">
+      <aside class="team-sidebar" id="team-sidebar">
+        <div class="sidebar-section-label">Workspace</div>
+        <a href="#overview" class="sidebar-link active" data-tab="overview" onclick="switchTab('overview')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
           Overview
         </a>
-        <a href="#my-works" class="sidebar-link" onclick="switchTab('my-works')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-          My Assigned Works
-          <span class="sidebar-badge" id="my-works-count">0</span>
-        </a>
-        <a href="#kanban" class="sidebar-link" onclick="switchTab('kanban')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="7" y="7" width="3" height="10"></rect><rect x="14" y="7" width="3" height="6"></rect></svg>
-          Sprint Kanban Board
-        </a>
-        <a href="#projects" class="sidebar-link" onclick="switchTab('projects')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-          Active Client Builds
-        </a>
-        <a href="#standup" class="sidebar-link" onclick="switchTab('standup')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-          Daily Standup
-        </a>
-        <a href="#roster" class="sidebar-link" onclick="switchTab('roster')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          Team Roster
-        </a>
-        <a href="#resources" class="sidebar-link" onclick="switchTab('resources')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          Dev Resources
+        <a href="#profile" class="sidebar-link" data-tab="profile" onclick="switchTab('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          My Profile
         </a>
 
-        <a href="#certificates" class="sidebar-link" onclick="switchTab('certificates')" style="color: #fbbf24;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-          Certificates Hub (<span id="team-certificates-count" style="color: #fbbf24; font-weight: 700;">0</span>)
+        <div class="sidebar-section-label">Organization</div>
+        <a href="#organization" class="sidebar-link" data-tab="organization" onclick="switchTab('organization')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"></rect><rect x="2" y="16" width="6" height="4" rx="1"></rect><rect x="16" y="16" width="6" height="4" rx="1"></rect><path d="M12 6v5M5 16v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path></svg>
+          Organization
         </a>
-        
-        <a href="/compiler/" class="sidebar-link" target="_blank" style="color: #818cf8;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-          Elite IDE Compiler ↗
+        <a href="#directory" class="sidebar-link" data-tab="directory" onclick="switchTab('directory')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+          Team Directory
         </a>
-        
-        <a href="../admin/index.html" class="sidebar-link" style="margin-top: auto; border-top: 1px solid var(--glass-border); padding-top: 16px;">
+        <a href="#departments" class="sidebar-link" data-tab="departments" onclick="switchTab('departments')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          Departments
+        </a>
+
+        <div class="sidebar-section-label">Execution</div>
+        <a href="#projects" class="sidebar-link" data-tab="projects" onclick="switchTab('projects')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline></svg>
+          Projects
+        </a>
+        <a href="#tasks" class="sidebar-link" data-tab="tasks" onclick="switchTab('tasks')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          My Tasks
+          <span class="sidebar-badge" id="my-works-count">0</span>
+        </a>
+        <a href="#meetings" class="sidebar-link" data-tab="meetings" onclick="switchTab('meetings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Meetings
+        </a>
+        <a href="#announcements" class="sidebar-link" data-tab="announcements" onclick="switchTab('announcements')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path></svg>
+          Announcements
+        </a>
+        <a href="#notifications" class="sidebar-link" data-tab="notifications" onclick="switchTab('notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          Notifications
+          <span class="sidebar-badge" id="sidebar-notif-count">0</span>
+        </a>
+        <a href="#documents" class="sidebar-link" data-tab="documents" onclick="switchTab('documents')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          Documents
+        </a>
+
+        <div class="sidebar-section-label">Governance</div>
+        <a href="#admin-control" class="sidebar-link" id="nav-admin-control" data-tab="admin-control" onclick="switchTab('admin-control')" style="display: none;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-          Admin Portal Access
+          Admin Control
+        </a>
+        <a href="#settings" class="sidebar-link" data-tab="settings" onclick="switchTab('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Settings
+        </a>
+        <a href="/compiler/" class="sidebar-link" target="_blank">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Elite IDE ↗
         </a>
       </aside>
 
-      <!-- CONTENT PANELS -->
+      <!-- MAIN CONTENT -->
       <main class="team-content">
+        <div id="team-global-search-results" class="card" style="display: none; margin-bottom: 18px;"></div>
 
-        <!-- PANEL: OVERVIEW -->
-        <div id="tab-overview" class="tab-panel active">
+        <!-- 1. OVERVIEW (ROLE-BASED DASHBOARD) -->
+        <section id="tab-overview" class="tab-panel active">
           <div class="page-header">
             <div>
-              <h1 class="page-title">Welcome Back, <span id="overview-user-name" class="gradient-text">Developer</span></h1>
-              <p class="page-subtitle">Here is your active workspace summary for today.</p>
+              <h1 class="page-title">Welcome, <span id="overview-user-name">Team Member</span></h1>
+              <p class="page-subtitle" id="overview-role-subtitle">Role-tailored corporate workspace overview</p>
             </div>
-            <button class="btn btn-primary" onclick="switchTab('standup')">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              Submit Daily Standup
-            </button>
-          </div>
-
-          <!-- Quick Stats -->
-          <div class="stats-grid">
-            <div class="stat-card glass-card">
-              <div>
-                <div class="stat-label">Assigned To Me</div>
-                <div class="stat-value" id="kpi-my-tasks">0</div>
-              </div>
-              <div class="stat-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-              </div>
-            </div>
-
-            <div class="stat-card glass-card">
-              <div>
-                <div class="stat-label">In Progress</div>
-                <div class="stat-value" id="kpi-in-progress">0</div>
-              </div>
-              <div class="stat-icon" style="color: var(--amber-accent); background: rgba(245, 158, 11, 0.1);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              </div>
-            </div>
-
-            <div class="stat-card glass-card">
-              <div>
-                <div class="stat-label">Code Reviews</div>
-                <div class="stat-value" id="kpi-reviews">0</div>
-              </div>
-              <div class="stat-icon" style="color: var(--violet-primary); background: rgba(139, 92, 246, 0.1);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
-              </div>
-            </div>
-
-            <div class="stat-card glass-card">
-              <div>
-                <div class="stat-label">Completed</div>
-                <div class="stat-value" id="kpi-completed">0</div>
-              </div>
-              <div class="stat-icon" style="color: var(--emerald-accent); background: rgba(16, 185, 129, 0.1);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-              </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary" onclick="switchTab('organization')">Org Chart</button>
+              <button type="button" class="btn btn-primary" onclick="switchTab('tasks')">Open Tasks</button>
             </div>
           </div>
+          <div class="stats-grid" id="role-kpi-grid"></div>
+          <div id="role-dashboard-panels" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;"></div>
+        </section>
 
-          <!-- Recent Assigned Works Preview -->
-          <div class="glass-card" style="padding: 24px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-              <div>
-                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-bright);">High Priority Work Items Assigned to You</h2>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Assigned directly by Admin / System Architect</p>
-              </div>
-              <button class="btn btn-secondary btn-sm" onclick="switchTab('my-works')">View All My Works</button>
+        <!-- 2. MY PROFILE -->
+        <section id="tab-profile" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">My Profile</h1><p class="page-subtitle">Personal credentials, skills, and reporting structure.</p></div>
+            <button type="button" class="btn btn-primary" onclick="switchTab('settings')">Edit Permitted Details</button>
+          </div>
+          <div id="my-profile-card" class="card" style="max-width: 820px;"></div>
+        </section>
+
+        <!-- 3. ORGANIZATION CHART -->
+        <section id="tab-organization" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Organization Chart</h1><p class="page-subtitle">Official Elite Web Kingdom leadership &amp; reporting hierarchy.</p></div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <select id="org-dept-filter" class="form-control" onchange="renderOrganizationChart()" style="width: auto; min-width: 170px;">
+                <option value="All">All Departments</option>
+              </select>
+              <select id="org-role-filter" class="form-control" onchange="renderOrganizationChart()" style="width: auto; min-width: 170px;">
+                <option value="All">All Designations</option>
+              </select>
             </div>
-            <div class="table-wrapper">
+          </div>
+          <div id="org-chart-container"></div>
+        </section>
+
+        <!-- 4. TEAM DIRECTORY -->
+        <section id="tab-directory" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Team Directory</h1><p class="page-subtitle">Browse verified team members, departments, and expertise.</p></div>
+          </div>
+          <div class="card" style="margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="search" id="dir-search" class="form-control" placeholder="Search name, skill, or Team ID..." oninput="renderTeamDirectory()" style="flex: 1; min-width: 200px;">
+            <select id="dir-dept-filter" class="form-control" onchange="renderTeamDirectory()" style="width: auto; min-width: 160px;"><option value="All">All Departments</option></select>
+            <select id="dir-status-filter" class="form-control" onchange="renderTeamDirectory()" style="width: auto; min-width: 140px;">
+              <option value="All">All Status</option>
+              <option value="active">Active Only</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div id="team-directory-grid" class="directory-grid"></div>
+        </section>
+
+        <!-- 5. DEPARTMENTS -->
+        <section id="tab-departments" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Departments</h1><p class="page-subtitle">Functional divisions and department leadership.</p></div>
+            <button type="button" class="btn btn-primary" id="btn-add-dept" onclick="openDepartmentModal()" style="display: none;">+ Add Department</button>
+          </div>
+          <div id="departments-grid" class="directory-grid"></div>
+        </section>
+
+        <!-- 6. PROJECTS -->
+        <section id="tab-projects" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Projects</h1><p class="page-subtitle">Milestones, progress, assigned leads, and project documents.</p></div>
+            <button type="button" class="btn btn-primary" id="btn-add-project" onclick="openProjectModal()" style="display: none;">+ New Project</button>
+          </div>
+          <div id="projects-grid" class="directory-grid"></div>
+        </section>
+
+        <!-- 7. MY TASKS (KANBAN + TABLE) -->
+        <section id="tab-tasks" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Task Management</h1><p class="page-subtitle">Track deliverables across To Do, In Progress, Under Review, Completed, and On Hold.</p></div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary" id="btn-toggle-task-view" onclick="toggleTaskViewMode()">Switch to Table View</button>
+              <button type="button" class="btn btn-primary" id="btn-add-task" onclick="openTaskModal()" style="display: none;">+ Assign Task</button>
+            </div>
+          </div>
+          <div id="tasks-kanban-view" class="kanban-board"></div>
+          <div id="tasks-table-view" class="card" style="display: none;">
+            <div class="table-responsive">
               <table class="team-table">
-                <thead>
-                  <tr>
-                    <th>Task Title</th>
-                    <th>Category</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Due Date</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="overview-assigned-tbody">
-                  <!-- Dynamic Insertion -->
-                </tbody>
+                <thead><tr><th>Task</th><th>Assignee</th><th>Priority</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="tasks-table-tbody"></tbody>
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- PANEL: MY ASSIGNED WORKS -->
-        <div id="tab-my-works" class="tab-panel">
+        <!-- 8. MEETINGS -->
+        <section id="tab-meetings" class="tab-panel">
           <div class="page-header">
-            <div>
-              <h1 class="page-title">My Assigned Works</h1>
-              <p class="page-subtitle">Tasks assigned to your email address by Admin</p>
-            </div>
+            <div><h1 class="page-title">Meetings &amp; Calendar</h1><p class="page-subtitle">Scheduled reviews, agendas, participants, and meeting notes.</p></div>
+            <button type="button" class="btn btn-primary" id="btn-add-meeting" onclick="openMeetingModal()" style="display: none;">+ Schedule Meeting</button>
           </div>
+          <div id="meetings-list" style="display: grid; gap: 14px;"></div>
+        </section>
 
-          <div class="glass-card" style="padding: 24px;">
-            <div class="table-wrapper">
+        <!-- 9. ANNOUNCEMENTS -->
+        <section id="tab-announcements" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Company Announcements</h1><p class="page-subtitle">Official notices and leadership updates.</p></div>
+            <button type="button" class="btn btn-primary" id="btn-add-announcement" onclick="openAnnouncementModal()" style="display: none;">+ Post Announcement</button>
+          </div>
+          <div id="announcements-list" style="display: grid; gap: 14px;"></div>
+        </section>
+
+        <!-- 10. NOTIFICATIONS -->
+        <section id="tab-notifications" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Notifications</h1><p class="page-subtitle">Task assignments, meeting invites, and approval alerts.</p></div>
+            <button type="button" class="btn btn-secondary" onclick="markAllNotificationsRead()">Mark All Read</button>
+          </div>
+          <div id="notifications-list" class="card"></div>
+        </section>
+
+        <!-- 11. DOCUMENTS -->
+        <section id="tab-documents" class="tab-panel">
+          <div class="page-header">
+            <div><h1 class="page-title">Workspace Documents</h1><p class="page-subtitle">Technical specifications, policies, and project files.</p></div>
+            <button type="button" class="btn btn-primary" onclick="openDocumentModal()">+ Add Document</button>
+          </div>
+          <div class="card">
+            <div class="table-responsive">
               <table class="team-table">
-                <thead>
-                  <tr>
-                    <th>Work Title</th>
-                    <th>Category</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Due Date</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="my-works-tbody">
-                  <!-- Dynamic Insertion -->
-                </tbody>
+                <thead><tr><th>Document Title</th><th>Category</th><th>Uploaded By</th><th>Date</th><th>Link</th></tr></thead>
+                <tbody id="documents-tbody"></tbody>
               </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- PANEL: SPRINT KANBAN BOARD -->
-        <div id="tab-kanban" class="tab-panel">
+        <!-- 12. ADMIN CONTROL CENTER -->
+        <section id="tab-admin-control" class="tab-panel">
           <div class="page-header">
-            <div>
-              <h1 class="page-title">Sprint Kanban Board</h1>
-              <p class="page-subtitle">Track team-wide engineering progress across current sprint</p>
+            <div><h1 class="page-title">Admin Control Center</h1><p class="page-subtitle">Manage members, designations, reporting hierarchy, account activation, and audit logs.</p></div>
+            <button type="button" class="btn btn-primary" onclick="openMemberAdminModal(-1)">+ Add Team Member</button>
+          </div>
+          <div class="card" style="margin-bottom: 20px;">
+            <h3 style="margin-bottom: 12px;">Organization Members &amp; Roles</h3>
+            <div class="table-responsive">
+              <table class="team-table">
+                <thead><tr><th>Team ID</th><th>Name</th><th>Designation / Role</th><th>Department</th><th>Reports To</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="admin-members-tbody"></tbody>
+              </table>
             </div>
           </div>
-
-          <div class="kanban-board">
-            <!-- Backlog -->
-            <div class="kanban-column" id="col-backlog">
-              <div class="column-header">
-                <div class="column-title">
-                  <span style="width: 10px; height: 10px; background: var(--text-subtle); border-radius: 50%;"></span>
-                  Pending Backlog
-                </div>
-                <span class="column-count" id="count-backlog">0</span>
-              </div>
-              <div class="column-tasks" id="tasks-backlog" style="display: flex; flex-direction: column; gap: 14px;"></div>
-            </div>
-
-            <!-- In Progress -->
-            <div class="kanban-column" id="col-in-progress">
-              <div class="column-header">
-                <div class="column-title">
-                  <span style="width: 10px; height: 10px; background: var(--amber-accent); border-radius: 50%;"></span>
-                  In Progress
-                </div>
-                <span class="column-count" id="count-in-progress">0</span>
-              </div>
-              <div class="column-tasks" id="tasks-in-progress" style="display: flex; flex-direction: column; gap: 14px;"></div>
-            </div>
-
-            <!-- Code Review -->
-            <div class="kanban-column" id="col-code-review">
-              <div class="column-header">
-                <div class="column-title">
-                  <span style="width: 10px; height: 10px; background: var(--violet-primary); border-radius: 50%;"></span>
-                  Code Review
-                </div>
-                <span class="column-count" id="count-code-review">0</span>
-              </div>
-              <div class="column-tasks" id="tasks-code-review" style="display: flex; flex-direction: column; gap: 14px;"></div>
-            </div>
-
-            <!-- Completed -->
-            <div class="kanban-column" id="col-completed">
-              <div class="column-header">
-                <div class="column-title">
-                  <span style="width: 10px; height: 10px; background: var(--emerald-accent); border-radius: 50%;"></span>
-                  Completed
-                </div>
-                <span class="column-count" id="count-completed">0</span>
-              </div>
-              <div class="column-tasks" id="tasks-completed" style="display: flex; flex-direction: column; gap: 14px;"></div>
+          <div class="card">
+            <h3 style="margin-bottom: 12px;">Team Portal Audit Logs</h3>
+            <div class="table-responsive">
+              <table class="team-table">
+                <thead><tr><th>Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>Summary</th></tr></thead>
+                <tbody id="team-audit-tbody"></tbody>
+              </table>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- PANEL: ACTIVE CLIENT BUILDS -->
-        <div id="tab-projects" class="tab-panel">
+        <!-- 13. SETTINGS -->
+        <section id="tab-settings" class="tab-panel">
           <div class="page-header">
-            <div>
-              <h1 class="page-title">Active Client Builds</h1>
-              <p class="page-subtitle">Current production deliverables & timelines</p>
-            </div>
+            <div><h1 class="page-title">Profile &amp; Account Settings</h1><p class="page-subtitle">Update your personal profile, photo, password, and notification preferences.</p></div>
           </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;" id="projects-grid">
-            <!-- Dynamic insertion -->
-          </div>
-        </div>
-
-        <!-- PANEL: DAILY STANDUP -->
-        <div id="tab-standup" class="tab-panel">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Daily Standup Logger</h1>
-              <p class="page-subtitle">Submit your daily progress and view team logs</p>
-            </div>
-          </div>
-
-          <div class="glass-card standup-card">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: var(--text-bright);">Submit Today's Log</h3>
-            <form id="standup-form" style="display: flex; flex-direction: column; gap: 16px;">
-              <div class="form-group">
-                <label>What did you accomplish today?</label>
-                <textarea id="standup-accomplished" class="form-control" rows="3" placeholder="Completed API authentication endpoints and fixed navbar responsive bug..." required></textarea>
+          <div class="card" style="max-width: 780px;">
+            <form id="team-settings-form" onsubmit="saveTeamSettings(event)" style="display: grid; gap: 16px;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                <div class="form-group"><label>Phone</label><input type="tel" id="set-phone" class="form-control"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="set-email" class="form-control"></div>
+                <div class="form-group"><label>Skills (comma-separated)</label><input type="text" id="set-skills" class="form-control" placeholder="React, Node.js, PostgreSQL"></div>
+                <div class="form-group"><label>LinkedIn / GitHub URL</label><input type="url" id="set-links" class="form-control" placeholder="https://github.com/..."></div>
               </div>
-              <div class="form-group">
-                <label>What will you work on next?</label>
-                <textarea id="standup-next" class="form-control" rows="2" placeholder="Implement database schema for user profiles and unit tests..." required></textarea>
+              <div class="form-group"><label>Biography</label><textarea id="set-bio" class="form-control" rows="3"></textarea></div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                <div class="form-group"><label>Upload Profile Photo (JPG/PNG, max 1 MB)</label><input type="file" id="set-avatar-file" class="form-control" accept="image/png,image/jpeg" onchange="handleTeamAvatarUpload(this)"></div>
+                <div class="form-group"><label>New Password (optional)</label><input type="password" id="set-new-password" class="form-control" minlength="6" placeholder="Leave blank to keep current"></div>
               </div>
-              <div class="form-group">
-                <label>Any blockers or dependencies?</label>
-                <input type="text" id="standup-blockers" class="form-control" placeholder="None / Waiting on API keys from client...">
-              </div>
-              <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Submit Standup</button>
-            </form>
-          </div>
-
-          <div style="margin-top: 32px;">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: var(--text-bright);">Recent Team Logs</h3>
-            <div id="standup-history-list"></div>
-          </div>
-        </div>
-
-        <!-- PANEL: TEAM ROSTER -->
-        <div id="tab-roster" class="tab-panel">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Elite Web Kingdom Team Roster</h1>
-              <p class="page-subtitle">Core engineering team members & roles</p>
-            </div>
-          </div>
-
-          <div class="roster-grid" id="roster-grid">
-            <!-- Dynamic insertion -->
-          </div>
-        </div>
-
-        <!-- PANEL: DEV RESOURCES -->
-        <div id="tab-resources" class="tab-panel">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Developer Resource Hub</h1>
-              <p class="page-subtitle">Quick access to code repositories, databases & designs</p>
-            </div>
-          </div>
-
-          <div class="resource-grid">
-            <a href="https://github.com/designvallet01-ai" target="_blank" class="resource-card glass-card">
-              <div class="resource-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-              </div>
-              <div>
-                <h4 style="font-weight: 700; color: var(--text-bright);">GitHub Repository</h4>
-                <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 4px;">Source code & version control</p>
-              </div>
-            </a>
-
-            <a href="https://supabase.com/dashboard" target="_blank" class="resource-card glass-card">
-              <div class="resource-icon" style="color: var(--emerald-accent); background: rgba(16, 185, 129, 0.1);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-              </div>
-              <div>
-                <h4 style="font-weight: 700; color: var(--text-bright);">Supabase DB Console</h4>
-                <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 4px;">PostgreSQL database & auth rules</p>
-              </div>
-            </a>
-
-            <a href="https://figma.com" target="_blank" class="resource-card glass-card">
-              <div class="resource-icon" style="color: var(--violet-primary); background: rgba(139, 92, 246, 0.1);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"></path><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"></path><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"></path><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"></path><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"></path></svg>
-              </div>
-              <div>
-                <h4 style="font-weight: 700; color: var(--text-bright);">Figma Design System</h4>
-                <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 4px;">UI/UX components & prototypes</p>
-              </div>
-            </a>
-          </div>
-        </div>
-
-        <!-- PANEL: CERTIFICATES HUB -->
-        <div id="tab-certificates" class="tab-panel">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">🎖️ Certificates &amp; Top Performer Hub</h1>
-              <p class="page-subtitle">Register, issue and verify official credentials for top performing team developers.</p>
-            </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-primary" onclick="toggleTeamCertForm()" id="btn-toggle-team-cert-form" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; border: none; font-weight: 700;">
-                + Register New Certificate
-              </button>
-              <a href="../verify-certificate.html" target="_blank" class="btn btn-secondary" style="border-color: rgba(0, 242, 254, 0.4); color: var(--cyan-primary); display: inline-flex; align-items: center; gap: 6px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                <span>↗ Open Public Verifier</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- REGISTRATION FORM CARD (Hidden by default, toggled via button) -->
-          <div class="glass-card" id="team-cert-form-card" style="display: none; padding: 24px; margin-bottom: 24px; border: 1px solid rgba(245, 158, 11, 0.35);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
-              <h3 style="font-size: 1.15rem; font-weight: 700; color: #fbbf24;">Register Official Certificate</h3>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTeamCertForm()">✕ Close</button>
-            </div>
-
-            <form id="team-cert-form" onsubmit="handleTeamCertRegister(event)" style="display: flex; flex-direction: column; gap: 16px;">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                <div class="form-group">
-                  <label for="team-cert-heading">Certificate Heading *</label>
-                  <select id="team-cert-heading" class="form-control" required>
-                    <option value="Certificate of Achievement" selected>Certificate of Achievement</option>
-                    <option value="Certificate of Excellence">Certificate of Excellence</option>
-                    <option value="Certificate of Coding Mastery">Certificate of Coding Mastery</option>
-                    <option value="Certificate of Appreciation">Certificate of Appreciation</option>
-                    <option value="Certificate of Internship & Training">Certificate of Internship & Training</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="team-cert-name">Recipient's Full Name *</label>
-                  <input type="text" id="team-cert-name" class="form-control" placeholder="Developer Full Name" required>
-                </div>
-              </div>
-
-              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
-                <div class="form-group">
-                  <label for="team-cert-category">Award Category *</label>
-                  <select id="team-cert-category" class="form-control" required>
-                    <option value="Top Performer" selected>Top Performer</option>
-                    <option value="Coding Excellence">Coding Excellence</option>
-                    <option value="Hackathon Champion">Hackathon Champion</option>
-                    <option value="Outstanding Architecture Contributor">Outstanding Architecture Contributor</option>
-                    <option value="Full-Stack Prodigy">Full-Stack Prodigy</option>
-                    <option value="Bug Hunter Supreme">Bug Hunter Supreme</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="team-cert-month">Performance Month *</label>
-                  <input type="text" id="team-cert-month" class="form-control" value="October 2026" required>
-                </div>
-                <div class="form-group">
-                  <label for="team-cert-date">Issue Date *</label>
-                  <input type="date" id="team-cert-date" class="form-control" required style="color-scheme: dark;">
-                </div>
-              </div>
-
-              <div class="form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                  <label for="team-cert-id">Certificate ID (Unique) *</label>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="generateTeamCertId()">⚡ Auto-Generate</button>
-                </div>
-                <input type="text" id="team-cert-id" class="form-control" placeholder="e.g. EIDE-2026-10-0001" style="font-family: monospace; font-weight: 700; color: var(--cyan-primary); text-transform: uppercase;" required>
-              </div>
-
-              <div class="form-group">
-                <label for="team-cert-desc">Achievement Description (Reason for Selection) *</label>
-                <textarea id="team-cert-desc" class="form-control" rows="3" placeholder="Explain why this certificate is being awarded to this developer." required></textarea>
-              </div>
-
-              <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="btn btn-secondary" onclick="toggleTeamCertForm()">Cancel</button>
-                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; font-weight: 700; border: none;">
-                  🛡️ Register &amp; Issue Credential
-                </button>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600;">
+                <input type="checkbox" id="set-notif-pref" checked> Receive task &amp; meeting notifications
+              </label>
+              <div id="settings-feedback" style="font-size: 0.85rem; font-weight: 600;"></div>
+              <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+                <button type="button" class="btn btn-secondary" onclick="switchTab('profile')">Cancel</button>
               </div>
             </form>
           </div>
-
-          <!-- CERTIFICATES DIRECTORY -->
-          <div class="glass-card" style="padding: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
-              <h3 style="font-size: 1.1rem; font-weight: 700;">Verified Credentials Directory</h3>
-              <input type="text" id="team-cert-search" class="form-control" placeholder="Search by name or ID..." oninput="renderTeamCertificates()" style="max-width: 260px; font-size: 0.85rem;">
-            </div>
-
-            <div class="table-container">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Certificate ID</th>
-                    <th>Developer Name</th>
-                    <th>Award Category</th>
-                    <th>Month</th>
-                    <th>Issue Date</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="team-certificates-tbody">
-                  <!-- Dynamic Insertion -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
+        </section>
       </main>
     </div>
   </div>
 
-  <!-- TEAM CERTIFICATE PREVIEW MODAL -->
-  <div id="team-cert-preview-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
-    <div class="glass-card" style="max-width: 960px; width: 100%; padding: 24px; margin: auto; border: 1px solid rgba(140, 109, 70, 0.5);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
-        <h3 style="font-size: 1.25rem; font-weight: 700; color: #fbbf24;">Official Digital Certificate Preview</h3>
-        <button onclick="closeTeamCertPreviewModal()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.4rem;">&times;</button>
+  <!-- REUSABLE MODAL -->
+  <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h3 id="team-modal-title" style="font-size: 1.12rem; font-weight: 800;">Modal</h3>
+        <button type="button" onclick="closeTeamModal()" style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-muted);">&times;</button>
       </div>
-
-      <div id="team-cert-modal-body" style="margin-bottom: 20px; overflow-x: auto;">
-        <!-- Dynamic Certificate Preview Content -->
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; flex-wrap: wrap;">
-        <button class="btn btn-secondary" onclick="closeTeamCertPreviewModal()">Close</button>
-        <button class="btn btn-primary" onclick="downloadTeamCertPDF()" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #030712; border: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>📥 Download PDF</span>
-        </button>
-        <button class="btn btn-primary" onclick="downloadTeamCertPNG()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>🖼️ Download PNG</span>
-        </button>
-        <button class="btn btn-secondary" onclick="printTeamCert()" style="border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; display: inline-flex; align-items: center; gap: 6px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-          <span>🖨️ Save as PDF</span>
-        </button>
-        <button class="btn btn-primary" onclick="openTeamCertDirectVerifier()" style="border-color: rgba(0, 242, 254, 0.4); color: var(--cyan-primary);">
-          ↗ Open in Public Verifier
-        </button>
-      </div>
+      <div id="team-modal-body"></div>
     </div>
   </div>
 
-  <!-- JavaScript File -->
-  <script src="/team/team.js?v=3.0"></script>
+  <div id="team-toast-container" aria-live="polite"></div>
+
+  <script src="/team/team.js?v=4.0"></script>
 </body>
 </html>
