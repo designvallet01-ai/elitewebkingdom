@@ -3,23 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Elite IDE — Developer Tools / Cloud and Offline IDE | Elite Web Kingdom</title>
-  <meta name="description" content="A modern cloud and offline development environment supporting C, C++, Python, Java, Rust, JavaScript, TypeScript, SQL, and HTML/CSS.">
+  <title>Elite IDE Offline Studio — Download &amp; Product Overview | Elite Web Kingdom</title>
+  <meta name="description" content="Download Elite IDE Offline Studio v2.0.0 for macOS (Apple Silicon &amp; Intel) and Windows 64-bit, or launch the Cloud IDE directly in your browser.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://www.elitewebkingdom.in/products/elite-ide">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.elitewebkingdom.in/products/elite-ide">
-  <meta property="og:title" content="Elite IDE | Elite Web Kingdom">
-  <meta property="og:description" content="A modern cloud and offline development environment supporting C, C++, Python, Java, Rust, JavaScript, TypeScript, SQL, and HTML/CSS.">
+  <meta property="og:title" content="Elite IDE Offline Studio | Elite Web Kingdom">
+  <meta property="og:description" content="A powerful offline multi-language development studio by Elite Web Kingdom. Build, compile and execute code locally with integrated developer tools and native toolchains.">
   <meta property="og:image" content="https://www.elitewebkingdom.in/compiler/og-image.png">
   <link rel="icon" type="image/jpeg" href="../logo.jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="../style.css?v=20.0">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Elite IDE", "applicationCategory": "Developer Tools / Cloud and Offline IDE", "operatingSystem": "Web, macOS, Windows", "description": "A modern cloud and offline development environment supporting C, C++, Python, Java, Rust, JavaScript, TypeScript, SQL, and HTML/CSS.", "url": "https://www.elitewebkingdom.in/compiler/"}</script>
+  <link rel="stylesheet" href="../style.css?v=21.0">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Elite IDE Offline Studio",
+    "softwareVersion": "2.0.0",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS (ARM64, x86_64), Windows 10/11 (x86_64), Web",
+    "description": "A powerful offline multi-language development studio by Elite Web Kingdom. Build, compile and execute code locally with integrated developer tools and native toolchains.",
+    "url": "https://www.elitewebkingdom.in/products/elite-ide",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Elite Web Kingdom"
+    }
+  }
+  </script>
 </head>
-<body>
+<body class="ide-page-body">
   <header id="header">
     <div class="container navbar">
       <a href="../index.html" class="logo-container">
@@ -32,131 +48,341 @@
           <li><a href="../services.html" class="nav-link">Services</a></li>
           <li><a href="../products.html" class="nav-link active">Products</a></li>
           <li><a href="../careers.html" class="nav-link">Careers</a></li>
-          <li><a href="/compiler/" class="nav-link">Elite IDE <span class="nav-pill nav-pill-pro">LIVE</span></a></li>
+          <li><a href="https://www.elitewebkingdom.in/compiler/" class="nav-link">Cloud IDE</a></li>
         </ul>
       </nav>
       <div class="nav-cta">
-        <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-primary">Launch IDE &rarr;</a>
+        <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-primary">Launch Cloud IDE</a>
       </div>
     </div>
   </header>
 
-  <main style="padding-top: 108px; padding-bottom: 72px;">
-    <section class="container" style="max-width: 1060px;">
-      <nav aria-label="Breadcrumb" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-        <a href="../index.html" style="color: var(--primary-blue); text-decoration:none;">Home</a> &rsaquo;
-        <a href="../products.html" style="color: var(--primary-blue); text-decoration:none;">Products</a> &rsaquo;
-        <span>Elite IDE</span>
-      </nav>
+  <main class="ide-main">
+    <!-- PHASE 2: PREMIUM HERO SECTION -->
+    <section class="ide-hero-section">
+      <div class="container ide-container">
+        <nav aria-label="Breadcrumb" class="ide-breadcrumb">
+          <a href="../index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="../products.html">Products</a>
+          <span aria-hidden="true">/</span>
+          <span>Elite IDE Offline Studio</span>
+        </nav>
 
-      <!-- 1. Product Hero -->
-      <span style="display:inline-block; font-size:0.75rem; font-weight:800; padding:4px 12px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669; border:1px solid rgba(16,185,129,0.3); margin-bottom:12px;">STATUS: LAUNCHED (LIVE PRODUCTION)</span>
-      <div style="font-size:0.82rem; font-weight:700; color:#10B981; margin-bottom:6px;">Developer Tools / Cloud and Offline IDE</div>
-      <h1 style="font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: var(--text-dark); line-height: 1.15; margin-bottom: 14px;">Elite IDE — Write, Compile & Test Code Anywhere</h1>
-      <p style="font-size: 1.08rem; color: var(--text-muted); max-width: 780px; line-height: 1.7; margin-bottom: 26px;">A modern development environment designed to make coding and compilation accessible in any browser or offline desktop workstation — featuring interactive stdin prompts, test-case verification, and proctored college lab mode.</p>
+        <div class="ide-hero-grid">
+          <div class="ide-hero-copy">
+            <div class="ide-eyebrow" id="ide-page-eyebrow">ELITE IDE OFFLINE STUDIO &middot; VERSION 2.0.0</div>
+            <h1 class="ide-hero-title">Your Development Environment.<br>Without Internet Limits.</h1>
+            <p class="ide-hero-desc">
+              A powerful offline multi-language development studio by Elite Web Kingdom. Build, compile and execute code locally with integrated developer tools and native toolchains.
+            </p>
 
-      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 36px;">
-        <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-primary">Launch IDE &rarr;</a>
-        <a href="../index.html#portfolio" class="btn btn-secondary">Download Offline Desktop</a>
-        <a href="../products.html#comparison" class="btn btn-secondary">Compare All Products</a>
+            <div class="ide-hero-actions">
+              <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-primary ide-btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                Launch Cloud IDE
+              </a>
+              <a href="#download-center" class="btn btn-secondary ide-btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Explore Offline Studio
+              </a>
+            </div>
+
+            <!-- Verified Feature Highlights -->
+            <div class="ide-feature-grid" aria-label="Verified Studio Capabilities">
+              <div class="ide-feature-item">
+                <span class="ide-feature-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 20h20"></path><path d="M5 17h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1z"></path>
+                  </svg>
+                </span>
+                <span>100% Offline Execution</span>
+              </div>
+              <div class="ide-feature-item">
+                <span class="ide-feature-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                </span>
+                <span>Multi-Language Development</span>
+              </div>
+              <div class="ide-feature-item">
+                <span class="ide-feature-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                  </svg>
+                </span>
+                <span>Integrated GCC &amp; Clang Toolchains</span>
+              </div>
+              <div class="ide-feature-item">
+                <span class="ide-feature-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                  </svg>
+                </span>
+                <span>Python 3.12 Support</span>
+              </div>
+              <div class="ide-feature-item">
+                <span class="ide-feature-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>
+                  </svg>
+                </span>
+                <span>Interactive Terminal</span>
+              </div>
+              <div class="ide-feature-item">
+                <span class="ide-feature-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </span>
+                <span>AI-Assisted Error Analysis</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ide-hero-preview">
+            <div class="ide-preview-frame">
+              <img src="../compiler/og-image.png" alt="Elite IDE Studio Workspace Interface" loading="eager">
+            </div>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <!-- 4. Product Screenshot / Verified Blueprint -->
-      <div class="glass-card" style="padding:16px; margin-bottom:40px;">
-          <img src="../compiler/og-image.png" alt="Elite IDE Official Interface" style="width:100%; border-radius:12px; display:block;" loading="lazy">
-          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:10px; text-align:center;">Elite IDE Live Studio Interface — Multi-language editor, execution console, and developer tools.</p>
+    <!-- PHASE 3, 4, 5: OPERATING SYSTEM DOWNLOAD CENTER -->
+    <section id="download-center" class="ide-download-section">
+      <div class="container ide-container">
+        <div class="ide-section-header">
+          <div>
+            <span class="ide-section-kicker">OFFICIAL DESKTOP PACKAGES</span>
+            <h2 class="ide-section-title">Download Elite IDE Offline Studio</h2>
+            <p class="ide-section-subtitle">Select the installer built for your operating system and processor architecture.</p>
+          </div>
+          <div id="ide-page-global-badge" class="ide-release-pill ide-release-pill-staging">
+            Checking release status...
+          </div>
         </div>
 
-      <!-- 3. Main Capabilities -->
-      <h2 style="font-size:1.4rem; font-weight:800; color:var(--text-dark); margin-bottom:16px;">Capabilities &amp; Module Status</h2>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:40px;">
-        <div class="glass-card" style="padding:18px; border-left:3px solid #10B981;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="font-size:0.98rem; color:var(--text-dark);">Multi-Language Cloud Execution</strong>
-            <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">LIVE</span>
+        <!-- PHASE 4: Dynamic Platform Detection Banner -->
+        <div id="ide-page-detection-banner" class="ide-detection-banner" role="status" aria-live="polite">
+          <div class="ide-detection-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
           </div>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55;">Fast compilation and execution for C, C++, Python, Java, Rust, JS, TS, SQL, and HTML/CSS.</p>
+          <div id="ide-page-detection-text" class="ide-detection-text">
+            Detecting your operating system and processor architecture...
+          </div>
         </div>
-<div class="glass-card" style="padding:18px; border-left:3px solid #10B981;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="font-size:0.98rem; color:var(--text-dark);">Monaco & Mobile CodeMirror 6</strong>
-            <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">LIVE</span>
-          </div>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55;">Desktop Monaco IntelliSense plus native touch-friendly CodeMirror 6 syntax highlighting on mobile.</p>
-        </div>
-<div class="glass-card" style="padding:18px; border-left:3px solid #10B981;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="font-size:0.98rem; color:var(--text-dark);">Offline Desktop Studio (v2.0.0)</strong>
-            <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">LIVE</span>
-          </div>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55;">Standalone macOS (Apple Silicon & Intel) and Windows builds with bundled local compilers.</p>
-        </div>
-<div class="glass-card" style="padding:18px; border-left:3px solid #10B981;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="font-size:0.98rem; color:var(--text-dark);">Interactive Stdin & Judge</strong>
-            <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">LIVE</span>
-          </div>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55;">Step-by-step interactive input prompts, test-case workbench, and dry-run visualization.</p>
-        </div>
-<div class="glass-card" style="padding:18px; border-left:3px solid #10B981;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong style="font-size:0.98rem; color:var(--text-dark);">College Exam & Telemetry Mode</strong>
-            <span style="font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(16,185,129,0.12); color:#059669;">LIVE</span>
-          </div>
-          <p style="font-size:0.86rem; color:var(--text-muted); line-height:1.55;">Fullscreen exam lock, session monitoring, and institutional admin portal.</p>
+
+        <!-- Global Disabled / Staging Notice (hidden when public downloads are active) -->
+        <div id="ide-page-global-notice" class="ide-global-notice" style="display: none;"></div>
+
+        <!-- 3 Equal Platform Cards -->
+        <div class="ide-platforms-grid">
+          <!-- CARD 1: macOS – Apple Silicon -->
+          <article id="page-card-macSilicon" class="ide-platform-card" data-platform="macSilicon">
+            <div class="ide-platform-top">
+              <div class="ide-platform-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.35"/>
+                </svg>
+              </div>
+              <span id="page-rec-macSilicon" class="ide-recommended-chip" style="display: none;">Recommended</span>
+            </div>
+            <h3 class="ide-platform-title">macOS &ndash; Apple Silicon</h3>
+            <p class="ide-platform-compat">M1 / M2 / M3 / M4</p>
+            <dl class="ide-platform-specs">
+              <div><dt>Architecture</dt><dd>ARM64</dd></div>
+              <div><dt>Package</dt><dd>DMG</dd></div>
+              <div><dt>Size</dt><dd id="page-size-macSilicon">129 MB</dd></div>
+            </dl>
+            <div class="ide-platform-footer">
+              <div id="page-action-macSilicon" class="ide-platform-action-slot">
+                <span class="ide-state-badge ide-state-soon">Coming Soon</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 2: macOS – Intel -->
+          <article id="page-card-macIntel" class="ide-platform-card" data-platform="macIntel">
+            <div class="ide-platform-top">
+              <div class="ide-platform-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                </svg>
+              </div>
+              <span id="page-rec-macIntel" class="ide-recommended-chip" style="display: none;">Recommended</span>
+            </div>
+            <h3 class="ide-platform-title">macOS &ndash; Intel</h3>
+            <p class="ide-platform-compat">Intel-based Macs</p>
+            <dl class="ide-platform-specs">
+              <div><dt>Architecture</dt><dd>x86_64</dd></div>
+              <div><dt>Package</dt><dd>DMG</dd></div>
+              <div><dt>Size</dt><dd id="page-size-macIntel">133 MB</dd></div>
+            </dl>
+            <div class="ide-platform-footer">
+              <div id="page-action-macIntel" class="ide-platform-action-slot">
+                <span class="ide-state-badge ide-state-soon">Coming Soon</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 3: Windows – 64-bit -->
+          <article id="page-card-windows" class="ide-platform-card" data-platform="windows">
+            <div class="ide-platform-top">
+              <div class="ide-platform-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
+                </svg>
+              </div>
+              <span id="page-rec-windows" class="ide-recommended-chip" style="display: none;">Recommended</span>
+            </div>
+            <h3 class="ide-platform-title">Windows &ndash; 64-bit</h3>
+            <p class="ide-platform-compat">Windows 10 / 11</p>
+            <dl class="ide-platform-specs">
+              <div><dt>Architecture</dt><dd>x86_64</dd></div>
+              <div><dt>Package</dt><dd>EXE</dd></div>
+              <div><dt>Size</dt><dd id="page-size-windows">172 MB</dd></div>
+            </dl>
+            <div class="ide-platform-footer">
+              <div id="page-action-windows" class="ide-platform-action-slot">
+                <span class="ide-state-badge ide-state-soon">Coming Soon</span>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
+    </section>
 
-      <!-- 5 & 6. User Benefits & Use Cases -->
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:22px; margin-bottom:36px;">
-        <div class="glass-card" style="padding:24px;">
-          <h2 style="font-size:1.15rem; font-weight:800; color:var(--text-dark); margin-bottom:12px;">User Benefits</h2>
-          <ul style="padding-left:18px; line-height:1.6; font-size:0.9rem;"><li style="margin-bottom:8px; color:var(--text-muted);">Zero setup required in the browser — open and run code immediately</li>
-<li style="margin-bottom:8px; color:var(--text-muted);">Works offline on macOS and Windows for lab environments</li>
-<li style="margin-bottom:8px; color:var(--text-muted);">Mobile-friendly code editing with syntax highlighting</li></ul>
+    <!-- PHASE 7: FIRST-TIME INSTALLATION GUIDE -->
+    <section id="installation-guide" class="ide-guide-section">
+      <div class="container ide-container">
+        <div class="ide-section-header">
+          <div>
+            <span class="ide-section-kicker">SETUP &amp; VERIFICATION</span>
+            <h2 class="ide-section-title">First-Time Installation Guide</h2>
+            <p class="ide-section-subtitle">Verify package origin and complete first-run operating system security checks safely.</p>
+          </div>
         </div>
-        <div class="glass-card" style="padding:24px;">
-          <h2 style="font-size:1.15rem; font-weight:800; color:var(--text-dark); margin-bottom:12px;">Primary Use Cases</h2>
-          <ul style="padding-left:18px; line-height:1.6; font-size:0.9rem;"><li style="margin-bottom:8px; color:var(--text-muted);">University programming labs and practical exams</li>
-<li style="margin-bottom:8px; color:var(--text-muted);">Competitive programming test-case verification</li>
-<li style="margin-bottom:8px; color:var(--text-muted);">Quick C/C++/Python/Java prototyping on mobile or desktop</li></ul>
+
+        <div class="ide-guide-panels">
+          <details class="ide-guide-panel" open>
+            <summary class="ide-guide-summary">
+              <span>macOS Installation &amp; Gatekeeper Verification</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="ide-guide-body">
+              <ol>
+                <li>Download the <strong>Apple Silicon (.dmg)</strong> package for M1/M2/M3/M4 Macs or the <strong>Intel (.dmg)</strong> package for Intel-based Macs from this official page (<code>elitewebkingdom.in</code>).</li>
+                <li>Open the downloaded <code>.dmg</code> file and drag <strong>Elite IDE</strong> into your <strong>Applications</strong> folder.</li>
+                <li>If macOS Gatekeeper displays a verification prompt on first launch, verify that you downloaded the package directly from <code>https://www.elitewebkingdom.in/</code>, click <strong>Done</strong> (not Move to Trash), then open <strong>System Settings &rarr; Privacy &amp; Security</strong>, review the blocked app notice for <strong>Elite IDE</strong>, and select <strong>Open Anyway</strong>.</li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="ide-guide-panel">
+            <summary class="ide-guide-summary">
+              <span>Windows Installation &amp; Microsoft SmartScreen Guidance</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="ide-guide-body">
+              <ol>
+                <li>Confirm the installer was downloaded directly from <code>https://www.elitewebkingdom.in/</code> and inspect the file properties (Digital Signatures / Publisher details) before launching.</li>
+                <li>Double-click the downloaded <strong>Windows 64-bit (.exe)</strong> executable to start the studio.</li>
+                <li>If Microsoft Defender SmartScreen prompts because the build is newly published, click <strong>More info</strong>, verify the application name and publisher information, and then click <strong>Run anyway</strong> only if you trust the verified download source.</li>
+              </ol>
+            </div>
+          </details>
         </div>
       </div>
+    </section>
 
-      <!-- 7 & 8. Verified Tech & Development Status -->
-      <div class="glass-card" style="padding:24px; margin-bottom:36px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="font-size:1.12rem; font-weight:700; color:var(--text-dark);">Verified Technology &amp; Release Status</h2>
-          <span style="font-size:0.75rem; font-weight:800; color:#059669;">STATUS: LAUNCHED (LIVE PRODUCTION)</span>
+    <!-- PHASE 8: RELEASE INFORMATION -->
+    <section id="release-info" class="ide-release-section">
+      <div class="container ide-container">
+        <div class="ide-release-card">
+          <div class="ide-release-card-head">
+            <div>
+              <span class="ide-section-kicker">RELEASE NOTES &amp; SPECIFICATIONS</span>
+              <h2 class="ide-section-title" style="margin-bottom: 0;">Release Information</h2>
+            </div>
+            <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-secondary">Open Cloud IDE</a>
+          </div>
+
+          <div class="ide-release-meta-grid">
+            <div class="ide-meta-box">
+              <span class="ide-meta-label">Current Version</span>
+              <strong id="ide-info-version" class="ide-meta-val">2.0.0</strong>
+            </div>
+            <div class="ide-meta-box">
+              <span class="ide-meta-label">Release Channel</span>
+              <strong id="ide-info-channel" class="ide-meta-val">Stable</strong>
+            </div>
+            <div class="ide-meta-box">
+              <span class="ide-meta-label">Supported Operating Systems</span>
+              <strong class="ide-meta-val">macOS 12+ &amp; Windows 10 / 11</strong>
+            </div>
+            <div class="ide-meta-box">
+              <span class="ide-meta-label">Package Architecture</span>
+              <strong class="ide-meta-val">ARM64 &amp; x86_64</strong>
+            </div>
+            <div class="ide-meta-box">
+              <span class="ide-meta-label">Last Updated</span>
+              <strong id="ide-info-date" class="ide-meta-val">2026-12-05</strong>
+            </div>
+            <div class="ide-meta-box">
+              <span class="ide-meta-label">Installation Guide</span>
+              <a href="#installation-guide" class="ide-meta-link">View macOS &amp; Windows steps</a>
+            </div>
+          </div>
+
+          <div class="ide-release-details-grid">
+            <div>
+              <h3 class="ide-release-subhead">Changelog</h3>
+              <ul id="ide-info-changelog" class="ide-changelog-list">
+                <li>Offline multi-language execution with bundled GCC, Clang, and Python 3.12 toolchains.</li>
+                <li>Interactive terminal with real-time stdin/stdout streaming.</li>
+                <li>AI-assisted error diagnostics and syntax-highlighted editor.</li>
+                <li>Dedicated builds for macOS Apple Silicon (ARM64), macOS Intel (x86_64), and Windows 64-bit.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="ide-release-subhead">System Requirements</h3>
+              <div class="ide-sysreq-list">
+                <div class="ide-sysreq-item">
+                  <strong>macOS</strong>
+                  <p id="ide-info-req-mac">macOS 12 Monterey or later &bull; 4 GB RAM minimum (8 GB recommended) &bull; 500 MB free disk space</p>
+                </div>
+                <div class="ide-sysreq-item">
+                  <strong>Windows</strong>
+                  <p id="ide-info-req-win">Windows 10 / 11 (64-bit) &bull; 4 GB RAM minimum (8 GB recommended) &bull; 600 MB free disk space</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">Live in production at https://www.elitewebkingdom.in/compiler/ with v2.0.0 desktop offline builds available.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px;"><span class="tech-chip">React 19</span> <span class="tech-chip">Monaco Editor</span> <span class="tech-chip">CodeMirror 6</span> <span class="tech-chip">Electron</span> <span class="tech-chip">Godbolt / MinGW / Clang</span> <span class="tech-chip">Supabase</span></div>
-      </div>
-
-      <!-- 9. FAQs -->
-      <h2 style="font-size:1.3rem; font-weight:800; color:var(--text-dark); margin-bottom:14px;">Frequently Asked Questions</h2>
-      <div style="display:grid; gap:12px; margin-bottom:36px;"><details class="glass-card" style="padding:16px 20px;">
-          <summary style="font-weight:700; color:var(--text-dark); cursor:pointer;">Is Elite IDE free to use in the browser?</summary>
-          <p style="margin-top:10px; font-size:0.88rem; color:var(--text-muted); line-height:1.6;">Yes. You can launch and run code directly at https://www.elitewebkingdom.in/compiler/.</p>
-        </details>
-<details class="glass-card" style="padding:16px 20px;">
-          <summary style="font-weight:700; color:var(--text-dark); cursor:pointer;">Does Elite IDE support offline execution?</summary>
-          <p style="margin-top:10px; font-size:0.88rem; color:var(--text-muted); line-height:1.6;">Yes. Standalone macOS (.dmg) and Windows (.exe) offline packages bundle local compiler toolchains.</p>
-        </details></div>
-
-      <!-- 10. CTA -->
-      <div class="glass-card" style="padding:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; border-left:4px solid #10B981;">
-        <div>
-          <h3 style="font-size:1.18rem; font-weight:800; color:var(--text-dark);">Start coding in Elite IDE right now</h3>
-          <p style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;">Open the live web studio in one click with zero installation.</p>
-        </div>
-        <a href="https://www.elitewebkingdom.in/compiler/" class="btn btn-primary">Launch IDE &rarr;</a>
       </div>
     </section>
   </main>
 
-  <footer style="border-top: 1px solid var(--border-light); padding: 26px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
-    <div class="container">&copy; 2026 Elite Web Kingdom. | <a href="../products.html" style="color:var(--primary-blue);">All Products</a> &bull; <a href="../privacy-policy.html" style="color:var(--primary-blue);">Privacy</a> &bull; <a href="../terms.html" style="color:var(--primary-blue);">Terms</a></div>
+  <footer style="border-top: 1px solid var(--border-light); padding: 28px 0; text-align:center; color:var(--text-muted); font-size:0.85rem;">
+    <div class="container">
+      &copy; 2026 Elite Web Kingdom. Building Digital Empires. &nbsp;|&nbsp;
+      <a href="../products.html" style="color:var(--primary-blue);">Products</a> &bull;
+      <a href="https://www.elitewebkingdom.in/compiler/" style="color:var(--primary-blue);">Cloud IDE</a> &bull;
+      <a href="../privacy-policy.html" style="color:var(--primary-blue);">Privacy</a> &bull;
+      <a href="../terms.html" style="color:var(--primary-blue);">Terms</a>
+    </div>
   </footer>
+
+  <script src="../script.js?v=21.0"></script>
 </body>
 </html>

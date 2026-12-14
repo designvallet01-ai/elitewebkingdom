@@ -698,22 +698,108 @@ document.addEventListener('DOMContentLoaded', () => {
 // ============================================================================
 let eliteIdeLaunchState = {
   isLive: false,
-  downloadUrl: 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing',
-  downloads: {
-    macIntel: 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing',
-    macSilicon: 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing',
-    windows: 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing'
+  version: '2.0.0',
+  channel: 'Stable',
+  releaseDate: '2026-12-05',
+  releaseNotes: [
+    'Offline multi-language execution with bundled GCC, Clang, and Python 3.12 toolchains.',
+    'Interactive terminal with real-time stdin/stdout streaming.',
+    'AI-assisted error diagnostics and syntax-highlighted editor.',
+    'Dedicated builds for macOS Apple Silicon (ARM64), macOS Intel (x86_64), and Windows 64-bit.'
+  ],
+  systemRequirements: {
+    macOS: 'macOS 12 Monterey or later • 4 GB RAM minimum (8 GB recommended) • 500 MB free disk space',
+    windows: 'Windows 10 / 11 (64-bit) • 4 GB RAM minimum (8 GB recommended) • 600 MB free disk space'
+  },
+  platforms: {
+    macSilicon: {
+      label: 'macOS – Apple Silicon',
+      arch: 'ARM64',
+      packageType: 'DMG',
+      sizeLabel: '129 MB',
+      status: 'coming_soon',
+      url: null
+    },
+    macIntel: {
+      label: 'macOS – Intel',
+      arch: 'x86_64',
+      packageType: 'DMG',
+      sizeLabel: '133 MB',
+      status: 'coming_soon',
+      url: null
+    },
+    windows: {
+      label: 'Windows – 64-bit',
+      arch: 'x86_64',
+      packageType: 'EXE',
+      sizeLabel: '172 MB',
+      status: 'coming_soon',
+      url: null
+    }
   }
 };
 
+function sanitizePublicReleaseUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!/^https:\/\//i.test(trimmed)) return null;
+  if (/file:\/\/|\/Users\/|\/var\/|\/etc\/|C:\\|localhost|127\.0\.0\.1/i.test(trimmed)) return null;
+  return trimmed;
+}
+
+function applyReleasePayloadToState(cfg, isGlobalLive) {
+  eliteIdeLaunchState.isLive = Boolean(isGlobalLive);
+  if (!cfg || typeof cfg !== 'object') return;
+
+  if (cfg.version) eliteIdeLaunchState.version = String(cfg.version);
+  if (cfg.channel) eliteIdeLaunchState.channel = String(cfg.channel);
+  if (cfg.releaseDate) eliteIdeLaunchState.releaseDate = String(cfg.releaseDate);
+  if (typeof cfg.globalEnabled === 'boolean') eliteIdeLaunchState.isLive = cfg.globalEnabled;
+  if (Array.isArray(cfg.releaseNotes) && cfg.releaseNotes.length) {
+    eliteIdeLaunchState.releaseNotes = cfg.releaseNotes;
+  }
+  if (cfg.systemRequirements && typeof cfg.systemRequirements === 'object') {
+    if (cfg.systemRequirements.macOS) eliteIdeLaunchState.systemRequirements.macOS = cfg.systemRequirements.macOS;
+    if (cfg.systemRequirements.windows) eliteIdeLaunchState.systemRequirements.windows = cfg.systemRequirements.windows;
+  }
+
+  ['macSilicon', 'macIntel', 'windows'].forEach((key) => {
+    const target = eliteIdeLaunchState.platforms[key];
+    if (cfg.platforms && cfg.platforms[key]) {
+      const p = cfg.platforms[key];
+      target.status = p.status || (eliteIdeLaunchState.isLive ? 'available' : 'coming_soon');
+      if (p.sizeLabel) target.sizeLabel = p.sizeLabel;
+      // Only keep URL in client state if globally enabled and platform is available
+      target.url = (eliteIdeLaunchState.isLive && target.status === 'available') ? sanitizePublicReleaseUrl(p.url) : null;
+    } else {
+      target.status = eliteIdeLaunchState.isLive ? 'available' : 'coming_soon';
+      target.url = (eliteIdeLaunchState.isLive && cfg[key]) ? sanitizePublicReleaseUrl(cfg[key]) : null;
+    }
+  });
+}
+
 async function initEliteIdeLaunchSync() {
-  // 1. Immediately apply default UI state (defaults to SOON/DRAFT until Admin confirms LIVE)
   applyEliteIdeUIState();
 
+  // 1. Prefer backend API /api/ide-release (masks unreleased URLs server-side)
+  try {
+    const apiRes = await fetch('/api/ide-release', { cache: 'no-store' });
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      if (data?.release) {
+        applyReleasePayloadToState(data.release, Boolean(data.release.globalEnabled));
+        applyEliteIdeUIState();
+      }
+    }
+  } catch (e) {
+    // Static preview without serverless functions falls back to Supabase below
+  }
+
+  // 2. Sync & subscribe via Supabase Realtime for instant Founder Launch Control updates
   try {
     const SUPABASE_URL = "https://jgvgqgbhzadxvcolgvly.supabase.co";
     const SUPABASE_KEY = "sb_publishable_5ToLoZzsP_B3FQoYBzTnEA_re1QwPPv";
-    
+
     let client = null;
     if (window.supabase && typeof window.supabase.createClient === 'function') {
       client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -728,35 +814,25 @@ async function initEliteIdeLaunchSync() {
       .order('id', { ascending: false })
       .limit(1);
 
-    if (error || !data || data.length === 0) {
+    if (!error && data && data.length > 0) {
+      const record = data[0];
+      const isLive = (record.system_name === 'OFFICIAL_LIVE' || record.status === 'LIVE' || record.status === 'ACTIVE_LIVE') &&
+        record.status !== 'COMING_SOON' && record.system_name !== 'DRAFT';
+      const rawConfig = (record.error_message && record.error_message.trim().startsWith('{'))
+        ? record.error_message
+        : (record.code_snippet && record.code_snippet.trim().startsWith('{')) ? record.code_snippet : null;
+      if (rawConfig) {
+        try {
+          applyReleasePayloadToState(JSON.parse(rawConfig), isLive);
+        } catch (e) {
+          applyReleasePayloadToState(null, isLive);
+        }
+      } else {
+        applyReleasePayloadToState(null, isLive);
+      }
       applyEliteIdeUIState();
-      return;
     }
 
-    const record = data[0];
-    // STRICT ADMIN LAUNCH CHECK:
-    // Only becomes LIVE when Admin explicitly publishes OFFICIAL_LIVE or LIVE in Admin Panel!
-    const isLive = (record.system_name === 'OFFICIAL_LIVE' || record.status === 'LIVE' || record.status === 'ACTIVE_LIVE') && record.status !== 'COMING_SOON' && record.system_name !== 'DRAFT';
-    eliteIdeLaunchState.isLive = !!isLive;
-
-    if (record.code_snippet && !record.code_snippet.trim().startsWith('{')) {
-      eliteIdeLaunchState.downloadUrl = record.code_snippet;
-    }
-    const rawConfig = (record.error_message && record.error_message.trim().startsWith('{'))
-      ? record.error_message
-      : (record.code_snippet && record.code_snippet.trim().startsWith('{')) ? record.code_snippet : null;
-    if (rawConfig) {
-      try {
-        const cfg = JSON.parse(rawConfig);
-        if (cfg.macIntel) eliteIdeLaunchState.downloads.macIntel = cfg.macIntel;
-        if (cfg.macSilicon) eliteIdeLaunchState.downloads.macSilicon = cfg.macSilicon;
-        if (cfg.windows) eliteIdeLaunchState.downloads.windows = cfg.windows;
-      } catch (e) {}
-    }
-
-    applyEliteIdeUIState();
-
-    // Subscribe to realtime launch status updates from Admin Panel
     try {
       client
         .channel('elite_ide_launch_realtime')
@@ -768,10 +844,17 @@ async function initEliteIdeLaunchSync() {
         }, (payload) => {
           if (payload && payload.new) {
             const rec = payload.new;
-            const liveNow = (rec.system_name === 'OFFICIAL_LIVE' || rec.status === 'LIVE' || rec.status === 'ACTIVE_LIVE') && rec.status !== 'COMING_SOON' && rec.system_name !== 'DRAFT';
-            eliteIdeLaunchState.isLive = !!liveNow;
-            if (rec.code_snippet && !rec.code_snippet.trim().startsWith('{')) {
-              eliteIdeLaunchState.downloadUrl = rec.code_snippet;
+            const liveNow = (rec.system_name === 'OFFICIAL_LIVE' || rec.status === 'LIVE' || rec.status === 'ACTIVE_LIVE') &&
+              rec.status !== 'COMING_SOON' && rec.system_name !== 'DRAFT';
+            const rawCfg = (rec.error_message && rec.error_message.trim().startsWith('{')) ? rec.error_message : null;
+            if (rawCfg) {
+              try {
+                applyReleasePayloadToState(JSON.parse(rawCfg), liveNow);
+              } catch (e) {
+                applyReleasePayloadToState(null, liveNow);
+              }
+            } else {
+              applyReleasePayloadToState(null, liveNow);
             }
             applyEliteIdeUIState();
           }
@@ -782,228 +865,167 @@ async function initEliteIdeLaunchSync() {
     }
   } catch (err) {
     console.warn('Elite IDE Launch Sync failed:', err);
-    applyEliteIdeUIState();
   }
 }
 
-function applyEliteIdeUIState() {
-  const isLive = eliteIdeLaunchState.isLive;
+function getPlatformActionMarkup(platformKey, platform, isGlobalLive, isModal) {
+  const effectiveStatus = !isGlobalLive && platform.status === 'available' ? 'disabled' : platform.status;
 
-  // 1. Navbar Badge & Text
-  const navBadge = document.getElementById('nav-ide-badge');
-  if (navBadge) {
-    if (isLive) {
-      navBadge.textContent = 'V2.0 LIVE';
-      navBadge.style.background = '#ECFDF5';
-      navBadge.style.borderColor = '#A7F3D0';
-      navBadge.style.color = '#059669';
-    } else {
-      navBadge.textContent = 'SOON';
-      navBadge.style.background = '#FEF3C7';
-      navBadge.style.borderColor = '#FDE68A';
-      navBadge.style.color = '#D97706';
-    }
+  if (isGlobalLive && effectiveStatus === 'available' && platform.url) {
+    const label = platform.packageType === 'EXE' ? 'Download EXE' : 'Download DMG';
+    const cls = isModal ? 'ide-os-action' : 'ide-download-cta';
+    const style = isModal
+      ? 'padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; background: #2563eb; color: #ffffff; text-decoration: none; border: none;'
+      : '';
+    return `<a href="${platform.url}" target="_blank" rel="noopener noreferrer" class="${cls}" style="${style}" onclick="trackIdeDownloadEvent('${platformKey}')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      <span>${label} (${platform.sizeLabel})</span>
+    </a>`;
   }
 
-  // 2. Hero Section Badge & Text
+  const stateMap = {
+    coming_soon: { text: 'Coming Soon', cls: 'ide-state-soon' },
+    maintenance: { text: 'Temporarily Unavailable', cls: 'ide-state-maintenance' },
+    unreleased: { text: 'Not Yet Released', cls: 'ide-state-unreleased' },
+    disabled: { text: 'Downloads Paused by Founder', cls: 'ide-state-disabled' },
+    available: { text: 'Unavailable', cls: 'ide-state-soon' }
+  };
+  const info = stateMap[effectiveStatus] || stateMap.coming_soon;
+
+  if (isModal) {
+    return `<span class="ide-os-action" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 10px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); cursor: default;">${info.text}</span>`;
+  }
+  return `<span class="ide-state-badge ${info.cls}">${info.text}</span>`;
+}
+
+window.trackIdeDownloadEvent = function(target) {
+  if (typeof gtag === 'function') {
+    gtag('event', 'ide_download', {
+      event_category: 'downloads',
+      event_label: target || 'standalone_package'
+    });
+  }
+};
+
+function applyEliteIdeUIState() {
+  const isLive = eliteIdeLaunchState.isLive;
+  const anyAvailable = isLive && Object.values(eliteIdeLaunchState.platforms).some((p) => p.status === 'available' && p.url);
+
+  // 1. Navbar & Hero badges (index.html)
+  const navBadge = document.getElementById('nav-ide-badge');
+  if (navBadge) {
+    navBadge.textContent = anyAvailable ? `v${eliteIdeLaunchState.version}` : 'SOON';
+    navBadge.style.background = anyAvailable ? '#ECFDF5' : '#FEF3C7';
+    navBadge.style.borderColor = anyAvailable ? '#A7F3D0' : '#FDE68A';
+    navBadge.style.color = anyAvailable ? '#059669' : '#D97706';
+  }
+
   const heroBadge = document.getElementById('hero-ide-badge');
   const heroText = document.getElementById('hero-ide-btn-text');
   if (heroBadge) {
-    if (isLive) {
-      heroBadge.textContent = 'V2.0 LIVE';
-      heroBadge.style.background = '#ECFDF5';
-      heroBadge.style.borderColor = '#A7F3D0';
-      heroBadge.style.color = '#059669';
-    } else {
-      heroBadge.textContent = 'SOON';
-      heroBadge.style.background = '#FEF3C7';
-      heroBadge.style.borderColor = '#FDE68A';
-      heroBadge.style.color = '#D97706';
-    }
+    heroBadge.textContent = anyAvailable ? `v${eliteIdeLaunchState.version} LIVE` : 'SOON';
+    heroBadge.style.background = anyAvailable ? '#ECFDF5' : '#FEF3C7';
+    heroBadge.style.borderColor = anyAvailable ? '#A7F3D0' : '#FDE68A';
+    heroBadge.style.color = anyAvailable ? '#059669' : '#D97706';
   }
   if (heroText) {
-    heroText.textContent = isLive ? 'Download Elite IDE' : 'Elite IDE Offline Studio';
+    heroText.textContent = anyAvailable ? 'Download Elite IDE' : 'Elite IDE Offline Studio';
   }
 
-  // 3. Portfolio Card Elements
-  const cardBadge = document.getElementById('card-ide-badge');
-  const cardText = document.getElementById('card-ide-btn-text');
   const cardStatusPill = document.getElementById('card-ide-status-pill');
-
-  if (cardBadge) {
-    if (isLive) {
-      cardBadge.textContent = 'LIVE';
-      cardBadge.style.background = '#ECFDF5';
-      cardBadge.style.borderColor = '#A7F3D0';
-      cardBadge.style.color = '#059669';
-    } else {
-      cardBadge.textContent = 'SOON';
-      cardBadge.style.background = '#FEF3C7';
-      cardBadge.style.borderColor = '#FDE68A';
-      cardBadge.style.color = '#D97706';
-    }
-  }
-  if (cardText) {
-    cardText.textContent = isLive ? 'Download Desktop Studio' : 'Elite IDE Offline Studio';
+  if (cardStatusPill) {
+    cardStatusPill.textContent = anyAvailable ? `v${eliteIdeLaunchState.version} ${eliteIdeLaunchState.channel.toUpperCase()}` : 'STAGING';
+    cardStatusPill.style.color = anyAvailable ? '#047857' : '#d97706';
+    cardStatusPill.style.background = anyAvailable ? '#DCFCE7' : '#FEF3C7';
+    cardStatusPill.style.borderColor = anyAvailable ? '#86EFAC' : '#FDE68A';
   }
 
-  const dls = eliteIdeLaunchState.downloads || {};
-  const links = {
-    macSilicon: dls.macSilicon || 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing',
-    macIntel: dls.macIntel || 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing',
-    windows: dls.windows || 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing'
-  };
-
-  const cardSilicon = document.getElementById('card-dl-link-mac-silicon');
-  const cardIntel = document.getElementById('card-dl-link-mac-intel');
-  const cardWin = document.getElementById('card-dl-link-windows');
-  const modalSilicon = document.getElementById('modal-btn-mac-silicon');
-  const modalIntel = document.getElementById('modal-btn-mac-intel');
-  const modalWin = document.getElementById('modal-btn-windows');
+  // 2. Modal (index.html)
   const modalBadge = document.getElementById('modal-ide-status-badge');
+  const modalVersion = document.getElementById('modal-ide-version-badge');
   const modalNotice = document.getElementById('modal-ide-launch-notice');
-
-  if (isLive) {
-    // ==========================================
-    // OFFICIAL LIVE MODE: ACTIVE DOWNLOADS
-    // ==========================================
-    if (cardStatusPill) {
-      cardStatusPill.textContent = 'v2.0.0 STABLE • LIVE';
-      cardStatusPill.style.color = '#047857';
-      cardStatusPill.style.background = '#DCFCE7';
-      cardStatusPill.style.borderColor = '#86EFAC';
-    }
-
-    if (modalBadge) {
-      modalBadge.textContent = 'OFFICIAL DESKTOP RELEASE';
-      modalBadge.style.color = '#10b981';
-      modalBadge.style.background = 'rgba(16, 185, 129, 0.15)';
-      modalBadge.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-    }
-    if (modalNotice) {
-      modalNotice.style.display = 'block';
+  if (modalVersion) modalVersion.textContent = `v${eliteIdeLaunchState.version}`;
+  if (modalBadge) {
+    modalBadge.textContent = anyAvailable ? 'OFFICIAL RELEASE' : 'COMING SOON';
+    modalBadge.style.color = anyAvailable ? '#10b981' : '#f59e0b';
+    modalBadge.style.background = anyAvailable ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)';
+    modalBadge.style.borderColor = anyAvailable ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)';
+  }
+  if (modalNotice) {
+    modalNotice.style.display = 'block';
+    if (anyAvailable) {
       modalNotice.style.background = 'rgba(16, 185, 129, 0.12)';
       modalNotice.style.borderColor = 'rgba(16, 185, 129, 0.35)';
       modalNotice.style.color = '#6EE7B7';
-      modalNotice.innerHTML = '<strong>⚡ Official v2.0.0 Desktop Release:</strong> Standalone binaries for macOS (Apple Silicon &amp; Intel) and Windows are verified, virus-scanned, and ready for instant direct download.';
-    }
-
-    const liveBtnStyle = 'padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #FFFFFF; border: none; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25); cursor: pointer;';
-
-    if (cardSilicon) {
-      cardSilicon.href = links.macSilicon;
-      cardSilicon.target = '_blank';
-      cardSilicon.removeAttribute('onclick');
-      cardSilicon.setAttribute('style', liveBtnStyle);
-      cardSilicon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>🍎 Mac (Apple Silicon M-Series)</span>';
-    }
-    if (cardIntel) {
-      cardIntel.href = links.macIntel;
-      cardIntel.target = '_blank';
-      cardIntel.removeAttribute('onclick');
-      cardIntel.setAttribute('style', liveBtnStyle);
-      cardIntel.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>💻 Mac (Intel Core)</span>';
-    }
-    if (cardWin) {
-      cardWin.href = links.windows;
-      cardWin.target = '_blank';
-      cardWin.removeAttribute('onclick');
-      cardWin.setAttribute('style', liveBtnStyle);
-      cardWin.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>🪟 Windows (64-bit)</span>';
-    }
-
-    const modalLiveBtnStyle = 'padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #FFFFFF; text-decoration: none; border: none; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); cursor: pointer;';
-
-    if (modalSilicon) {
-      modalSilicon.href = links.macSilicon;
-      modalSilicon.target = '_blank';
-      modalSilicon.removeAttribute('onclick');
-      modalSilicon.setAttribute('style', modalLiveBtnStyle);
-      modalSilicon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Download DMG';
-    }
-    if (modalIntel) {
-      modalIntel.href = links.macIntel;
-      modalIntel.target = '_blank';
-      modalIntel.removeAttribute('onclick');
-      modalIntel.setAttribute('style', modalLiveBtnStyle);
-      modalIntel.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Download DMG';
-    }
-    if (modalWin) {
-      modalWin.href = links.windows;
-      modalWin.target = '_blank';
-      modalWin.removeAttribute('onclick');
-      modalWin.setAttribute('style', modalLiveBtnStyle);
-      modalWin.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> Download EXE';
-    }
-  } else {
-    // ==========================================
-    // DRAFT / COMING SOON MODE: DOWNLOADS LOCKED
-    // ==========================================
-    if (cardStatusPill) {
-      cardStatusPill.textContent = 'COMING SOON (DRAFT)';
-      cardStatusPill.style.color = '#d97706';
-      cardStatusPill.style.background = '#FEF3C7';
-      cardStatusPill.style.borderColor = '#FDE68A';
-    }
-
-    if (modalBadge) {
-      modalBadge.textContent = 'PRE-LAUNCH / COMING SOON';
-      modalBadge.style.color = '#f59e0b';
-      modalBadge.style.background = 'rgba(245, 158, 11, 0.15)';
-      modalBadge.style.borderColor = 'rgba(245, 158, 11, 0.35)';
-    }
-    if (modalNotice) {
-      modalNotice.style.display = 'block';
-    }
-
-    const draftBtnStyle = 'padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer; transition: all 0.2s;';
-
-    if (cardSilicon) {
-      cardSilicon.removeAttribute('href');
-      cardSilicon.removeAttribute('target');
-      cardSilicon.setAttribute('onclick', 'handleEliteIdeDownloadClick(event)');
-      cardSilicon.setAttribute('style', draftBtnStyle);
-      cardSilicon.innerHTML = '<span>⏳ 🍎 Mac Silicon (Coming Soon)</span>';
-    }
-    if (cardIntel) {
-      cardIntel.removeAttribute('href');
-      cardIntel.removeAttribute('target');
-      cardIntel.setAttribute('onclick', 'handleEliteIdeDownloadClick(event)');
-      cardIntel.setAttribute('style', draftBtnStyle);
-      cardIntel.innerHTML = '<span>⏳ 💻 Mac Intel (Coming Soon)</span>';
-    }
-    if (cardWin) {
-      cardWin.removeAttribute('href');
-      cardWin.removeAttribute('target');
-      cardWin.setAttribute('onclick', 'handleEliteIdeDownloadClick(event)');
-      cardWin.setAttribute('style', draftBtnStyle);
-      cardWin.innerHTML = '<span>⏳ 🪟 Windows (Coming Soon)</span>';
-    }
-
-    const modalDraftBtnStyle = 'padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;';
-
-    if (modalSilicon) {
-      modalSilicon.removeAttribute('href');
-      modalSilicon.removeAttribute('target');
-      modalSilicon.setAttribute('onclick', "triggerIdeDownload('macSilicon')");
-      modalSilicon.setAttribute('style', modalDraftBtnStyle);
-      modalSilicon.innerHTML = '⏳ Coming Soon';
-    }
-    if (modalIntel) {
-      modalIntel.removeAttribute('href');
-      modalIntel.removeAttribute('target');
-      modalIntel.setAttribute('onclick', "triggerIdeDownload('macIntel')");
-      modalIntel.setAttribute('style', modalDraftBtnStyle);
-      modalIntel.innerHTML = '⏳ Coming Soon';
-    }
-    if (modalWin) {
-      modalWin.removeAttribute('href');
-      modalWin.removeAttribute('target');
-      modalWin.setAttribute('onclick', "triggerIdeDownload('windows')");
-      modalWin.setAttribute('style', modalDraftBtnStyle);
-      modalWin.innerHTML = '⏳ Coming Soon';
+      modalNotice.innerHTML = `<strong>Official v${eliteIdeLaunchState.version} Release:</strong> Verified offline packages are available below for your operating system.`;
+    } else {
+      modalNotice.style.background = 'rgba(245, 158, 11, 0.1)';
+      modalNotice.style.borderColor = 'rgba(245, 158, 11, 0.25)';
+      modalNotice.style.color = '#fcd34d';
+      modalNotice.innerHTML = '<strong>Release Status:</strong> Elite IDE Offline Studio packages are currently staged. Direct downloads activate automatically once published by the Founder.';
     }
   }
+
+  ['macSilicon', 'macIntel', 'windows'].forEach((key) => {
+    const p = eliteIdeLaunchState.platforms[key];
+    const modalWrap = document.getElementById(`modal-action-wrap-${key}`);
+    if (modalWrap) {
+      modalWrap.innerHTML = getPlatformActionMarkup(key, p, isLive, true);
+    }
+    const modalMetaId = key === 'macSilicon' ? 'modal-meta-mac-silicon' : key === 'macIntel' ? 'modal-meta-mac-intel' : 'modal-meta-windows';
+    const modalMeta = document.getElementById(modalMetaId);
+    if (modalMeta) modalMeta.textContent = `${p.packageType} • ${p.sizeLabel}`;
+
+    // 3. Dedicated Download Page (products/elite-ide.html)
+    const pageSize = document.getElementById(`page-size-${key}`);
+    if (pageSize) pageSize.textContent = p.sizeLabel;
+    const pageAction = document.getElementById(`page-action-${key}`);
+    if (pageAction) pageAction.innerHTML = getPlatformActionMarkup(key, p, isLive, false);
+  });
+
+  // Page-specific metadata & release info (products/elite-ide.html)
+  const eyebrow = document.getElementById('ide-page-eyebrow');
+  if (eyebrow) eyebrow.textContent = `ELITE IDE OFFLINE STUDIO · VERSION ${eliteIdeLaunchState.version}`;
+
+  const pageGlobalBadge = document.getElementById('ide-page-global-badge');
+  if (pageGlobalBadge) {
+    pageGlobalBadge.textContent = anyAvailable ? `v${eliteIdeLaunchState.version} ${eliteIdeLaunchState.channel} · Active` : 'Release Staged / Paused';
+    pageGlobalBadge.className = `ide-release-pill ${anyAvailable ? 'ide-release-pill-live' : 'ide-release-pill-staging'}`;
+  }
+
+  const pageNotice = document.getElementById('ide-page-global-notice');
+  if (pageNotice) {
+    if (!isLive) {
+      pageNotice.style.display = 'block';
+      pageNotice.textContent = 'Public desktop downloads are currently paused by Founder Launch Control. You can continue using the Cloud IDE in your browser without interruption.';
+    } else {
+      pageNotice.style.display = 'none';
+    }
+  }
+
+  const infoVersion = document.getElementById('ide-info-version');
+  if (infoVersion) infoVersion.textContent = eliteIdeLaunchState.version;
+  const infoChannel = document.getElementById('ide-info-channel');
+  if (infoChannel) infoChannel.textContent = eliteIdeLaunchState.channel;
+  const infoDate = document.getElementById('ide-info-date');
+  if (infoDate) infoDate.textContent = eliteIdeLaunchState.releaseDate;
+
+  const changelogEl = document.getElementById('ide-info-changelog');
+  if (changelogEl && Array.isArray(eliteIdeLaunchState.releaseNotes)) {
+    changelogEl.innerHTML = '';
+    eliteIdeLaunchState.releaseNotes.forEach((note) => {
+      const li = document.createElement('li');
+      li.textContent = note;
+      changelogEl.appendChild(li);
+    });
+  }
+
+  const reqMac = document.getElementById('ide-info-req-mac');
+  if (reqMac) reqMac.textContent = eliteIdeLaunchState.systemRequirements.macOS;
+  const reqWin = document.getElementById('ide-info-req-win');
+  if (reqWin) reqWin.textContent = eliteIdeLaunchState.systemRequirements.windows;
+
+  applyDetectedEnvironmentToPage();
 }
 
 function detectClientEnvironment() {
@@ -1011,76 +1033,132 @@ function detectClientEnvironment() {
   const platform = (navigator.platform || '').toLowerCase();
   const isMac = platform.includes('mac') || ua.includes('macintosh') || ua.includes('mac os');
   const isWindows = platform.includes('win') || ua.includes('windows');
+  const isLinux = platform.includes('linux') || ua.includes('linux') || ua.includes('x11');
 
   if (isMac) {
-    return { os: 'mac', text: 'Detected System: macOS', hint: 'Select Apple Silicon or Intel Core below' };
-  } else if (isWindows) {
-    return { os: 'windows', text: 'Detected System: Windows (64-bit)', hint: 'Windows 10 / 11' };
+    let chip = 'unknown';
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '').toLowerCase();
+          if (renderer.includes('apple m') || renderer.includes('apple gpu')) chip = 'apple_silicon';
+          else if (renderer.includes('intel') || renderer.includes('amd') || renderer.includes('radeon')) chip = 'intel';
+        }
+      }
+    } catch (e) {}
+
+    if (chip === 'apple_silicon') {
+      return {
+        recommendedKey: 'macSilicon',
+        title: 'Detected macOS (Apple Silicon)',
+        detail: 'Recommended: macOS – Apple Silicon (ARM64, DMG). Select Intel if you are downloading for an Intel-based Mac.'
+      };
+    }
+    if (chip === 'intel') {
+      return {
+        recommendedKey: 'macIntel',
+        title: 'Detected macOS (Intel)',
+        detail: 'Recommended: macOS – Intel (x86_64, DMG). Select Apple Silicon if you are downloading for an M1–M4 Mac.'
+      };
+    }
+    return {
+      recommendedKey: 'macSilicon',
+      title: 'Detected macOS',
+      detail: 'Apple Silicon (M1–M4) is recommended for Macs released in 2020 or later; choose Intel (x86_64) for older Intel-based Macs.'
+    };
   }
-  return { os: 'other', text: 'Detected System: Desktop', hint: 'Select your preferred platform' };
+
+  if (isWindows) {
+    return {
+      recommendedKey: 'windows',
+      title: 'Detected Windows (64-bit)',
+      detail: 'Recommended: Windows – 64-bit (x86_64, EXE) for Windows 10 and Windows 11.'
+    };
+  }
+
+  if (isLinux) {
+    return {
+      recommendedKey: null,
+      title: 'Linux / Unsupported Desktop Package',
+      detail: 'Native Linux offline installers are not currently packaged. You can use the Cloud IDE directly in your browser.'
+    };
+  }
+
+  return {
+    recommendedKey: null,
+    title: 'Select Your Operating System',
+    detail: 'Choose the matching macOS or Windows package below, or launch the Cloud IDE in your browser.'
+  };
+}
+
+function applyDetectedEnvironmentToPage() {
+  const env = detectClientEnvironment();
+
+  const pageText = document.getElementById('ide-page-detection-text');
+  if (pageText) {
+    pageText.innerHTML = `<strong>${env.title}</strong> &mdash; ${env.detail}`;
+  }
+
+  ['macSilicon', 'macIntel', 'windows'].forEach((key) => {
+    const card = document.getElementById(`page-card-${key}`);
+    const rec = document.getElementById(`page-rec-${key}`);
+    const isRec = env.recommendedKey === key;
+    if (card) card.classList.toggle('is-recommended', isRec);
+    if (rec) rec.style.display = isRec ? 'inline-block' : 'none';
+  });
+
+  const modalText = document.getElementById('ide-detected-system-text');
+  if (modalText) {
+    modalText.innerHTML = `<strong>${env.title}</strong> &mdash; ${env.detail}`;
+  }
+
+  const modalCards = {
+    macSilicon: document.getElementById('card-dl-mac-silicon'),
+    macIntel: document.getElementById('card-dl-mac-intel'),
+    windows: document.getElementById('card-dl-windows')
+  };
+  Object.entries(modalCards).forEach(([key, el]) => {
+    if (el) el.classList.toggle('ide-os-recommended', env.recommendedKey === key);
+  });
 }
 
 window.handleEliteIdeDownloadClick = function(e) {
   if (e && e.preventDefault) e.preventDefault();
-
   const modal = document.getElementById('ide-coming-soon-modal');
   if (modal) {
     modal.style.display = 'flex';
-    
-    // Highlight detected system
-    const env = detectClientEnvironment();
-    const bannerText = document.getElementById('ide-detected-system-text');
-    if (bannerText) {
-      bannerText.innerHTML = `<strong>${env.text}</strong> — ${env.hint}`;
-    }
-
-    const macSiliconCard = document.getElementById('card-dl-mac-silicon');
-    const macIntelCard = document.getElementById('card-dl-mac-intel');
-    const winCard = document.getElementById('card-dl-windows');
-
-    if (env.os === 'mac') {
-      if (macSiliconCard) macSiliconCard.classList.add('ide-os-recommended');
-      if (macIntelCard) macIntelCard.style.borderColor = 'rgba(56, 189, 248, 0.45)';
-    } else if (env.os === 'windows') {
-      if (winCard) winCard.classList.add('ide-os-recommended');
-    }
+    applyDetectedEnvironmentToPage();
   }
 };
 
 window.triggerIdeDownload = function(target) {
-  if (!eliteIdeLaunchState.isLive) {
-    alert("⚡ Elite IDE Offline Studio is currently in Pre-Launch Staging. Official direct downloads will activate instantly upon Founder Launch from Admin Control.");
+  const p = eliteIdeLaunchState.platforms[target];
+  if (!eliteIdeLaunchState.isLive || !p || p.status !== 'available' || !p.url) {
     return;
   }
-
-  let url = '';
-  if (target === 'macIntel') {
-    url = eliteIdeLaunchState.downloads.macIntel || 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing';
-  } else if (target === 'macSilicon') {
-    url = eliteIdeLaunchState.downloads.macSilicon || 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing';
-  } else if (target === 'windows') {
-    url = eliteIdeLaunchState.downloads.windows || 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing';
-  } else {
-    url = eliteIdeLaunchState.downloadUrl || eliteIdeLaunchState.downloads.macSilicon;
-  }
-
-  if (url) {
-    if (typeof gtag === 'function') {
-      gtag('event', 'ide_download', {
-        event_category: 'downloads',
-        event_label: target || 'standalone_package'
-      });
-    }
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
+  window.trackIdeDownloadEvent(target);
+  const a = document.createElement('a');
+  a.href = p.url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 };
+
+// Auto-initialize on pages with IDE download sections (index.html & products/elite-ide.html)
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('download-center') || document.getElementById('ide-coming-soon-modal')) {
+      initEliteIdeLaunchSync();
+    }
+  });
+} else if (document.getElementById('download-center') || document.getElementById('ide-coming-soon-modal')) {
+  initEliteIdeLaunchSync();
+}
 
 window.closeIdeComingSoonModal = function() {
   const modal = document.getElementById('ide-coming-soon-modal');

@@ -6213,18 +6213,61 @@ window.selectIdeTargetMode = function(mode) {
   }
 };
 
+window.handleIdePackageFileSelect = async function(platformKey, inputEl) {
+  const file = inputEl?.files?.[0];
+  if (!file) return;
+  const mb = Math.max(1, Math.round(file.size / (1024 * 1024)));
+  const sizeInputId = platformKey === 'macSilicon' ? 'ide-size-mac-silicon' : platformKey === 'macIntel' ? 'ide-size-mac-intel' : 'ide-size-windows';
+  const urlInputId = platformKey === 'macSilicon' ? 'ide-download-mac-silicon' : platformKey === 'macIntel' ? 'ide-download-mac-intel' : 'ide-download-windows';
+  const sizeInput = document.getElementById(sizeInputId);
+  if (sizeInput) sizeInput.value = `${mb} MB`;
+
+  const feedback = document.getElementById('ide-launch-feedback');
+  if (feedback) {
+    feedback.style.color = '#3b82f6';
+    feedback.textContent = `Measured ${file.name} (${mb} MB). Checking cloud storage upload...`;
+  }
+
+  try {
+    if (supabaseClient && supabaseClient.storage) {
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { data, error } = await supabaseClient.storage.from('ide-releases').upload(safeName, file, { upsert: true });
+      if (!error && data?.path) {
+        const { data: pub } = supabaseClient.storage.from('ide-releases').getPublicUrl(data.path);
+        const urlInput = document.getElementById(urlInputId);
+        if (urlInput && pub?.publicUrl) urlInput.value = pub.publicUrl;
+        if (feedback) {
+          feedback.style.color = '#10b981';
+          feedback.textContent = `Uploaded ${file.name} (${mb} MB) to Supabase Storage.`;
+        }
+        return;
+      }
+    }
+  } catch (e) {
+    // Storage bucket optional; size is still auto-updated
+  }
+
+  if (feedback) {
+    feedback.style.color = '#f59e0b';
+    feedback.textContent = `Size updated to ${mb} MB from ${file.name}. Paste or verify the public HTTPS package URL above before publishing.`;
+  }
+};
+
 window.loadIdeLaunchStatus = async function() {
   try {
-    if (!supabaseClient) return;
-    const { data, error } = await supabaseClient
-      .from('compiler_telemetry')
-      .select('*')
-      .eq('session_id', 'ELITE_IDE_LAUNCH_STATUS')
-      .order('id', { ascending: false })
-      .limit(1);
+    let rows = [];
+    if (supabaseClient) {
+      const { data, error } = await supabaseClient
+        .from('compiler_telemetry')
+        .select('*')
+        .eq('session_id', 'ELITE_IDE_LAUNCH_STATUS')
+        .order('id', { ascending: false })
+        .limit(15);
+      if (!error && Array.isArray(data)) rows = data;
+    }
 
-    if (error || !data || data.length === 0) return;
-    const item = data[0];
+    if (!rows.length) return;
+    const item = rows[0];
     const isLive = item.system_name === 'OFFICIAL_LIVE';
 
     const statusPill = document.getElementById('ide-live-status-pill');
@@ -6237,6 +6280,23 @@ window.loadIdeLaunchStatus = async function() {
       macSilicon: 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing',
       windows: 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing'
     };
+    let parsedSizes = { macSilicon: '129 MB', macIntel: '133 MB', windows: '172 MB' };
+    let parsedStates = {
+      macSilicon: isLive ? 'available' : 'coming_soon',
+      macIntel: isLive ? 'available' : 'coming_soon',
+      windows: isLive ? 'available' : 'coming_soon'
+    };
+    let version = '2.0.0';
+    let channel = 'Stable';
+    let releaseDate = '2026-12-05';
+    let releaseNotes = [
+      'Offline multi-language execution with bundled GCC, Clang, and Python 3.12 toolchains.',
+      'Interactive terminal with real-time stdin/stdout streaming.',
+      'AI-assisted error diagnostics and syntax-highlighted editor.',
+      'Dedicated builds for macOS Apple Silicon (ARM64), macOS Intel (x86_64), and Windows 64-bit.'
+    ];
+    let reqMac = 'macOS 12 Monterey or later • 4 GB RAM minimum (8 GB recommended) • 500 MB free disk space';
+    let reqWin = 'Windows 10 / 11 (64-bit) • 4 GB RAM minimum (8 GB recommended) • 600 MB free disk space';
 
     const rawConfig = (item.error_message && item.error_message.trim().startsWith('{'))
       ? item.error_message
@@ -6245,67 +6305,106 @@ window.loadIdeLaunchStatus = async function() {
     if (rawConfig) {
       try {
         const cfg = JSON.parse(rawConfig);
-        if (cfg.macIntel) parsedUrls.macIntel = cfg.macIntel;
-        if (cfg.macSilicon) parsedUrls.macSilicon = cfg.macSilicon;
-        if (cfg.windows) parsedUrls.windows = cfg.windows;
+        if (cfg.version) version = cfg.version;
+        if (cfg.channel) channel = cfg.channel;
+        if (cfg.releaseDate) releaseDate = cfg.releaseDate;
+        if (Array.isArray(cfg.releaseNotes) && cfg.releaseNotes.length) releaseNotes = cfg.releaseNotes;
+        if (cfg.systemRequirements?.macOS) reqMac = cfg.systemRequirements.macOS;
+        if (cfg.systemRequirements?.windows) reqWin = cfg.systemRequirements.windows;
+
+        if (cfg.platforms) {
+          ['macSilicon', 'macIntel', 'windows'].forEach((k) => {
+            if (cfg.platforms[k]?.url) parsedUrls[k] = cfg.platforms[k].url;
+            if (cfg.platforms[k]?.sizeLabel) parsedSizes[k] = cfg.platforms[k].sizeLabel;
+            if (cfg.platforms[k]?.status) parsedStates[k] = cfg.platforms[k].status;
+          });
+        } else {
+          if (cfg.macIntel) parsedUrls.macIntel = cfg.macIntel;
+          if (cfg.macSilicon) parsedUrls.macSilicon = cfg.macSilicon;
+          if (cfg.windows) parsedUrls.windows = cfg.windows;
+        }
       } catch (e) {}
     } else if (item.code_snippet) {
       parsedUrls.windows = item.code_snippet;
     }
 
     if (urlInput) urlInput.value = item.code_snippet || '';
-    const intelInput = document.getElementById('ide-download-mac-intel');
-    const siliconInput = document.getElementById('ide-download-mac-silicon');
-    const winInput = document.getElementById('ide-download-windows');
-    if (intelInput) intelInput.value = parsedUrls.macIntel;
-    if (siliconInput) siliconInput.value = parsedUrls.macSilicon;
-    if (winInput) winInput.value = parsedUrls.windows;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('ide-release-version', version);
+    setVal('ide-release-channel', channel);
+    setVal('ide-release-date', releaseDate);
+    setVal('ide-release-notes', releaseNotes.join('\n'));
+    setVal('ide-req-macos', reqMac);
+    setVal('ide-req-windows', reqWin);
+    setVal('ide-download-mac-intel', parsedUrls.macIntel);
+    setVal('ide-download-mac-silicon', parsedUrls.macSilicon);
+    setVal('ide-download-windows', parsedUrls.windows);
+    setVal('ide-size-mac-silicon', parsedSizes.macSilicon);
+    setVal('ide-size-mac-intel', parsedSizes.macIntel);
+    setVal('ide-size-windows', parsedSizes.windows);
+    setVal('ide-status-mac-silicon', parsedStates.macSilicon);
+    setVal('ide-status-mac-intel', parsedStates.macIntel);
+    setVal('ide-status-windows', parsedStates.windows);
 
-    // Update metadata summary
     const summaryVersion = document.getElementById('ide-summary-version');
     const summaryPublisher = document.getElementById('ide-summary-publisher');
     const summaryPayload = document.getElementById('ide-summary-payload');
-    const summaryArch = document.getElementById('ide-summary-arch');
-    const summaryCompilers = document.getElementById('ide-summary-compilers');
 
-    if (summaryVersion) summaryVersion.textContent = 'v2.0.0 Stable';
+    if (summaryVersion) summaryVersion.textContent = `v${version} ${channel}`;
     if (summaryPublisher) summaryPublisher.textContent = 'Elite Web Kingdom';
-    if (summaryPayload) summaryPayload.textContent = '130MB - 173MB';
-    if (summaryArch) summaryArch.textContent = 'Mac (Intel & M-Chip) + Win';
-    if (summaryCompilers) summaryCompilers.textContent = 'GCC / Clang / Py 3.12 / Node';
+    if (summaryPayload) summaryPayload.textContent = `${parsedSizes.macSilicon} – ${parsedSizes.windows}`;
 
     if (isLive) {
       if (statusPill) {
-        statusPill.innerHTML = '<span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981;"></span> CURRENT STATE: OFFICIAL LIVE (DOWNLOAD ACTIVE)';
+        statusPill.innerHTML = '<span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span> CURRENT STATE: OFFICIAL LIVE (PUBLIC)';
         statusPill.style.background = 'rgba(16, 185, 129, 0.15)';
         statusPill.style.borderColor = 'rgba(16, 185, 129, 0.4)';
         statusPill.style.color = '#10b981';
       }
-      if (badge) {
-        badge.textContent = 'LIVE';
-        badge.style.color = '#10b981';
-      }
-      if (summary) {
-        summary.textContent = 'OFFICIAL LIVE';
-        summary.style.color = '#10b981';
-      }
+      if (badge) { badge.textContent = 'LIVE'; badge.style.color = '#10b981'; }
+      if (summary) { summary.textContent = 'OFFICIAL LIVE'; summary.style.color = '#10b981'; }
       selectIdeTargetMode('OFFICIAL_LIVE');
     } else {
       if (statusPill) {
-        statusPill.innerHTML = '<span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 10px #f59e0b;"></span> CURRENT STATE: COMING SOON';
+        statusPill.innerHTML = '<span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></span> CURRENT STATE: STAGING / DISABLED';
         statusPill.style.background = 'rgba(245, 158, 11, 0.15)';
         statusPill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
         statusPill.style.color = '#f59e0b';
       }
-      if (badge) {
-        badge.textContent = 'DRAFT';
-        badge.style.color = '#f59e0b';
-      }
-      if (summary) {
-        summary.textContent = 'COMING SOON';
-        summary.style.color = '#f59e0b';
-      }
+      if (badge) { badge.textContent = 'DRAFT'; badge.style.color = '#f59e0b'; }
+      if (summary) { summary.textContent = 'STAGING / DRAFT'; summary.style.color = '#f59e0b'; }
       selectIdeTargetMode('COMING_SOON');
+    }
+
+    // Render Release History table
+    const tbody = document.getElementById('ide-release-history-tbody');
+    if (tbody) {
+      tbody.innerHTML = rows.map((r) => {
+        let ver = '2.0.0';
+        let statesSummary = r.system_name === 'OFFICIAL_LIVE' ? 'All Live' : 'Staging';
+        try {
+          const cfg = JSON.parse(r.error_message || '{}');
+          if (cfg.version) ver = `${cfg.version} (${cfg.channel || 'Stable'})`;
+          if (cfg.platforms) {
+            statesSummary = `Silicon: ${cfg.platforms.macSilicon?.status || '-'} · Intel: ${cfg.platforms.macIntel?.status || '-'} · Win: ${cfg.platforms.windows?.status || '-'}`;
+          }
+        } catch (e) {}
+        const dt = r.created_at ? new Date(r.created_at).toLocaleString() : '—';
+        const isRowLive = r.system_name === 'OFFICIAL_LIVE';
+        return `
+          <tr>
+            <td style="padding: 10px 12px; border-bottom: 1px solid var(--border-color);">${escapeHtml(dt)}</td>
+            <td style="padding: 10px 12px; border-bottom: 1px solid var(--border-color); font-family: var(--font-mono);">v${escapeHtml(ver)}</td>
+            <td style="padding: 10px 12px; border-bottom: 1px solid var(--border-color);">
+              <span style="padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: ${isRowLive ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.12)'}; color: ${isRowLive ? '#059669' : '#d97706'};">
+                ${isRowLive ? 'LIVE' : 'STAGING'}
+              </span>
+            </td>
+            <td style="padding: 10px 12px; border-bottom: 1px solid var(--border-color); color: var(--text-muted);">${escapeHtml(statesSummary)}</td>
+            <td style="padding: 10px 12px; border-bottom: 1px solid var(--border-color);">${escapeHtml(r.user_name || 'Founder Admin')}</td>
+          </tr>
+        `;
+      }).join('');
     }
   } catch (err) {
     console.error('Failed to load IDE Launch Status:', err);
@@ -6316,67 +6415,118 @@ window.executeIdeLaunchToggle = async function() {
   const passcode = (document.getElementById('ide-launch-passcode')?.value || '').trim();
   const feedback = document.getElementById('ide-launch-feedback');
 
-  const macIntel = (document.getElementById('ide-download-mac-intel')?.value || '').trim() || 'https://drive.google.com/file/d/1ol5eKh5YhuuE5pnlPvINatzheL5MvYJ2/view?usp=sharing';
-  const macSilicon = (document.getElementById('ide-download-mac-silicon')?.value || '').trim() || 'https://drive.google.com/file/d/1HHg0ijV4BMLsN_atavtkZCrT-NLZVGuh/view?usp=sharing';
-  const windows = (document.getElementById('ide-download-windows')?.value || '').trim() || 'https://drive.google.com/file/d/1xly6T4cxvWRYf6pZ62ZA6-_q3QQNVHpQ/view?usp=sharing';
+  const macIntel = (document.getElementById('ide-download-mac-intel')?.value || '').trim();
+  const macSilicon = (document.getElementById('ide-download-mac-silicon')?.value || '').trim();
+  const windows = (document.getElementById('ide-download-windows')?.value || '').trim();
 
   if (passcode !== IDE_MASTER_PASSCODE) {
     if (feedback) {
       feedback.style.color = '#ef4444';
-      feedback.textContent = '❌ Access Denied: Incorrect Master Passcode.';
+      feedback.textContent = 'Access Denied: Incorrect Master Passcode.';
     }
     return;
   }
 
-  if (currentIdeTargetMode === 'OFFICIAL_LIVE' && (!macIntel || !macSilicon)) {
-    if (feedback) {
-      feedback.style.color = '#f59e0b';
-      feedback.textContent = '⚠️ Notice: Please enter valid Mac Intel and Apple Silicon download links before publishing!';
+  const globalEnabled = currentIdeTargetMode === 'OFFICIAL_LIVE';
+  const releasePayload = {
+    version: (document.getElementById('ide-release-version')?.value || '2.0.0').trim(),
+    channel: document.getElementById('ide-release-channel')?.value || 'Stable',
+    releaseDate: document.getElementById('ide-release-date')?.value || new Date().toISOString().slice(0, 10),
+    globalEnabled,
+    releaseNotes: (document.getElementById('ide-release-notes')?.value || '').split('\n').map((s) => s.trim()).filter(Boolean),
+    systemRequirements: {
+      macOS: (document.getElementById('ide-req-macos')?.value || '').trim(),
+      windows: (document.getElementById('ide-req-windows')?.value || '').trim()
+    },
+    platforms: {
+      macSilicon: {
+        label: 'macOS – Apple Silicon',
+        arch: 'ARM64',
+        compatibility: 'M1 / M2 / M3 / M4',
+        packageType: 'DMG',
+        packageName: 'Elite-IDE-Offline-v2-Mac-arm64.dmg',
+        sizeLabel: (document.getElementById('ide-size-mac-silicon')?.value || '129 MB').trim(),
+        status: document.getElementById('ide-status-mac-silicon')?.value || (globalEnabled ? 'available' : 'coming_soon'),
+        url: macSilicon
+      },
+      macIntel: {
+        label: 'macOS – Intel',
+        arch: 'x86_64',
+        compatibility: 'Intel-based Macs',
+        packageType: 'DMG',
+        packageName: 'Elite-IDE-Offline-v2-Mac-x64.dmg',
+        sizeLabel: (document.getElementById('ide-size-mac-intel')?.value || '133 MB').trim(),
+        status: document.getElementById('ide-status-mac-intel')?.value || (globalEnabled ? 'available' : 'coming_soon'),
+        url: macIntel
+      },
+      windows: {
+        label: 'Windows – 64-bit',
+        arch: 'x86_64',
+        compatibility: 'Windows 10 / 11',
+        packageType: 'EXE',
+        packageName: 'Elite-IDE-Offline-v2-Portable.exe',
+        sizeLabel: (document.getElementById('ide-size-windows')?.value || '172 MB').trim(),
+        status: document.getElementById('ide-status-windows')?.value || (globalEnabled ? 'available' : 'coming_soon'),
+        url: windows
+      }
     }
-    return;
-  }
+  };
 
   if (feedback) {
-    feedback.style.color = '#00f2fe';
-    feedback.textContent = '⚡ Authorizing & transmitting command to Supabase Master Cloud...';
+    feedback.style.color = '#2563eb';
+    feedback.textContent = 'Validating and publishing release configuration...';
   }
 
   try {
-    if (!supabaseClient) throw new Error('Supabase client offline.');
+    let savedViaApi = false;
+    try {
+      const apiRes = await fetch('/api/ide-release', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode, release: releasePayload })
+      });
+      if (apiRes.ok) {
+        savedViaApi = true;
+      } else if (apiRes.status !== 404 && apiRes.status !== 405 && apiRes.status !== 501) {
+        const errJson = await apiRes.json().catch(() => ({}));
+        throw new Error(errJson.error || 'Backend validation failed.');
+      }
+    } catch (apiErr) {
+      if (apiErr.message && apiErr.message.includes('Backend validation failed')) throw apiErr;
+    }
 
-    const newSystemName = currentIdeTargetMode === 'OFFICIAL_LIVE' ? 'OFFICIAL_LIVE' : 'DRAFT';
-    const newStatus = currentIdeTargetMode === 'OFFICIAL_LIVE' ? 'LIVE' : 'COMING_SOON';
+    if (!savedViaApi) {
+      if (!supabaseClient) throw new Error('Supabase client offline.');
+      const newSystemName = globalEnabled ? 'OFFICIAL_LIVE' : 'DRAFT';
+      const newStatus = globalEnabled ? 'LIVE' : 'COMING_SOON';
+      const payloadStr = JSON.stringify({
+        ...releasePayload,
+        macSilicon,
+        macIntel,
+        windows,
+        primary: macSilicon
+      });
 
-    const payloadObj = {
-      macIntel,
-      macSilicon,
-      windows,
-      primary: macSilicon
-    };
-    const payloadStr = JSON.stringify(payloadObj);
-
-    // Insert new state as latest version (Supabase telemetry policy allows public insert)
-    const { data, error } = await supabaseClient
-      .from('compiler_telemetry')
-      .insert([{
-        session_id: 'ELITE_IDE_LAUNCH_STATUS',
-        user_id: 'SYSTEM_ADMIN_LAUNCH_CONTROL',
-        user_name: 'MASTER_ADMIN_31012007',
-        college_name: 'Web IDE',
-        language: 'desktop_release',
-        system_name: newSystemName,
-        status: newStatus,
-        code_snippet: macSilicon,
-        error_message: payloadStr,
-        created_at: new Date().toISOString()
-      }])
-      .select();
-
-    if (error) throw error;
+      const { error } = await supabaseClient
+        .from('compiler_telemetry')
+        .insert([{
+          session_id: 'ELITE_IDE_LAUNCH_STATUS',
+          user_id: 'SYSTEM_ADMIN_LAUNCH_CONTROL',
+          user_name: 'FOUNDER_ADMIN',
+          college_name: `v${releasePayload.version} (${releasePayload.channel})`,
+          language: 'desktop_release',
+          system_name: newSystemName,
+          status: newStatus,
+          code_snippet: macSilicon,
+          error_message: payloadStr,
+          created_at: new Date().toISOString()
+        }]);
+      if (error) throw error;
+    }
 
     if (feedback) {
       feedback.style.color = '#10b981';
-      feedback.textContent = `🚀 SUCCESS: Elite IDE Official Status is now ${newStatus}! Multi-Platform downloads live.`;
+      feedback.textContent = `Release v${releasePayload.version} (${globalEnabled ? 'PUBLIC LIVE' : 'STAGING'}) saved and published.`;
     }
 
     const passInput = document.getElementById('ide-launch-passcode');
@@ -6386,7 +6536,7 @@ window.executeIdeLaunchToggle = async function() {
     console.error('Launch toggle failed:', err);
     if (feedback) {
       feedback.style.color = '#ef4444';
-      feedback.textContent = '❌ Error saving status: ' + err.message;
+      feedback.textContent = 'Error saving status: ' + err.message;
     }
   }
 };

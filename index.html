@@ -1410,40 +1410,33 @@
               </div>
             </div>
 
-            <!-- Professional Offline Desktop Downloads Section -->
+            <!-- Offline Desktop Studio Entry -->
             <div class="ide-offline-box">
               <div class="ide-offline-header">
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span class="ide-offline-title">Elite IDE Offline Studio</span>
                   <span id="card-ide-status-pill" class="ide-status-pill"
-                    style="color: #d97706; background: #FEF3C7; border-color: #FDE68A;">COMING SOON (DRAFT)</span>
+                    style="color: #d97706; background: #FEF3C7; border-color: #FDE68A;">STAGING</span>
                 </div>
-                <a href="/compiler/" class="portfolio-link">
-                  Launch Online IDE ⚡ ↗
+                <a href="https://www.elitewebkingdom.in/compiler/" class="portfolio-link">
+                  Launch Cloud IDE &rarr;
                 </a>
               </div>
 
               <div id="card-ide-buttons-wrap" class="ide-dl-buttons-wrap">
-                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-mac-silicon"
-                  class="btn"
-                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
-                  <span>⏳ 🍎 Mac Silicon (Coming Soon)</span>
+                <a href="/products/elite-ide.html#download-center" class="btn btn-primary"
+                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>Explore Offline Studio</span>
                 </a>
-                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-mac-intel"
-                  class="btn"
-                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
-                  <span>⏳ 💻 Mac Intel (Coming Soon)</span>
-                </a>
-                <a href="javascript:void(0)" onclick="handleEliteIdeDownloadClick(event)" id="card-dl-link-windows"
-                  class="btn"
-                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 700; cursor: pointer;">
-                  <span>⏳ 🪟 Windows (Coming Soon)</span>
-                </a>
+                <button type="button" onclick="handleEliteIdeDownloadClick(event)" class="btn btn-secondary"
+                  style="padding: 9px 16px; font-size: 0.84rem; border-radius: 9px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; cursor: pointer;">
+                  <span>Quick Platform Selector</span>
+                </button>
               </div>
 
               <p class="ide-offline-note">
-                Built-in native GCC, Clang, Python 3.12, interactive terminals &amp; AI Error Healer. 100% offline
-                standalone execution.
+                Standalone macOS (Apple Silicon &amp; Intel) and Windows 64-bit builds with integrated GCC, Clang, Python 3.12, interactive terminal &amp; AI-assisted error analysis.
               </p>
             </div>
           </div>
@@ -2048,7 +2041,7 @@
     </div>
   </footer>
 
-  <!-- ELITE IDE OFFICIAL DOWNLOAD / LAUNCHPAD MODAL -->
+  <!-- ELITE IDE OFFLINE STUDIO DOWNLOAD MODAL -->
   <div id="ide-coming-soon-modal" class="ide-modal-overlay"
     onclick="if(event.target === this) closeIdeComingSoonModal()">
     <div class="ide-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="ide-modal-title">
@@ -2057,8 +2050,8 @@
 
       <!-- Modal Header -->
       <div class="ide-modal-header">
-        <div class="ide-modal-logo">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"
+        <div class="ide-modal-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round">
             <polyline points="16 18 22 12 16 6"></polyline>
             <polyline points="8 6 2 12 8 18"></polyline>
@@ -2067,60 +2060,44 @@
         <div>
           <div class="ide-modal-badges">
             <span id="modal-ide-status-badge" class="ide-modal-status-badge"
-              style="color: #f59e0b; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35);">PRE-LAUNCH
-              / COMING SOON</span>
-            <span class="ide-modal-version-badge">v2.0.0</span>
+              style="color: #f59e0b; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35);">COMING SOON</span>
+            <span id="modal-ide-version-badge" class="ide-modal-version-badge">v2.0.0</span>
           </div>
-          <h3 id="ide-modal-title" class="ide-modal-title">Elite IDE (Offline Studio)</h3>
+          <h3 id="ide-modal-title" class="ide-modal-title">Elite IDE Offline Studio</h3>
         </div>
       </div>
 
-      <!-- Launch notice when in draft -->
+      <!-- Launch notice when in draft/disabled -->
       <div id="modal-ide-launch-notice" class="ide-modal-notice"
         style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: #fcd34d;">
-        <strong>⚡ Founder Launch Control Notice:</strong> Elite IDE Offline Studio is in final staging. Direct downloads
-        unlock immediately upon Founder Admin Launch.
+        <strong>Release Status:</strong> Elite IDE Offline Studio packages are currently staged. Direct downloads activate automatically once published by the Founder.
       </div>
 
       <p class="ide-modal-desc">
-        100% Offline Multi-Language Developer Studio by <strong>Elite Web Kingdom</strong>. Built-in native toolchains,
-        interactive terminals, and zero-internet execution.
+        A powerful offline multi-language development studio by <strong>Elite Web Kingdom</strong>. Build, compile and execute code locally with integrated developer tools and native toolchains.
       </p>
 
       <!-- Included Offline Capabilities -->
       <div class="ide-modal-features">
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>GCC &amp; Clang</span>
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>Python 3.12</span>
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>AI Error Healer</span>
-        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="3">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>Zero Internet Needed</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>GCC &amp; Clang</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Python 3.12</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Interactive Terminal</span>
+        <span class="ide-feature-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>AI Error Analysis</span>
       </div>
 
       <!-- System Architecture Detection Banner -->
       <div id="ide-detected-system-banner" class="ide-detected-banner">
-        <span style="font-size: 1.05rem;">⚡</span>
-        <div id="ide-detected-system-text"><strong>Detected System: macOS</strong> — Select the matching chip
-          architecture below.</div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        <div id="ide-detected-system-text">Detecting your operating system...</div>
       </div>
 
       <!-- Platform Selection Cards -->
       <div class="ide-os-list">
 
         <!-- Option 1: macOS Apple Silicon -->
-        <div id="card-dl-mac-silicon" class="ide-os-card ide-os-recommended">
+        <div id="card-dl-mac-silicon" class="ide-os-card">
           <div class="ide-os-info">
-            <div class="ide-os-icon">
+            <div class="ide-os-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path
                   d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.35" />
@@ -2128,56 +2105,48 @@
             </div>
             <div>
               <div class="ide-os-title-row">
-                <strong class="ide-os-name">macOS (Apple Silicon)</strong>
-                <span class="ide-os-arch ide-os-arch-green">M1 / M2 / M3 / M4</span>
+                <strong class="ide-os-name">macOS &ndash; Apple Silicon</strong>
+                <span class="ide-os-arch ide-os-arch-green">ARM64 &bull; M1–M4</span>
               </div>
-              <span class="ide-os-meta">For Mac 2020+ (arm64) • .dmg (130 MB)</span>
+              <span id="modal-meta-mac-silicon" class="ide-os-meta">DMG &bull; 129 MB</span>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="triggerIdeDownload('macSilicon')" id="modal-btn-mac-silicon"
-            class="ide-os-action"
-            style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
-            ⏳ Coming Soon
-          </a>
+          <div id="modal-action-wrap-macSilicon">
+            <span id="modal-btn-mac-silicon" class="ide-os-action">Coming Soon</span>
+          </div>
         </div>
 
         <!-- Option 2: macOS Intel -->
         <div id="card-dl-mac-intel" class="ide-os-card">
           <div class="ide-os-info">
-            <div class="ide-os-icon">
+            <div class="ide-os-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
                 <rect x="9" y="9" width="6" height="6"></rect>
-                <line x1="9" y1="1" x2="9" y2="4"></line>
-                <line x1="15" y1="1" x2="15" y2="4"></line>
-                <line x1="9" y1="20" x2="9" y2="23"></line>
-                <line x1="15" y1="20" x2="15" y2="23"></line>
-                <line x1="20" y1="9" x2="23" y2="9"></line>
-                <line x1="20" y1="14" x2="23" y2="14"></line>
-                <line x1="1" y1="9" x2="4" y2="9"></line>
-                <line x1="1" y1="14" x2="4" y2="14"></line>
+                <line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line>
+                <line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line>
+                <line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line>
               </svg>
             </div>
             <div>
               <div class="ide-os-title-row">
-                <strong class="ide-os-name">macOS (Intel Core)</strong>
+                <strong class="ide-os-name">macOS &ndash; Intel</strong>
                 <span class="ide-os-arch ide-os-arch-blue">x86_64</span>
               </div>
-              <span class="ide-os-meta">For Intel Macs (i3 / i5 / i7 / i9) • .dmg (134 MB)</span>
+              <span id="modal-meta-mac-intel" class="ide-os-meta">DMG &bull; 133 MB</span>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="triggerIdeDownload('macIntel')" id="modal-btn-mac-intel"
-            class="ide-os-action"
-            style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
-            ⏳ Coming Soon
-          </a>
+          <div id="modal-action-wrap-macIntel">
+            <span id="modal-btn-mac-intel" class="ide-os-action">Coming Soon</span>
+          </div>
         </div>
 
         <!-- Option 3: Windows -->
         <div id="card-dl-windows" class="ide-os-card">
           <div class="ide-os-info">
-            <div class="ide-os-icon">
+            <div class="ide-os-icon" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
                 <path
                   d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
@@ -2185,38 +2154,36 @@
             </div>
             <div>
               <div class="ide-os-title-row">
-                <strong class="ide-os-name">Windows (64-bit)</strong>
-                <span class="ide-os-arch ide-os-arch-green">Win 10 / 11</span>
+                <strong class="ide-os-name">Windows &ndash; 64-bit</strong>
+                <span class="ide-os-arch ide-os-arch-green">x86_64 &bull; Win 10/11</span>
               </div>
-              <span class="ide-os-meta">Standalone Portable &amp; Installer • .exe (173 MB)</span>
+              <span id="modal-meta-windows" class="ide-os-meta">EXE &bull; 172 MB</span>
             </div>
           </div>
-          <a href="javascript:void(0)" onclick="triggerIdeDownload('windows')" id="modal-btn-windows"
-            class="ide-os-action"
-            style="padding: 9px 18px; font-size: 0.84rem; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; background: rgba(255, 255, 255, 0.08); color: #94a3b8; text-decoration: none; border: 1px solid rgba(255,255,255,0.15); cursor: pointer;">
-            ⏳ Coming Soon
-          </a>
+          <div id="modal-action-wrap-windows">
+            <span id="modal-btn-windows" class="ide-os-action">Coming Soon</span>
+          </div>
         </div>
 
       </div>
 
-      <!-- Cloud IDE Fallback / Alternate Link -->
+      <!-- Cloud IDE Fallback & Full Page Link -->
       <div class="ide-modal-footer">
-        <a href="/compiler/" class="ide-cloud-btn">
-          <span>⚡</span> Launch Instant Cloud IDE In Browser
-        </a>
-        <p class="ide-modal-footnote">
-          All packages run 100% offline with zero external dependencies required after installation.
-        </p>
-        <div
-          style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); text-align: left; font-size: 0.76rem; color: #e2e8f0; line-height: 1.5;">
-          <strong style="color: #fbbf24;">ℹ️ First-Time Open Guide:</strong><br>
-          • <strong>macOS:</strong> If Mac says <em>"Apple could not verify"</em>, click <strong>Done</strong> (not Move
-          to Trash), then open <strong>System Settings → Privacy &amp; Security</strong> → click <strong>Open
-            Anyway</strong>.<br>
-          • <strong>Windows:</strong> If SmartScreen appears, click <strong>More info</strong> → <strong>Run
-            anyway</strong>.
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="https://www.elitewebkingdom.in/compiler/" class="ide-cloud-btn" style="flex: 1;">
+            Launch Cloud IDE
+          </a>
+          <a href="/products/elite-ide.html#download-center" class="ide-cloud-btn" style="flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);">
+            Full Release &amp; Setup Page
+          </a>
         </div>
+        <details style="margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; font-size: 0.78rem; color: #cbd5e1;">
+          <summary style="cursor: pointer; font-weight: 700; color: #f8fafc;">First-Time Installation &amp; Verification Guide</summary>
+          <div style="margin-top: 8px; line-height: 1.55;">
+            <strong>macOS:</strong> Confirm the download came from <code>elitewebkingdom.in</code>, drag to Applications, and if Gatekeeper prompts, click <strong>Done</strong> then open <strong>System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway</strong>.<br>
+            <strong>Windows:</strong> Verify the publisher details in file properties; if SmartScreen prompts, click <strong>More info</strong> and confirm details before selecting <strong>Run anyway</strong>.
+          </div>
+        </details>
       </div>
 
     </div>
