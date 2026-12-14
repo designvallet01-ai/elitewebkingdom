@@ -65,6 +65,10 @@ async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
+    if (req.query?.action === 'languages' || (req.url && req.url.includes('languages'))) {
+      const handleLanguages = require('./_languages.js');
+      return handleLanguages(req, res);
+    }
     return res.status(200).json({
       status: 'online',
       architecture: 'Elite Ultra-Fast Distributed Cloud Matrix v4.0',

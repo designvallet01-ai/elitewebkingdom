@@ -7,6 +7,8 @@
   },
   "rewrites": [
     { "source": "/api/ide-release", "destination": "/api/admin-gateway?resource=ide-release" },
+    { "source": "/api/careers-track", "destination": "/api/careers-apply?action=track" },
+    { "source": "/api/languages", "destination": "/api/run?action=languages" },
     { "source": "/services/:slug", "destination": "/service-detail.html" },
     { "source": "/services/:slug/", "destination": "/service-detail.html" },
     { "source": "/verify", "destination": "/verify-certificate.html" },
