@@ -6,6 +6,7 @@
     }
   },
   "rewrites": [
+    { "source": "/api/ide-release", "destination": "/api/admin-gateway?resource=ide-release" },
     { "source": "/services/:slug", "destination": "/service-detail.html" },
     { "source": "/services/:slug/", "destination": "/service-detail.html" },
     { "source": "/verify", "destination": "/verify-certificate.html" },
