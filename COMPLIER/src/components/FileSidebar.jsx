@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   FolderTree, 
-  FileCode2, 
   Plus, 
   BookOpen, 
-  FileEdit, 
-  Trash2, 
   X, 
   Check, 
   Edit3, 
-  Code,
   Sparkles,
-  FileText
+  FileText,
+  Search,
+  Blocks
 } from 'lucide-react';
+
+const BUILTIN_EXTENSIONS = [
+  { key: 'minimap', name: 'Code Minimap', desc: 'Displays high-level overview of source code in Monaco.' },
+  { key: 'wordWrap', name: 'Smart Word Wrap', desc: 'Wraps long lines neatly to fit editor width.' },
+  { key: 'bracketPairs', name: 'Bracket Pair Guides', desc: 'Colorizes matching brackets and indentation guides.' },
+  { key: 'stickyScroll', name: 'Sticky Scope Scroll', desc: 'Pins current function/class header at top of editor.' },
+  { key: 'autoSave', name: 'Cloud & Local Auto-Save', desc: 'Automatically persists workspace edits to browser storage.' }
+];
 
 export default function FileSidebar({
   files,
@@ -24,10 +30,36 @@ export default function FileSidebar({
   onOpenTemplates,
   isOpen,
   onToggleSidebar,
-  isMobile = false
+  isMobile = false,
+  activeSidebarTab = 'explorer',
+  onJumpToMatch,
+  extensionsConfig = {},
+  onToggleExtension
 }) {
   const [editingFileId, setEditingFileId] = useState(null);
   const [renameText, setRenameText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const results = [];
+    for (const f of files) {
+      const lines = (f.code || '').split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].toLowerCase().includes(q)) {
+          results.push({
+            fileId: f.id,
+            fileName: f.name,
+            line: i + 1,
+            preview: lines[i].trim().slice(0, 72)
+          });
+          if (results.length >= 60) return results;
+        }
+      }
+    }
+    return results;
+  }, [files, searchQuery]);
 
   const startRename = (file, e) => {
     e.stopPropagation();
@@ -75,6 +107,94 @@ export default function FileSidebar({
   };
 
   if (!isOpen) return null;
+
+  if (activeSidebarTab === 'search') {
+    return (
+      <aside className="workspace-sidebar">
+        <div className="sidebar-header">
+          <div className="sidebar-title">
+            <Search size={16} className="sidebar-folder-icon" />
+            <span>Search Workspace</span>
+          </div>
+          {isMobile && (
+            <button className="sidebar-tool-btn close-drawer-btn" onClick={onToggleSidebar} title="Close Drawer">
+              <X size={16} />
+            </button>
+          )}
+        </div>
+        <div className="sidebar-search-box">
+          <input
+            type="text"
+            className="sidebar-search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search across all files..."
+            aria-label="Search across all workspace files"
+          />
+        </div>
+        <div className="sidebar-file-list">
+          {!searchQuery.trim() ? (
+            <div className="sidebar-empty-hint">Type a keyword to search across {files.length} workspace file(s).</div>
+          ) : searchMatches.length === 0 ? (
+            <div className="sidebar-empty-hint">No matches found for &ldquo;{searchQuery}&rdquo;.</div>
+          ) : (
+            searchMatches.map((m, i) => (
+              <button
+                key={`${m.fileId}_${m.line}_${i}`}
+                type="button"
+                className="sidebar-search-result"
+                onClick={() => onJumpToMatch ? onJumpToMatch(m.fileId, m.line) : onSelectFile(m.fileId)}
+              >
+                <div className="search-res-head">
+                  <strong>{m.fileName}</strong>
+                  <span>Ln {m.line}</span>
+                </div>
+                <div className="search-res-preview">{m.preview || '(empty line)'}</div>
+              </button>
+            ))
+          )}
+        </div>
+      </aside>
+    );
+  }
+
+  if (activeSidebarTab === 'extensions') {
+    return (
+      <aside className="workspace-sidebar">
+        <div className="sidebar-header">
+          <div className="sidebar-title">
+            <Blocks size={16} className="sidebar-folder-icon" />
+            <span>Extensions</span>
+          </div>
+          {isMobile && (
+            <button className="sidebar-tool-btn close-drawer-btn" onClick={onToggleSidebar} title="Close Drawer">
+              <X size={16} />
+            </button>
+          )}
+        </div>
+        <div className="sidebar-file-list">
+          {BUILTIN_EXTENSIONS.map((ext) => {
+            const enabled = extensionsConfig[ext.key] !== false;
+            return (
+              <div key={ext.key} className="sidebar-ext-item">
+                <div className="sidebar-ext-info">
+                  <strong>{ext.name}</strong>
+                  <p>{ext.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  className={`sidebar-ext-toggle ${enabled ? 'enabled' : ''}`}
+                  onClick={() => onToggleExtension?.(ext.key)}
+                >
+                  {enabled ? 'Enabled' : 'Disabled'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </aside>
+    );
+  }
 
   return (
     <aside className="workspace-sidebar">

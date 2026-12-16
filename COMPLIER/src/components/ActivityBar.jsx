@@ -5,45 +5,59 @@ import {
   Sparkles, 
   Search, 
   Keyboard, 
-  Terminal
+  Terminal,
+  Blocks
 } from 'lucide-react';
 
 export default function ActivityBar({
   isSidebarOpen,
+  activeSidebarTab = 'explorer',
+  onSelectSidebarTab,
   onToggleSidebar,
   onOpenGit,
   onOpenAiHealer,
+  onToggleAiSidebar,
+  isAiSidebarOpen = false,
   onOpenCommandPalette,
   onOpenShortcuts,
   onOpenTerminal,
   hasError = false
 }) {
+  const handleTabClick = (tab) => {
+    if (onSelectSidebarTab) {
+      onSelectSidebarTab(tab);
+    } else if (onToggleSidebar) {
+      onToggleSidebar();
+    }
+  };
+
   return (
     <aside className="ide-activity-bar" aria-label="Activity Bar">
       <div className="activity-bar-top">
         {/* Explorer / File Tree */}
         <button
           type="button"
-          className={`activity-icon-btn ${isSidebarOpen ? 'active' : ''}`}
-          onClick={onToggleSidebar}
+          className={`activity-icon-btn ${isSidebarOpen && activeSidebarTab === 'explorer' ? 'active' : ''}`}
+          onClick={() => handleTabClick('explorer')}
           title="Explorer (Ctrl + B)"
           id="activity-btn-explorer"
           aria-label="Toggle File Explorer"
         >
           <FolderTree size={20} />
-          {isSidebarOpen && <span className="active-indicator" />}
+          {isSidebarOpen && activeSidebarTab === 'explorer' && <span className="active-indicator" />}
         </button>
 
-        {/* Global Search / Command Palette */}
+        {/* Workspace Search */}
         <button
           type="button"
-          className="activity-icon-btn"
-          onClick={onOpenCommandPalette}
-          title="Search & Command Palette (Ctrl + K)"
+          className={`activity-icon-btn ${isSidebarOpen && activeSidebarTab === 'search' ? 'active' : ''}`}
+          onClick={() => handleTabClick('search')}
+          title="Search Across Files"
           id="activity-btn-search"
-          aria-label="Command Palette"
+          aria-label="Search Workspace Files"
         >
           <Search size={20} />
+          {isSidebarOpen && activeSidebarTab === 'search' && <span className="active-indicator" />}
         </button>
 
         {/* Source Control / Git */}
@@ -58,6 +72,19 @@ export default function ActivityBar({
           <FolderGit2 size={20} />
         </button>
 
+        {/* Extensions Manager */}
+        <button
+          type="button"
+          className={`activity-icon-btn ${isSidebarOpen && activeSidebarTab === 'extensions' ? 'active' : ''}`}
+          onClick={() => handleTabClick('extensions')}
+          title="Extensions & Editor Features"
+          id="activity-btn-extensions"
+          aria-label="Extensions Manager"
+        >
+          <Blocks size={20} />
+          {isSidebarOpen && activeSidebarTab === 'extensions' && <span className="active-indicator" />}
+        </button>
+
         {/* Terminal Console */}
         <button
           type="button"
@@ -70,14 +97,14 @@ export default function ActivityBar({
           <Terminal size={20} />
         </button>
 
-        {/* AI Assistant / Code Doctor */}
+        {/* Elite AI Developer Right Sidebar */}
         <button
           type="button"
-          className={`activity-icon-btn ${hasError ? 'has-error' : ''}`}
-          onClick={onOpenAiHealer}
-          title="AI Assistant & Debugger"
+          className={`activity-icon-btn ${isAiSidebarOpen ? 'active' : ''} ${hasError ? 'has-error' : ''}`}
+          onClick={onToggleAiSidebar || onOpenAiHealer}
+          title="Elite AI Developer Sidebar"
           id="activity-btn-ai"
-          aria-label="AI Diagnostics"
+          aria-label="Toggle Elite AI Developer"
         >
           <Sparkles size={20} />
           {hasError && <span className="activity-badge-dot" />}

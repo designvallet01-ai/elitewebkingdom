@@ -43,6 +43,7 @@ const ComplexityVisualizerModal = lazy(() => import('./components/ComplexityVisu
 const ServerlessDeploymentModal = lazy(() => import('./components/ServerlessDeploymentModal'));
 const AiSmartProctoringModal = lazy(() => import('./components/AiSmartProctoringModal'));
 const BatchGradingModal = lazy(() => import('./components/BatchGradingModal'));
+const AiDeveloperSidebar = lazy(() => import('./components/AiDeveloperSidebar'));
 const VisualGuiPlotViewer = lazy(() => import('./components/VisualGuiPlotViewer'));
 const XRayDryRunPanel = lazy(() => import('./components/XRayDryRunPanel'));
 import { 
@@ -242,14 +243,62 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false);
   const [terminalEntries, setTerminalEntries] = useState([]);
   const [lastStats, setLastStats] = useState(null);
-  const [theme] = useState('vs-dark');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('elite_ide_theme') === 'light' ? 'light' : 'vs-dark';
+    } catch {
+      return 'vs-dark';
+    }
+  });
+  const [activeSidebarTab, setActiveSidebarTab] = useState('explorer');
+  const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
+  const [selectedEditorCode, setSelectedEditorCode] = useState('');
+  const [executionHistory, setExecutionHistory] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('elite_ide_exec_history_v2') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [extensionsConfig, setExtensionsConfig] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('elite_ide_extensions_v2') || '{}');
+    } catch {
+      return {};
+    }
+  });
 
-  // Enforce permanent VS-Dark theme (Light mode completely removed)
   useEffect(() => {
     try {
-      localStorage.setItem('elite_ide_theme', 'vs-dark');
+      localStorage.setItem('elite_ide_theme', theme);
     } catch (e) {}
-  }, []);
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('elite_ide_extensions_v2', JSON.stringify(extensionsConfig));
+    } catch (e) {}
+  }, [extensionsConfig]);
+
+  useEffect(() => {
+    if (!lastStats) return;
+    const entry = {
+      id: Date.now(),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      fileName: activeFile?.name || 'main',
+      language: activeLanguage,
+      status: lastStats.status || (lastStats.code === 0 ? 'SUCCESS' : 'ERROR'),
+      code: lastStats.code ?? 0,
+      executionTime: lastStats.executionTime ?? null,
+      runner: lastStats.runner || 'Elite Runtime',
+      snapshot: activeFile?.code || ''
+    };
+    setExecutionHistory((prev) => {
+      const next = [entry, ...prev].slice(0, 30);
+      try { localStorage.setItem('elite_ide_exec_history_v2', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [lastStats]);
 
   // Enforce profile registration gate on launch: keep open until validly registered (skipped only in ?embed=1 widget)
   useEffect(() => {
@@ -2690,10 +2739,7 @@ export default function App() {
   }, [detectedLangInfo, activeFile]);
 
   const handleToggleTheme = useCallback(() => {
-    // Light mode completely removed - permanently locked to vs-dark
-    try {
-      localStorage.setItem('elite_ide_theme', 'vs-dark');
-    } catch (e) {}
+    setTheme((prev) => (prev === 'vs-dark' ? 'light' : 'vs-dark'));
   }, []);
 
   return (
@@ -2791,8 +2837,19 @@ export default function App() {
         {!isMobile && !isEmbedMode && (
           <ActivityBar
             isSidebarOpen={isSidebarOpen}
+            activeSidebarTab={activeSidebarTab}
+            onSelectSidebarTab={(tab) => {
+              if (isSidebarOpen && activeSidebarTab === tab) {
+                setIsSidebarOpen(false);
+              } else {
+                setActiveSidebarTab(tab);
+                setIsSidebarOpen(true);
+              }
+            }}
             onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
             onOpenGit={() => setIsGitModalOpen(true)}
+            onToggleAiSidebar={() => setIsAiSidebarOpen(prev => !prev)}
+            isAiSidebarOpen={isAiSidebarOpen}
             onOpenAiHealer={() => {
               const currentCode = activeFile ? activeFile.code : '';
               const currentLang = activeFile ? activeFile.language : manualLanguage;
@@ -2831,6 +2888,13 @@ export default function App() {
             isOpen={isSidebarOpen}
             onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
             isMobile={isMobile}
+            activeSidebarTab={activeSidebarTab}
+            onJumpToMatch={(fileId, line) => {
+              handleSelectFile(fileId);
+              setTimeout(() => handleJumpToLine(line), 80);
+            }}
+            extensionsConfig={extensionsConfig}
+            onToggleExtension={(key) => setExtensionsConfig((prev) => ({ ...prev, [key]: prev[key] === false }))}
           />
         )}
 
@@ -2871,6 +2935,8 @@ export default function App() {
               remoteCursors={remoteCursorsList}
               isLiveMode={Boolean(liveRoomId)}
               livePeersCount={livePeers.length}
+              extensionsConfig={extensionsConfig}
+              onSelectionChange={setSelectedEditorCode}
             />
           </section>
 
@@ -2983,6 +3049,15 @@ export default function App() {
                   <Monitor size={14} className="text-violet-400" />
                   <span>GUI & Plot</span>
                   <span className="pill-badge" style={{ backgroundColor: '#a855f7' }} />
+                </button>
+
+                <button
+                  className={`view-mode-btn ${rightPaneView === 'history' ? 'active' : ''}`}
+                  onClick={() => setRightPaneView('history')}
+                  id="btn-view-history"
+                  title="Execution History"
+                >
+                  <span>History ({executionHistory.length})</span>
                 </button>
 
                 {activeLanguage === 'html' && (
@@ -3144,10 +3219,74 @@ export default function App() {
                   }}
                 />
               )}
+
+              {rightPaneView === 'history' && (
+                <div className="exec-history-panel">
+                  <div className="exec-history-head">
+                    <strong>Execution History</strong>
+                    {executionHistory.length > 0 && (
+                      <button
+                        type="button"
+                        className="exec-history-clear"
+                        onClick={() => {
+                          setExecutionHistory([]);
+                          try { localStorage.removeItem('elite_ide_exec_history_v2'); } catch {}
+                        }}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  {executionHistory.length === 0 ? (
+                    <div className="exec-history-empty">No runs recorded yet. Execute code to populate history.</div>
+                  ) : (
+                    <div className="exec-history-list">
+                      {executionHistory.map((item) => (
+                        <div key={item.id} className="exec-history-item">
+                          <div className="exec-history-row">
+                            <span className={`exec-status-tag ${item.code === 0 ? 'ok' : 'err'}`}>{item.status}</span>
+                            <strong>{item.fileName}</strong>
+                            <span className="exec-meta-muted">{item.language.toUpperCase()} &bull; {item.timestamp}</span>
+                            {item.executionTime !== null && <span className="exec-meta-muted">{item.executionTime}ms</span>}
+                          </div>
+                          <div className="exec-history-row">
+                            <span className="exec-meta-muted">{item.runner}</span>
+                            {item.snapshot && (
+                              <button
+                                type="button"
+                                className="exec-restore-btn"
+                                onClick={() => handleCodeChange(item.snapshot)}
+                              >
+                                Restore Snapshot
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </Suspense>
           </div>
         </section>
         </div>
+
+        {/* Right Sidebar: Elite AI Developer */}
+        {!isEmbedMode && isAiSidebarOpen && (
+          <Suspense fallback={null}>
+            <AiDeveloperSidebar
+              isOpen={isAiSidebarOpen}
+              onClose={() => setIsAiSidebarOpen(false)}
+              activeFile={activeFile}
+              language={activeLanguage}
+              selectedCode={selectedEditorCode}
+              stderrText={terminalEntries.filter((e) => e.type === 'stderr').map((e) => e.text).join('\n') || (lastStats ? lastStats.stderr : '')}
+              lastStats={lastStats}
+              onApplyCode={(newCode) => handleCodeChange(newCode)}
+            />
+          </Suspense>
+        )}
       </main>
 
       {/* Mobile Code Typing Accessory Bar (Symbols, Tab, Undo/Redo) */}

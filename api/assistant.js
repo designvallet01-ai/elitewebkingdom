@@ -418,6 +418,93 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: 'Too many requests. Please wait a moment before sending another message.' });
   }
 
+  if (action === 'ide_copilot') {
+    const promptMsg = String(body.message || '').trim().slice(0, 2000);
+    if (!promptMsg) {
+      return res.status(400).json({ error: 'Prompt message is required.' });
+    }
+    const langName = String(body.language || 'code').slice(0, 40);
+    const filename = String(body.filename || 'main').slice(0, 120);
+    const code = String(body.code || '').slice(0, 12000);
+    const selectedCode = String(body.selectedCode || '').slice(0, 4000);
+    const stderr = String(body.stderr || '').slice(0, 3000);
+    const responseLanguage = body.responseLanguage === 'te' ? 'Telugu (te-IN, with technical terms in English)' : 'English';
+    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+
+    const hasOpenAi = Boolean(process.env.OPENAI_API_KEY);
+    const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+    if (!hasOpenAi && !hasGemini) {
+      return res.status(200).json({
+        ok: true,
+        configured: false,
+        reply: null,
+        setupNote: 'Live LLM credentials (OPENAI_API_KEY or GEMINI_API_KEY) are not configured on the server. Set either environment variable in Vercel Project Settings to enable live AI Developer responses.'
+      });
+    }
+
+    const ideSystem = [
+      'You are Elite AI Developer inside Elite IDE 2.0 by Elite Web Kingdom.',
+      `Respond clearly in ${responseLanguage}.`,
+      'When suggesting code edits, wrap the full replacement code or snippet in a fenced markdown code block with the language tag.',
+      'Be concise, accurate, and grounded strictly in the provided file, selection, and compiler output.'
+    ].join(' ');
+
+    const contextText = [
+      `Active File: ${filename} (${langName})`,
+      selectedCode ? `Selected Code:\n\`\`\`${langName}\n${selectedCode}\n\`\`\`` : '',
+      code ? `File Content:\n\`\`\`${langName}\n${code}\n\`\`\`` : '',
+      stderr ? `Compiler / Runtime Stderr:\n\`\`\`\n${stderr}\n\`\`\`` : '',
+      `Developer Request: ${promptMsg}`
+    ].filter(Boolean).join('\n\n');
+
+    try {
+      let aiText = '';
+      if (hasOpenAi) {
+        const messages = [
+          { role: 'system', content: ideSystem },
+          ...history.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 800) })),
+          { role: 'user', content: contextText }
+        ];
+        const r = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+          body: JSON.stringify({ model: 'gpt-4o-mini', messages, max_tokens: 900, temperature: 0.25 }),
+          signal: AbortSignal.timeout(15000)
+        });
+        if (!r.ok) throw new Error(`OpenAI ${r.status}`);
+        const j = await r.json();
+        aiText = j?.choices?.[0]?.message?.content?.trim() || '';
+      } else if (hasGemini) {
+        const contents = [
+          ...history.map((m) => ({
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: String(m.content || '').slice(0, 800) }]
+          })),
+          { role: 'user', parts: [{ text: `${ideSystem}\n\n${contextText}` }] }
+        ];
+        const r = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents }),
+            signal: AbortSignal.timeout(15000)
+          }
+        );
+        if (!r.ok) throw new Error(`Gemini ${r.status}`);
+        const j = await r.json();
+        aiText = j?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      }
+
+      if (!aiText) {
+        return res.status(502).json({ ok: false, configured: true, error: 'AI provider returned an empty response.' });
+      }
+      return res.status(200).json({ ok: true, configured: true, reply: aiText });
+    } catch (err) {
+      return res.status(502).json({ ok: false, configured: true, error: 'Unable to reach configured AI provider.' });
+    }
+  }
+
   if (action === 'submit_lead' || action === 'human_handover') {
     if (body.website_hp && String(body.website_hp).trim() !== '') {
       return res.status(400).json({ error: 'Invalid submission.' });

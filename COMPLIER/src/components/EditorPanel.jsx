@@ -41,7 +41,9 @@ export default function EditorPanel({
   onCursorChange,
   remoteCursors = [],
   isLiveMode = false,
-  livePeersCount = 0
+  livePeersCount = 0,
+  extensionsConfig = {},
+  onSelectionChange
 }) {
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
@@ -283,6 +285,14 @@ export default function EditorPanel({
         if (onCursorChange) {
           onCursorChange(e.position.lineNumber, e.position.column);
         }
+      }
+    });
+    editor.onDidChangeCursorSelection(() => {
+      if (onSelectionChange) {
+        const sel = editor.getSelection();
+        const model = editor.getModel();
+        const text = (sel && model && !sel.isEmpty()) ? model.getValueInRange(sel) : '';
+        onSelectionChange(text);
       }
     });
   };
@@ -704,14 +714,14 @@ export default function EditorPanel({
             fontLigatures: true,
             tabSize: 4,
             minimap: {
-              enabled: !isMobile,
+              enabled: !isMobile && extensionsConfig.minimap !== false,
               renderCharacters: false,
               maxColumn: 80,
               showSlider: 'mouseover'
             },
             scrollBeyondLastLine: false,
             automaticLayout: true,
-            wordWrap: 'on',
+            wordWrap: extensionsConfig.wordWrap === false ? 'off' : 'on',
             lineNumbers: 'on',
             lineNumbersMinChars: isMobile ? 2 : 4,
             renderWhitespace: 'selection',
@@ -719,17 +729,17 @@ export default function EditorPanel({
             cursorSmoothCaretAnimation: 'explicit',
             smoothScrolling: true,
             bracketPairColorization: {
-              enabled: true,
+              enabled: extensionsConfig.bracketPairs !== false,
               independentColorPoolPerBracketType: true
             },
             guides: {
-              bracketPairs: true,
+              bracketPairs: extensionsConfig.bracketPairs !== false,
               indentation: true,
-              bracketPairsHorizontal: true,
+              bracketPairsHorizontal: extensionsConfig.bracketPairs !== false,
               highlightActiveBracketPair: true
             },
             stickyScroll: {
-              enabled: true,
+              enabled: extensionsConfig.stickyScroll !== false,
               maxLineCount: 5
             },
             quickSuggestions: {
