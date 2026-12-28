@@ -9,6 +9,8 @@ Allow: /compiler/
 Disallow: /admin/
 Disallow: /admin/*
 Disallow: /api/
+Disallow: /team/
+Disallow: /client-portal
 
 User-agent: Googlebot
 Allow: /
