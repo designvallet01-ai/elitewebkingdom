@@ -459,6 +459,8 @@ header.scrolled {
   border: 1px solid #C7D2FE;
   color: #4338CA;
   font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .btn-ide:hover {
