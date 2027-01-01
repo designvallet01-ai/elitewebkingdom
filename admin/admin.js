@@ -350,6 +350,9 @@ window.switchTab = function(tabId) {
   if (tabId === 'elite-ide-launch') {
     if (typeof loadIdeLaunchStatus === 'function') loadIdeLaunchStatus();
   }
+  if (tabId === 'settings') {
+    if (typeof window.loadIpCopyrightSettings === 'function') window.loadIpCopyrightSettings();
+  }
   if (tabId === 'certificates' || tabId === 'overview') {
     if (typeof window.loadCertificates === 'function') {
       window.loadCertificates();
@@ -6542,6 +6545,81 @@ window.executeIdeLaunchToggle = async function() {
 };
 
 // Auto-load IDE launch control on admin boot
+window.loadIpCopyrightSettings = async function() {
+  try {
+    if (!supabaseClient) return;
+    const { data, error } = await supabaseClient
+      .from('compiler_telemetry')
+      .select('error_message')
+      .eq('session_id', 'ELITE_IDE_COPYRIGHT_STATUS')
+      .order('id', { ascending: false })
+      .limit(1);
+    if (error || !data || !data[0]?.error_message) return;
+    const cfg = JSON.parse(data[0].error_message);
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = v; };
+    setVal('ip-cfg-status', cfg.status);
+    setVal('ip-cfg-work-title', cfg.workTitle);
+    setVal('ip-cfg-applicant', cfg.applicant);
+    setVal('ip-cfg-diary-number', cfg.diaryNumber);
+    setVal('ip-cfg-roc-number', cfg.rocNumber || '');
+    setVal('ip-cfg-office-url', cfg.officeUrl);
+    setVal('ip-cfg-headline', cfg.shortHeadline);
+    setVal('ip-cfg-disclaimer', cfg.disclaimer);
+  } catch (err) {
+    console.warn('Failed to load IP copyright settings:', err);
+  }
+};
+
+window.saveIpCopyrightSettings = async function() {
+  const feedback = document.getElementById('ip-cfg-feedback');
+  const getVal = (id) => (document.getElementById(id)?.value || '').trim();
+  const status = getVal('ip-cfg-status') || 'Registration Pending';
+  const officeUrl = getVal('ip-cfg-office-url') || 'https://copyright.gov.in/';
+
+  if (!/^https:\/\//i.test(officeUrl)) {
+    if (feedback) { feedback.style.color = '#ef4444'; feedback.textContent = 'Official Authority URL must start with https://'; }
+    return;
+  }
+
+  const payload = {
+    workTitle: getVal('ip-cfg-work-title') || 'Elite IDE',
+    organization: 'Elite Web Kingdom',
+    copyrightYear: 2027,
+    jurisdiction: 'Government of India',
+    officeName: 'Copyright Office, Government of India',
+    officeUrl,
+    status,
+    isRegistered: status === 'Registered',
+    diaryNumber: getVal('ip-cfg-diary-number') || 'SW-1/2027-CO',
+    rocNumber: getVal('ip-cfg-roc-number') || null,
+    applicant: getVal('ip-cfg-applicant') || 'Gowri Narayana Guduru',
+    shortHeadline: getVal('ip-cfg-headline') || `Elite IDE — Copyright Registration Applied | Government of India | ${status}`,
+    disclaimer: getVal('ip-cfg-disclaimer') || 'An application for copyright registration has been filed with the Copyright Office, Government of India. Registration is currently pending.'
+  };
+
+  if (feedback) { feedback.style.color = '#2563eb'; feedback.textContent = 'Saving copyright status...'; }
+  try {
+    if (!supabaseClient) throw new Error('Supabase client offline.');
+    const { error } = await supabaseClient.from('compiler_telemetry').insert([{
+      session_id: 'ELITE_IDE_COPYRIGHT_STATUS',
+      user_id: 'ADMIN_IP_SETTINGS',
+      user_name: 'ADMIN',
+      language: 'json',
+      status: payload.status.toUpperCase().replace(/\s+/g, '_'),
+      line_count: 1,
+      error_message: JSON.stringify(payload),
+      created_at: new Date().toISOString()
+    }]);
+    if (error) throw error;
+    if (feedback) {
+      feedback.style.color = '#10b981';
+      feedback.textContent = 'Saved! Footer badge, About page IP section, and modal now display the updated status live.';
+    }
+  } catch (err) {
+    if (feedback) { feedback.style.color = '#ef4444'; feedback.textContent = 'Failed to save: ' + err.message; }
+  }
+};
+
 if (typeof window !== 'undefined') {
   setTimeout(() => {
     loadIdeLaunchStatus();

@@ -3448,3 +3448,408 @@ footer {
     padding: 22px 18px;
   }
 }
+
+
+/* ============================================================================
+   ELITE IDE — COPYRIGHT REGISTRATION APPLICATION STATUS (LIGHT & DARK)
+   ============================================================================ */
+.ewk-ip-footer-badge {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #0f172a;
+  text-align: left;
+  max-width: 100%;
+  margin-top: 10px;
+}
+
+.ewk-ip-badge-icon,
+.ewk-ip-modal-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(217, 119, 6, 0.1);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ewk-ip-badge-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.ewk-ip-badge-line {
+  margin: 0;
+  color: #0f172a;
+}
+
+.ewk-ip-badge-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+}
+
+.ewk-ip-sep {
+  opacity: 0.5;
+}
+
+.ewk-ip-badge-diary {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.ewk-ip-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.ewk-ip-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.ewk-ip-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  white-space: nowrap;
+}
+
+.ewk-ip-amber-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d97706;
+  flex-shrink: 0;
+}
+
+.ewk-ip-details-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2563eb;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ewk-ip-details-btn:hover {
+  color: #1d4ed8;
+}
+
+.ewk-ip-details-btn-bordered {
+  margin-top: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.ewk-ip-details-btn-bordered:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+/* About Page Intellectual Property Section */
+.ewk-ip-section-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 24px;
+}
+
+.ewk-ip-section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ewk-ip-section-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ewk-ip-section-heading {
+  margin: 0 0 4px;
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ewk-ip-section-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #64748b;
+}
+
+.ewk-ip-section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 14px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.ewk-ip-section-grid dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 3px;
+}
+
+.ewk-ip-section-grid dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.ewk-ip-section-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ewk-ip-office-link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.ewk-ip-office-link:hover {
+  text-decoration: underline;
+}
+
+/* Modal */
+.ewk-ip-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ewk-ip-modal-overlay.is-open {
+  display: flex;
+}
+
+.ewk-ip-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  padding: 26px;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+}
+
+.ewk-ip-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ewk-ip-modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-right: 28px;
+}
+
+.ewk-ip-modal-title {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ewk-ip-detail-list {
+  margin: 0 0 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ewk-ip-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.88rem;
+}
+
+.ewk-ip-detail-row dt {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.ewk-ip-detail-row dd {
+  margin: 0;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: right;
+}
+
+.ewk-ip-disclaimer {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.ewk-ip-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ewk-ip-close-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .ewk-ip-footer-badge,
+  .ewk-ip-section-card,
+  .ewk-ip-modal-dialog {
+    background: #0f172a;
+    border-color: #1e293b;
+    color: #f1f5f9;
+  }
+  .ewk-ip-badge-line,
+  .ewk-ip-section-heading,
+  .ewk-ip-section-grid dd,
+  .ewk-ip-modal-title,
+  .ewk-ip-detail-row dd {
+    color: #f8fafc;
+  }
+  .ewk-ip-badge-meta,
+  .ewk-ip-badge-diary,
+  .ewk-ip-section-sub,
+  .ewk-ip-section-grid dt,
+  .ewk-ip-detail-row dt,
+  .ewk-ip-disclaimer {
+    color: #94a3b8;
+  }
+  .ewk-ip-section-grid,
+  .ewk-ip-detail-list,
+  .ewk-ip-detail-row {
+    border-color: #1e293b;
+  }
+  .ewk-ip-status-pill {
+    background: rgba(217, 119, 6, 0.16);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+  }
+  .ewk-ip-status-inline {
+    color: #fbbf24;
+  }
+  .ewk-ip-badge-icon,
+  .ewk-ip-modal-icon {
+    color: #fbbf24;
+  }
+  .ewk-ip-disclaimer,
+  .ewk-ip-details-btn-bordered,
+  .ewk-ip-close-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+  .ewk-ip-details-btn,
+  .ewk-ip-office-link {
+    color: #60a5fa;
+  }
+}
+
+@media (max-width: 560px) {
+  .ewk-ip-footer-badge {
+    width: 100%;
+  }
+  .ewk-ip-detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .ewk-ip-detail-row dd {
+    text-align: left;
+  }
+  .ewk-ip-modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ewk-ip-close-btn {
+    width: 100%;
+  }
+}

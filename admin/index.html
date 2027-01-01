@@ -1584,6 +1584,79 @@ Dedicated builds for macOS Apple Silicon (ARM64), macOS Intel (x86_64), and Wind
                 <button type="button" class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
               </div>
             </div>
+
+            <!-- INTELLECTUAL PROPERTY / COPYRIGHT REGISTRATION STATUS -->
+            <div class="admin-card glass-card settings-card" style="margin-top: 24px;">
+              <div class="settings-card-header">
+                <h3 style="font-size:1.08rem; font-weight:700;">Elite IDE — Copyright Registration Status</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Update the public copyright application badge in the website footer, About page Intellectual Property section, and details modal.</p>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Application Status</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Set to Registered only after official ROC issuance.</p>
+                </div>
+                <select id="ip-cfg-status" class="form-control settings-control">
+                  <option value="Registration Pending">Registration Pending</option>
+                  <option value="Under Scrutiny">Under Scrutiny</option>
+                  <option value="Re-submission Pending">Re-submission Pending</option>
+                  <option value="Registered">Registered</option>
+                </select>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Work Title</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Official software work title filed.</p>
+                </div>
+                <input type="text" id="ip-cfg-work-title" class="form-control settings-control" value="Elite IDE">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Applicant Name</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Legal applicant listed on the application.</p>
+                </div>
+                <input type="text" id="ip-cfg-applicant" class="form-control settings-control" value="Gowri Narayana Guduru">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Diary Number</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Example: SW-1/2027-CO</p>
+                </div>
+                <input type="text" id="ip-cfg-diary-number" class="form-control settings-control" value="SW-1/2027-CO" style="font-family:var(--font-mono);">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">ROC Number (Optional)</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Leave blank until Registration Certificate is issued.</p>
+                </div>
+                <input type="text" id="ip-cfg-roc-number" class="form-control settings-control" placeholder="e.g. SW-XXXXX/2027" style="font-family:var(--font-mono);">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Official Authority URL</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Public reference link inside modal and About section.</p>
+                </div>
+                <input type="url" id="ip-cfg-office-url" class="form-control settings-control" value="https://copyright.gov.in/">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Display Headline</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Shown on About page Intellectual Property section.</p>
+                </div>
+                <input type="text" id="ip-cfg-headline" class="form-control settings-control" value="Elite IDE — Copyright Registration Applied | Government of India | Registration Pending">
+              </div>
+              <div class="settings-row">
+                <div>
+                  <h4 style="font-size:0.94rem;">Modal Disclaimer</h4>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Clear legal status note displayed inside the details modal.</p>
+                </div>
+                <textarea id="ip-cfg-disclaimer" class="form-control settings-control" rows="2">An application for copyright registration has been filed with the Copyright Office, Government of India. Registration is currently pending.</textarea>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:16px;">
+                <div id="ip-cfg-feedback" style="font-size:0.86rem; font-weight:600;"></div>
+                <button type="button" class="btn btn-primary" onclick="saveIpCopyrightSettings()">Save Copyright Status</button>
+              </div>
+            </div>
           </div>
         </div>
 
